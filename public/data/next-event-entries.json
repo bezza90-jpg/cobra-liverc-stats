@@ -4,23 +4,256 @@
   "date": "2026-11-29",
   "type": "club",
   "sourceUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518557",
-  "updatedAt": "2026-11-28T07:39:19.478Z",
+  "updatedAt": "2026-11-28T23:12:44.361Z",
   "entries": [
+    {
+      "driverKey": "STEVE-CURTIS-RICH",
+      "driverName": "STEVE CURTIS-RICH",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "JAMIE-DAVIES",
+      "driverName": "JAMIE DAVIES",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Yokomo",
+      "chassisSource": "wix"
+    },
+    {
+      "driverKey": "CRAIG-DRESCHER",
+      "driverName": "CRAIG DRESCHER",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "MIKE-DRISCOLL",
+      "driverName": "MIKE DRISCOLL",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Tlr"
+    },
+    {
+      "driverKey": "BOBTECH",
+      "driverName": "Bob \"Bobtech\" Gelstharp",
+      "bookingName": "BOB GELSTHARP",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "JAMES-MAGGS",
+      "driverName": "JAMES MAGGS",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "ADAM-MCBRIDE",
+      "driverName": "ADAM MCBRIDE",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "ROGER-MILLS",
+      "driverName": "ROGER MILLS",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "JON-PAISLEY",
+      "driverName": "JON PAISLEY",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "IAN-TOWNSEND",
+      "driverName": "IAN TOWNSEND",
+      "className": "Vintage",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "CHRIS-BODEN",
+      "driverName": "CHRIS BODEN",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "FRAN-BRAVERY",
+      "driverName": "FRAN BRAVERY",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "TIM-BRAVERY",
+      "driverName": "TIM BRAVERY",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "MARK-GIAQUINTO",
+      "driverName": "MARK GIAQUINTO",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Kyosho"
+    },
+    {
+      "driverKey": "JASON-GREEN",
+      "driverName": "JASON GREEN",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "MARK-GREENWOOD",
+      "driverName": "MARK GREENWOOD",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "CHRIS-GUNTER",
+      "driverName": "CHRIS GUNTER",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "TOMMY-HALL",
+      "driverName": "TOMMY HALL",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "RICHARD-HARRISON",
+      "driverName": "RICHARD HARRISON",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "MATTHEW-HODGES",
+      "driverName": "MATTHEW HODGES",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "JOSH-HOLDSWORTH",
+      "driverName": "JOSH HOLDSWORTH",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "TOM-JENKINS",
+      "driverName": "Tom Jenkins",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Tlr"
+    },
+    {
+      "driverKey": "GRAHAM-KEEP",
+      "driverName": "GRAHAM KEEP",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated",
+      "chassisSource": "wix"
+    },
+    {
+      "driverKey": "TRISTRAM-NEAL",
+      "driverName": "TRISTRAM NEAL",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "GREG-PARKER",
+      "driverName": "GREG PARKER",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
     {
       "driverKey": "BEN-SMITH",
       "driverName": "BEN SMITH",
-      "className": "2-Wheel Drive Buggy",
+      "className": "4-Wheel Drive Buggy",
       "countryCode": "GB",
       "chassis": "Schumacher",
       "chassisSource": "wix"
     },
     {
-      "driverKey": "GRAHAM-KEEP",
-      "driverName": "GRAHAM KEEP",
+      "driverKey": "MATT-SUMPTER",
+      "driverName": "MATT SUMPTER",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "RUSSELL-THOMAS",
+      "driverName": "RUSSELL THOMAS",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "RUSS-WILLIAMS",
+      "driverName": "RUSS WILLIAMS",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "CRAIG-HARRIS",
+      "driverName": "CRAIG HARRIS",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "MATT-ALCOCK",
+      "driverName": "MATT ALCOCK",
       "className": "2-Wheel Drive Buggy",
       "countryCode": "GB",
-      "chassis": "Team Associated",
-      "chassisSource": "wix"
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "CHRISTOPHER-BAKER",
+      "driverName": "CHRISTOPHER BAKER",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "R1 Wurks"
+    },
+    {
+      "driverKey": "CHRIS-BODEN",
+      "driverName": "CHRIS BODEN",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "SCOTT-BOWKETT",
+      "driverName": "SCOTT BOWKETT",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "NICOLE-BRAVERY",
+      "driverName": "NICOLE BRAVERY",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Yokomo"
     },
     {
       "driverKey": "JAMIE-DAVIES",
@@ -31,12 +264,90 @@
       "chassisSource": "wix"
     },
     {
+      "driverKey": "DAVID-DAWSON",
+      "driverName": "DAVID DAWSON",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "CRAIG-DRESCHER",
+      "driverName": "CRAIG DRESCHER",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "ROSS-EVERILL",
+      "driverName": "ROSS EVERILL",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "SPENCER-FARLEY",
+      "driverName": "SPENCER FARLEY",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "OLLY-FROST",
+      "driverName": "OLLY FROST",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "BOBTECH",
+      "driverName": "Bob \"Bobtech\" Gelstharp",
+      "bookingName": "BOB GELSTHARP",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "MARK-GIAQUINTO",
+      "driverName": "MARK GIAQUINTO",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Kyosho"
+    },
+    {
+      "driverKey": "JASON-GREEN",
+      "driverName": "JASON GREEN",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "MARK-GREENWOOD",
+      "driverName": "MARK GREENWOOD",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "CHRIS-GUNTER",
+      "driverName": "CHRIS GUNTER",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
       "driverKey": "MARTYN-HADLEY",
       "driverName": "MARTYN HADLEY",
       "className": "2-Wheel Drive Buggy",
       "countryCode": "GB",
       "chassis": "XRay",
       "chassisSource": "wix"
+    },
+    {
+      "driverKey": "JAMIE-HALL",
+      "driverName": "JAMIE HALL",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
     },
     {
       "driverKey": "SIMON-HALL",
@@ -47,20 +358,352 @@
       "chassisSource": "wix"
     },
     {
+      "driverKey": "TOMMY-HALL",
+      "driverName": "TOMMY HALL",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "DANNY-HARRIS",
+      "driverName": "DANNY HARRIS",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "RICHARD-HARRISON",
+      "driverName": "RICHARD HARRISON",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "MATTHEW-HODGES",
+      "driverName": "MATTHEW HODGES",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "JOSH-HOLDSWORTH",
+      "driverName": "JOSH HOLDSWORTH",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "DANIEL-HURRELL",
+      "driverName": "DANIEL HURRELL",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "MIKE-HYSIAK",
+      "driverName": "MIKE HYSIAK",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "JONATHAN-ISAAC",
+      "driverName": "JONATHAN ISAAC",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "TOM-JENKINS",
+      "driverName": "Tom Jenkins",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Tlr"
+    },
+    {
+      "driverKey": "GRAHAM-KEEP",
+      "driverName": "GRAHAM KEEP",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated",
+      "chassisSource": "wix"
+    },
+    {
+      "driverKey": "MATTHEW-KEMBLE",
+      "driverName": "MATTHEW KEMBLE",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "CHRIS-LAW",
+      "driverName": "CHRIS LAW",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "CHRIS-LEONARD",
+      "driverName": "Chris Leonard",
+      "bookingName": "CHRISTOPHER LEONARD",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "COHEN-MANNING",
+      "driverName": "COHEN MANNING",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Tlr"
+    },
+    {
+      "driverKey": "GARETH-MANNING",
+      "driverName": "GARETH MANNING",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Tlr"
+    },
+    {
+      "driverKey": "MATT-MARTIN",
+      "driverName": "MATT MARTIN",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "JONATHAN-MAY",
+      "driverName": "JONATHAN MAY",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "NOAH-MCBRIDE",
+      "driverName": "NOAH MCBRIDE",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "ROGER-MILLS",
+      "driverName": "ROGER MILLS",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "SHAUN-OGDEN",
+      "driverName": "SHAUN OGDEN",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "MARTIN-OWEN",
+      "driverName": "MARTIN OWEN",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "GREG-PARKER",
+      "driverName": "GREG PARKER",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "MARTIN-PITMAN",
+      "driverName": "MARTIN PITMAN",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "PAUL-ROSE",
+      "driverName": "PAUL ROSE",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
       "driverKey": "BEN-SMITH",
       "driverName": "BEN SMITH",
-      "className": "4-Wheel Drive Buggy",
+      "className": "2-Wheel Drive Buggy",
       "countryCode": "GB",
       "chassis": "Schumacher",
       "chassisSource": "wix"
     },
     {
-      "driverKey": "GRAHAM-KEEP",
-      "driverName": "GRAHAM KEEP",
-      "className": "4-Wheel Drive Buggy",
+      "driverKey": "NEIL-SMITH",
+      "driverName": "NEIL SMITH",
+      "className": "2-Wheel Drive Buggy",
       "countryCode": "GB",
-      "chassis": "Team Associated",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "SIMON-SMITH",
+      "driverName": "SIMON SMITH",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "RUSSELL-THOMAS",
+      "driverName": "RUSSELL THOMAS",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "LIAM-TOOLE",
+      "driverName": "LIAM TOOLE",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "JON-TUCKER",
+      "driverName": "JON TUCKER",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "SIMON-WHITE",
+      "driverName": "SIMON WHITE",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Kyosho"
+    },
+    {
+      "driverKey": "RUSS-WILLIAMS",
+      "driverName": "RUSS WILLIAMS",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "STEWART-WOODEND",
+      "driverName": "STEWART WOODEND",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "CHRIS-YOUNG",
+      "driverName": "CHRIS YOUNG",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "STEVE-CURTIS-RICH",
+      "driverName": "STEVE CURTIS-RICH",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "COLIN-COURT",
+      "driverName": "COLIN COURT",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "JOHN-MORDEN",
+      "driverName": "JOHN MORDEN",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverKey": "ROY-DAVIES",
+      "driverName": "ROY DAVIES",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Tlr"
+    },
+    {
+      "driverKey": "AARON-SKINNER",
+      "driverName": "AARON SKINNER",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "CHRISTOPHER-BAKER",
+      "driverName": "CHRISTOPHER BAKER",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "R1 Wurks"
+    },
+    {
+      "driverKey": "COLIN-COURT",
+      "driverName": "COLIN COURT",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "BRUCE",
+      "driverName": "Paul \"Bruce\" Curtis",
+      "bookingName": "PAUL CURTIS",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "MIKE-DRISCOLL",
+      "driverName": "MIKE DRISCOLL",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "Tlr"
+    },
+    {
+      "driverKey": "OLLY-FROST",
+      "driverName": "OLLY FROST",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "JOSH-HADDOCK",
+      "driverName": "JOSH HADDOCK",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": ""
+    },
+    {
+      "driverKey": "MARTYN-HADLEY",
+      "driverName": "MARTYN HADLEY",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "XRay",
       "chassisSource": "wix"
+    },
+    {
+      "driverKey": "MATT-SUMPTER",
+      "driverName": "MATT SUMPTER",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "CERI-YOUNG",
+      "driverName": "CERI YOUNG",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "Xray"
+    },
+    {
+      "driverKey": "CHRIS-YOUNG",
+      "driverName": "CHRIS YOUNG",
+      "className": "Trucks",
+      "countryCode": "GB",
+      "chassis": "Xray"
     },
     {
       "driverName": "COHEN M.",
@@ -83,22 +726,6 @@
       "className": "Junior Racers",
       "countryCode": "GB",
       "chassis": "Team Associated",
-      "chassisSource": "wix"
-    },
-    {
-      "driverKey": "MARTYN-HADLEY",
-      "driverName": "MARTYN HADLEY",
-      "className": "Trucks",
-      "countryCode": "GB",
-      "chassis": "XRay",
-      "chassisSource": "wix"
-    },
-    {
-      "driverKey": "JAMIE-DAVIES",
-      "driverName": "JAMIE DAVIES",
-      "className": "Vintage",
-      "countryCode": "GB",
-      "chassis": "Yokomo",
       "chassisSource": "wix"
     }
   ]
