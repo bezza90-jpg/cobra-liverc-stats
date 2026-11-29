@@ -2,13 +2,15 @@
   "sourceUrl": "https://cobracardiff.liverc.com/events/",
   "events": [
     {
-      "title": "Club Day 11th October 2026",
-      "date": "2026-10-11",
+      "title": "Club Day 29th November 2026",
+      "date": "2026-11-29",
       "type": "club",
-      "eventId": "518555",
-      "resultsUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518555",
-      "completed": true,
-      "bookingUrl": "https://www.cobracardiff.co.uk/event-details-1/cobra-club-day-2"
+      "eventId": "518557",
+      "resultsUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518557",
+      "completed": false,
+      "bookingUrl": "https://www.cobracardiff.co.uk/event-details-1/cobra-club-day-3",
+      "bookingEventId": "9147a804-de9d-4d34-b73e-8138a2d3ab43",
+      "bookingOpenAt": "2026-11-16T18:00:00Z"
     },
     {
       "title": "SWORD Round 2 EOS 2026/7",
@@ -18,16 +20,6 @@
       "resultsUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518556",
       "completed": true,
       "bookingUrl": "https://www.cobracardiff.co.uk/event-details-1/cobra-sword-round-2"
-    },
-    {
-      "title": "Club Day 29th November 2026",
-      "date": "2026-11-29",
-      "type": "club",
-      "eventId": "518557",
-      "resultsUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518557",
-      "bookingUrl": "https://www.cobracardiff.co.uk/event-details-1/cobra-club-day-3",
-      "bookingEventId": "9147a804-de9d-4d34-b73e-8138a2d3ab43",
-      "bookingOpenAt": "2026-11-16T18:00:00Z"
     },
     {
       "title": "SWORD Round 3 EOS 2026/7",
