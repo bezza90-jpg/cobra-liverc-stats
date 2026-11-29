@@ -10,20 +10,28 @@ on:
         description: Send one labelled test email to the website administrator
         type: boolean
         default: false
-permissions: {}
+permissions:
+  contents: read
+  actions: read
 jobs:
   email:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - name: Notify the website administrator
         env:
+          GH_TOKEN: ${{ github.token }}
           ALERT_URL: ${{ vars.WEBSITE_ALERT_URL }}
           ALERT_KEY: ${{ secrets.WEBSITE_ALERT_KEY }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
+          const {diagnoseRun} = await import('./scripts/website-failure-details.mjs');
           const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));
           const run = event.workflow_run;
           const deliveryTest = !run && String(event.inputs?.delivery_test) === 'true';
@@ -32,6 +40,7 @@ jobs:
             workflow: run?.name ?? 'Update and publish COBRA statistics',
             runId: String(run?.id ?? process.env.GITHUB_RUN_ID),
             attempt: String(run?.run_attempt ?? process.env.GITHUB_RUN_ATTEMPT),
+            details: run ? diagnoseRun(run,process.env.GITHUB_REPOSITORY) : 'Example failed step: Validate dashboard data. The flyover list did not match the measured track designs.',
             deliveryTest,
             validateOnly: !run && !deliveryTest
           };
