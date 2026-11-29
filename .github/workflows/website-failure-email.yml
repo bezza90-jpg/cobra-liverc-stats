@@ -40,7 +40,7 @@ jobs:
             workflow: run?.name ?? 'Update and publish COBRA statistics',
             runId: String(run?.id ?? process.env.GITHUB_RUN_ID),
             attempt: String(run?.run_attempt ?? process.env.GITHUB_RUN_ATTEMPT),
-            details: run ? diagnoseRun(run,process.env.GITHUB_REPOSITORY) : 'Example failed step: Validate dashboard data. The flyover list did not match the measured track designs.',
+            details: run ? diagnoseRun(run,process.env.GITHUB_REPOSITORY) : '29 November gallery failure (resolved)\n'+diagnoseRun({id:'46289569991',run_attempt:1},process.env.GITHUB_REPOSITORY)+'\n\nThe real meeting replaced the planned placeholder, but the old check still expected both. The check has been corrected.\nOriginal run: https://github.com/bezza90-jpg/cobra-liverc-stats/actions/runs/46289569991',
             deliveryTest,
             validateOnly: !run && !deliveryTest
           };
