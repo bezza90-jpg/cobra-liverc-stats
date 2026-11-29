@@ -1,0 +1,42 @@
+name: Email website failure alerts
+on:
+  workflow_run:
+    workflows: [Update and publish COBRA statistics, Publish current Wix entries, Sync current Wix event entries, Guard Wix booking sync, Service quota health, Recover GPW payment confirmations, Publish checked Cutout Studio photos, Check booking readiness, Wix order check trial]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  email:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'timed_out'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Notify the website administrator
+        env:
+          ALERT_URL: ${{ vars.WEBSITE_ALERT_URL }}
+          ALERT_KEY: ${{ secrets.WEBSITE_ALERT_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const run = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH)).workflow_run;
+          const payload = {
+            key: process.env.ALERT_KEY,
+            workflow: run?.name ?? 'Update and publish COBRA statistics',
+            runId: String(run?.id ?? process.env.GITHUB_RUN_ID),
+            attempt: String(run?.run_attempt ?? process.env.GITHUB_RUN_ATTEMPT),
+            validateOnly: !run
+          };
+          for(let attempt=1; attempt<=3; attempt++){
+            try {
+              const response=await fetch(process.env.ALERT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(45000)});
+              const result=await response.json();
+              if(!response.ok || !result.ok || (!run && !result.validated)) throw Error('Alert service declined request');
+              console.log(run?'Failure email accepted':'Email service validated with delivery disabled');
+              break;
+            } catch(error) {
+              if(attempt===3) throw Error('Email alert could not be confirmed: '+error.name);
+              await new Promise(resolve=>setTimeout(resolve,attempt*3000));
+            }
+          }
+          NODE
