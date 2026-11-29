@@ -5,6 +5,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      delivery_test:
+        description: Send one labelled test email to the website administrator
+        type: boolean
+        default: false
 permissions: {}
 jobs:
   email:
@@ -19,20 +24,23 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
-          const run = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH)).workflow_run;
+          const event = JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH));
+          const run = event.workflow_run;
+          const deliveryTest = !run && String(event.inputs?.delivery_test) === 'true';
           const payload = {
             key: process.env.ALERT_KEY,
             workflow: run?.name ?? 'Update and publish COBRA statistics',
             runId: String(run?.id ?? process.env.GITHUB_RUN_ID),
             attempt: String(run?.run_attempt ?? process.env.GITHUB_RUN_ATTEMPT),
-            validateOnly: !run
+            deliveryTest,
+            validateOnly: !run && !deliveryTest
           };
           for(let attempt=1; attempt<=3; attempt++){
             try {
               const response=await fetch(process.env.ALERT_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(45000)});
               const result=await response.json();
-              if(!response.ok || !result.ok || (!run && !result.validated)) throw Error('Alert service declined request');
-              console.log(run?'Failure email accepted':'Email service validated with delivery disabled');
+              if(!response.ok || !result.ok || (payload.validateOnly && !result.validated)) throw Error('Alert service declined request');
+              console.log(deliveryTest?'Test email accepted':run?'Failure email accepted':'Email service validated with delivery disabled');
               break;
             } catch(error) {
               if(attempt===3) throw Error('Email alert could not be confirmed: '+error.name);
