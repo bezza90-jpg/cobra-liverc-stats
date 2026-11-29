@@ -1,7 +1,7 @@
 {
   "MIKE-DRISCOLL": {
-    "name": "Tlr",
-    "slug": "tlr"
+    "name": "Schumacher",
+    "slug": "schumacher"
   },
   "HARRY-DAVIS": {
     "name": "Team Associated",
@@ -76,12 +76,12 @@
     "slug": "team-associated"
   },
   "JAMIE-DAVIES": {
-    "name": "Xray",
-    "slug": "xray"
+    "name": "Yokomo",
+    "slug": "yokomo"
   },
   "GARETH-MANNING": {
-    "name": "Tlr",
-    "slug": "tlr"
+    "name": "R1 Wurks",
+    "slug": "r1-wurks"
   },
   "DAVID-DAWSON": {
     "name": "Team Associated",
@@ -132,8 +132,8 @@
     "slug": "schumacher"
   },
   "ADAM-MCBRIDE": {
-    "name": "Team Associated",
-    "slug": "team-associated"
+    "name": "Losi",
+    "slug": "losi"
   },
   "NATHAN-NOTLEY": {
     "name": "Tlr",
@@ -156,8 +156,8 @@
     "slug": "xray"
   },
   "MARK-GIAQUINTO": {
-    "name": "Kyosho",
-    "slug": "kyosho"
+    "name": "Xray",
+    "slug": "xray"
   },
   "ROGER-MILLS": {
     "name": "Team Associated",
@@ -176,8 +176,8 @@
     "slug": "xray"
   },
   "COLIN-COURT": {
-    "name": "Xray",
-    "slug": "xray"
+    "name": "Tlr",
+    "slug": "tlr"
   },
   "BRUCE": {
     "name": "Team Associated",
@@ -204,8 +204,8 @@
     "slug": "team-associated"
   },
   "COHEN-MANNING": {
-    "name": "Tlr",
-    "slug": "tlr"
+    "name": "R1 Wurks",
+    "slug": "r1-wurks"
   },
   "MARCIA-DAVIS": {
     "name": "Team Associated",
@@ -272,8 +272,8 @@
     "slug": "schumacher"
   },
   "MATT-SUMPTER": {
-    "name": "Xray",
-    "slug": "xray"
+    "name": "Team Associated",
+    "slug": "team-associated"
   },
   "SIMON-COOPER": {
     "name": "Xray",
@@ -300,8 +300,8 @@
     "slug": "xray"
   },
   "CERI-YOUNG": {
-    "name": "Xray",
-    "slug": "xray"
+    "name": "Team Associated",
+    "slug": "team-associated"
   },
   "JOHN-MORDEN": {
     "name": "Schumacher",
@@ -324,8 +324,8 @@
     "slug": "tlr"
   },
   "TOM-JENKINS": {
-    "name": "Tlr",
-    "slug": "tlr"
+    "name": "Xray",
+    "slug": "xray"
   },
   "GREG-LANE": {
     "name": "Team Associated",
@@ -336,8 +336,8 @@
     "slug": "xray"
   },
   "SHAUN-OGDEN": {
-    "name": "Team Associated",
-    "slug": "team-associated"
+    "name": "Xray",
+    "slug": "xray"
   },
   "DANE-WINTERSON": {
     "name": "Team Associated",
@@ -400,16 +400,16 @@
     "slug": "team-associated"
   },
   "SIMON-WHITE": {
-    "name": "Kyosho",
-    "slug": "kyosho"
+    "name": "Schumacher",
+    "slug": "schumacher"
   },
   "GERAINT-MAYES": {
     "name": "Team Associated",
     "slug": "team-associated"
   },
   "JAMES-MAGGS": {
-    "name": "Team Associated",
-    "slug": "team-associated"
+    "name": "Tamiya",
+    "slug": "tamiya"
   },
   "KEMAL-HADIMLI": {
     "name": "Pr",
@@ -424,8 +424,8 @@
     "slug": "xray"
   },
   "AARON-SKINNER": {
-    "name": "Xray",
-    "slug": "xray"
+    "name": "Team Associated",
+    "slug": "team-associated"
   },
   "GRAEME-MCFARLANE": {
     "name": "Team Associated",
@@ -772,8 +772,8 @@
     "slug": "schumacher"
   },
   "JONATHAN-MAY": {
-    "name": "Schumacher",
-    "slug": "schumacher"
+    "name": "Pr",
+    "slug": "pr"
   },
   "ROBERT-WEST": {
     "name": "Schumacher",
@@ -806,5 +806,61 @@
   "ZACK-TRODDEN": {
     "name": "Xray",
     "slug": "xray"
+  },
+  "CRAIG-DRESCHER": {
+    "name": "Yokomo",
+    "slug": "yokomo"
+  },
+  "JASON-GREEN": {
+    "name": "Team Associated",
+    "slug": "team-associated"
+  },
+  "TOMMY-HALL": {
+    "name": "Team Associated",
+    "slug": "team-associated"
+  },
+  "TRISTRAM-NEAL": {
+    "name": "Schumacher",
+    "slug": "schumacher"
+  },
+  "SIMON-HALL": {
+    "name": "Team Associated",
+    "slug": "team-associated"
+  },
+  "ROSS-EVERILL": {
+    "name": "Schumacher",
+    "slug": "schumacher"
+  },
+  "JONATHAN-ISAAC": {
+    "name": "Pr",
+    "slug": "pr"
+  },
+  "CHRIS-LAW": {
+    "name": "Schumacher",
+    "slug": "schumacher"
+  },
+  "MATT-MARTIN": {
+    "name": "Schumacher",
+    "slug": "schumacher"
+  },
+  "SIMON-SMITH": {
+    "name": "Schumacher",
+    "slug": "schumacher"
+  },
+  "BEN-SMITH": {
+    "name": "Schumacher",
+    "slug": "schumacher"
+  },
+  "JOSH-HOLDSWORTH": {
+    "name": "Schumacher",
+    "slug": "schumacher"
+  },
+  "JAMIE-HALL": {
+    "name": "Team Associated",
+    "slug": "team-associated"
+  },
+  "JOSH-HADDOCK": {
+    "name": "Team Associated",
+    "slug": "team-associated"
   }
 }

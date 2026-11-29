@@ -7,7 +7,7 @@
       "type": "club",
       "eventId": "518557",
       "resultsUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518557",
-      "completed": false,
+      "completed": true,
       "bookingUrl": "https://www.cobracardiff.co.uk/event-details-1/cobra-club-day-3",
       "bookingEventId": "9147a804-de9d-4d34-b73e-8138a2d3ab43",
       "bookingOpenAt": "2026-11-16T18:00:00Z"
