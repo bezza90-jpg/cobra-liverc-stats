@@ -8,7 +8,20 @@ const readJson=path=>JSON.parse(readFileSync(new URL(path,publicRoot),'utf8'));
 test('track gallery flyovers follow the measured 3D design files',()=>{
   const gallery=readJson('data/track-gallery.json');
   const designs=readdirSync(new URL('virtual-race-replay/designs/',publicRoot)).filter(name=>name.endsWith('.json')).filter(name=>!readJson(`virtual-race-replay/designs/${name}`).flatReplay).map(name=>name.replace('.json','')).sort();
-  assert.deepEqual([...gallery.flyoverEvents].sort(),designs);
+  const expected=new Set(designs);
+  const {events}=readJson('virtual-race-replay/catalog.json');
+  for(const plan of readJson('data/approved-track-assignments.json').assignments){
+    const meetings=events.filter(event=>event.date===plan.eventDate && /^\d+$/.test(String(event.id)));
+    if(!meetings.length)continue;
+    expected.delete(plan.trackId);
+    assert.equal(gallery.events[plan.trackId],undefined,'Replaced plan still appears in the gallery');
+    for(const meeting of meetings){
+      const id=String(meeting.id);
+      assert.ok(designs.includes(id),'Missing measured design for meeting '+id);
+      assert.equal(gallery.events[id]?.date,plan.eventDate);
+    }
+  }
+  assert.deepEqual([...gallery.flyoverEvents].sort(),[...expected].sort());
   const source=readFileSync(new URL('assets/track-gallery.js',publicRoot),'utf8');
   assert.match(source,/const threeDAvailable=event=>designAvailable\(event\)/);
   assert.match(source,/flyover=race&autoplay=1/);
