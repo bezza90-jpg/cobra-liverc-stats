@@ -1,73 +1,24 @@
 {
-  "liveRcEventId": "518557",
-  "wixEventId": "9147a804-de9d-4d34-b73e-8138a2d3ab43",
-  "eventTitle": "Club Day 29th November 2026",
-  "eventDate": "2026-11-29",
-  "updatedAt": "2026-11-28T23:54:18.845Z",
-  "ticketLimits": {},
-  "reserveTicketDefinitionIds": {},
-  "entries": [
-    {
-      "driverName": "BEN SMITH",
-      "className": "2-Wheel Drive Buggy",
-      "chassis": "Schumacher"
-    },
-    {
-      "driverName": "GRAHAM KEEP",
-      "className": "2-Wheel Drive Buggy",
-      "chassis": "Team Associated"
-    },
-    {
-      "driverName": "JAMIE DAVIES",
-      "className": "2-Wheel Drive Buggy",
-      "chassis": "XRay"
-    },
-    {
-      "driverName": "MARTYN HADLEY",
-      "className": "2-Wheel Drive Buggy",
-      "chassis": "XRay"
-    },
-    {
-      "driverName": "SIMON HALL",
-      "className": "2-Wheel Drive Buggy",
-      "chassis": "Team Associated"
-    },
-    {
-      "driverName": "BEN SMITH",
-      "className": "4-Wheel Drive Buggy",
-      "chassis": "Schumacher"
-    },
-    {
-      "driverName": "GRAHAM KEEP",
-      "className": "4-Wheel Drive Buggy",
-      "chassis": "Team Associated"
-    },
-    {
-      "driverName": "COHEN M.",
-      "className": "Junior Racers",
-      "chassis": "R1 Wurks",
-      "avatarRef": "8a01ee4dded4e1d95301"
-    },
-    {
-      "driverName": "DANIEL H.",
-      "className": "Junior Racers",
-      "chassis": "Schumacher",
-      "avatarRef": "610d2c8bf9464b9d21e1"
-    },
-    {
-      "driverName": "NOAH M.",
-      "className": "Junior Racers",
-      "chassis": "Team Associated"
-    },
-    {
-      "driverName": "MARTYN HADLEY",
-      "className": "Trucks",
-      "chassis": "XRay"
-    },
-    {
-      "driverName": "JAMIE DAVIES",
-      "className": "Vintage",
-      "chassis": "Yokomo"
-    }
-  ]
+  "liveRcEventId": "518558",
+  "wixEventId": "eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba",
+  "eventTitle": "SWORD Round 3 EOS 2026/7",
+  "eventDate": "2026-12-13",
+  "updatedAt": "2026-11-30T01:22:22.970Z",
+  "ticketLimits": {
+    "Junior Racers": 12,
+    "2-Wheel Drive Buggy": 80,
+    "4-Wheel Drive Buggy": 30
+  },
+  "reserveTicketDefinitionIds": {
+    "Junior Racers": [
+      "a6ecd327-fc1e-4766-bb23-fb1e175540ba"
+    ],
+    "2-Wheel Drive Buggy": [
+      "c0ce78cc-15a2-4340-9dce-570762e736cf"
+    ],
+    "4-Wheel Drive Buggy": [
+      "f6023158-3bdc-4b71-8ad9-1bbefc5d0ecd"
+    ]
+  },
+  "entries": []
 }
