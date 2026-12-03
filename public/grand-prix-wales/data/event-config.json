@@ -1,10 +1,27 @@
 {
   "eventName": "Grand Prix of Wales",
-  "dates": ["2026-12-05", "2026-12-06"],
-  "liveRcEventUrl": "",
-  "liveRcEventId": "",
+  "dates": [
+    "2026-12-05",
+    "2026-12-06"
+  ],
+  "liveRcEventUrl": "https://worksoprcc.liverc.com/results/?p=view_event&id=526216",
+  "liveRcEventId": "526216",
   "replay2dUrl": "",
   "replay3dUrl": "",
   "facebookPageUrl": "",
-  "updatedAt": null
+  "updatedAt": null,
+  "liveRcHost": "https://worksoprcc.liverc.com",
+  "liveRcTimingUrl": "https://worksoprcc.liverc.com/live/",
+  "liveRcEvents": [
+    {
+      "date": "2026-12-05",
+      "eventId": 526216,
+      "url": "https://worksoprcc.liverc.com/results/?p=view_event&id=526216"
+    },
+    {
+      "date": "2026-12-06",
+      "eventId": 526220,
+      "url": "https://worksoprcc.liverc.com/results/?p=view_event&id=526220"
+    }
+  ]
 }
