@@ -179,7 +179,6 @@ function initSiteSearch(shell) {
   document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();panel.hidden?open():close();}else if(event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName)){event.preventDefault();open();}});
 }
 
-const GPW_BOOKING_URL = 'https://booking.cobracardiff.co.uk/booking-preview?direct=guest&event=50b9c26d-f5c3-4b52-892e-f04509eb9730';
 const OPEN_CLUB_EVENT_ID = '9147a804-de9d-4d34-b73e-8138a2d3ab43';
 const OPEN_CLUB_BOOKING_URL = `https://booking.cobracardiff.co.uk/booking-preview?direct=guest&event=${OPEN_CLUB_EVENT_ID}`;
 
@@ -227,22 +226,15 @@ export function initGpwWeekendCalendar(root = document) {
 }
 
 export function normaliseGpwBookingCards(root = document) {
-  const links = [...root.querySelectorAll('a')];
-  for (const link of links) {
-    const label = link.textContent.trim();
-    if (/^View GPW event\b/i.test(label)) {
-      link.remove();
-      continue;
+  for (const card of root.querySelectorAll('.event-row.gpw, .gpw-booking-card')) {
+    const label = card.querySelector('.pill, .gpw-card-opening');
+    if (label) label.textContent = 'Booking closed';
+    for (const link of card.querySelectorAll('a')) {
+      if (/book gpw/i.test(link.textContent) || link.href.includes('50b9c26d-f5c3-4b52-892e-f04509eb9730')) {
+        link.href = '/grand-prix-wales/event-guide/';
+        link.textContent = 'Event guide →';
+      }
     }
-    if (!/^Book GPW\b/i.test(label)) continue;
-    link.href = GPW_BOOKING_URL;
-    link.classList.remove('text-link');
-    link.classList.add('button');
-    if (link.closest('.event-row.gpw')) link.classList.add('red');
-    if (link.closest('.gpw-booking-card')) link.classList.add('primary');
-  }
-  for (const note of root.querySelectorAll('.event-row.gpw .event-cta > small')) {
-    if (/booking is being prepared/i.test(note.textContent)) note.remove();
   }
 }
 
@@ -319,24 +311,4 @@ if (accountLink) {
 
 
 
-const GPW_GUIDED_BOOKING_URL = 'https://booking.cobracardiff.co.uk/booking-preview?direct=guest&event=50b9c26d-f5c3-4b52-892e-f04509eb9730';
-const GPW_BOOKING_OPENS_AT = Date.parse('2026-11-14T19:00:00Z');
 
-export function initGpwBookingLinks(root = document) {
-  const isOpen = Date.now() >= GPW_BOOKING_OPENS_AT;
-  root.querySelectorAll('.event-row.gpw').forEach(card => {
-    const openingPill = card.querySelector('.pill');
-    if (isOpen && openingPill) openingPill.textContent = 'Booking is open';
-    card.querySelectorAll('a').forEach(link => {
-      if (/book\s*gpw/i.test(link.textContent || '')) {
-        link.href = GPW_GUIDED_BOOKING_URL;
-        link.removeAttribute('target');
-        link.removeAttribute('rel');
-      }
-    });
-    const status = [...card.querySelectorAll('small')].find(node => /booking is being prepared|booking opens/i.test(node.textContent || ''));
-    if (status) status.textContent = isOpen ? 'Guided booking is open' : status.textContent;
-  });
-}
-
-initGpwBookingLinks();

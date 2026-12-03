@@ -20,5 +20,6 @@ export function bookingEvent(event) {
 
 export function bookingUrlForEvent(event) {
   const mapped = bookingEvent(event);
+  if (mapped?.id === '50b9c26d-f5c3-4b52-892e-f04509eb9730') return '';
   return mapped ? `${bookingHost}/booking-preview?direct=guest&event=${encodeURIComponent(mapped.id)}` : '';
 }

@@ -1,8 +1,8 @@
 const PUBLIC_ENTRIES_URL='https://grand-prix-wales-entries.bezza90.chatgpt.site/api/public-entries';
-const GPW_CAPACITY_URL='https://booking.cobracardiff.co.uk/api/gpw-capacity';
+const GPW_HEAT_LIMITS=Object.freeze({'2WD':156,'4WD':96,'2WD Vintage':12,'4WD Vintage':24,'Stadium Trucks':24});
 let entryAvatarPreview;
 let confirmedEntries=[];
-let confirmedClassRemaining={};
+
 let confirmedAvatarManifest={};
 let confirmedEntriesFingerprint='';
 const GPW_CLASSES=['2WD','4WD','2WD Vintage','4WD Vintage','Stadium Trucks'];
@@ -33,9 +33,9 @@ const orderPosts=(posts,preferredOrder)=>{const priorities=new Map((Array.isArra
 const capacityPosition=(entries,remaining)=>Number.isFinite(remaining)&&remaining>=0&&entries+remaining>0?Math.max(0,Math.min(100,Math.round(entries/(entries+remaining)*100))):null;
 const capacityColour=position=>{const stops=position<=70?[[115,215,45],[240,199,53],position/70]:[[240,199,53],[223,21,33],(position-70)/30];const colour=stops[0].map((value,index)=>Math.round(value+(stops[1][index]-value)*stops[2]));return 'rgb('+colour.join(',')+')'};
 const capacityMeter=(className,count)=>{
-  const remaining=confirmedClassRemaining[className];
-  const position=Number.isFinite(remaining)?capacityPosition(count,remaining):null;
-  const state=position===null?'Capacity unavailable':position>=100?'Full':position>=85?'Nearly full':position>=60?'Filling up':'Spaces available';
+  const limit=GPW_HEAT_LIMITS[className];
+  const position=limit ? capacityPosition(count,Math.max(0,limit-count)) : null;
+  const state=count+' / '+limit+' · Booking closed';
   const fill=position===null?'':' style="--entry-capacity:'+position+'%;--entry-capacity-colour:'+capacityColour(position)+'"';
   return '<span class="entry-capacity'+(position===null?' entry-capacity--unavailable':'')+'" role="img" aria-label="'+escapeHtml(className)+' capacity: '+(position===null?'unavailable':state.toLocaleLowerCase())+'"><span class="entry-capacity-track" aria-hidden="true"'+fill+'>'+(position===null?'':'<i></i>')+'</span><strong>'+state+'</strong></span>';
 };
@@ -83,31 +83,7 @@ function populateConfirmedEntryFilters(){
 const avatarManifestPromise=fetch('../data/car-avatars.json',{cache:'no-cache'}).then(response=>response.ok?response.json():{}).catch(()=>({}));
 avatarManifestPromise.then(manifest=>{confirmedAvatarManifest=manifest;if(confirmedEntries.length)renderConfirmedEntries()});
 
-async function loadClassCapacity() {
-  let remaining = {};
-  try {
-    const response = await fetch(GPW_CAPACITY_URL, {cache:'no-store', signal:AbortSignal.timeout(15000)});
-    if (response.ok) {
-      const data = await response.json();
-      for (const name of GPW_CLASSES) {
-        const count = data.remaining?.[name];
-        if (Number.isSafeInteger(count) && count >= 0) remaining[name] = count;
-      }
-    }
-  } catch {
-    // Missing live stock is shown as unavailable until the next successful check.
-  }
-  if (JSON.stringify(remaining) !== JSON.stringify(confirmedClassRemaining)) {
-    confirmedClassRemaining = remaining;
-    for (const card of document.querySelectorAll('#entryClasses .entry-class-card')) {
-      const name = card.dataset.class;
-      const meter = card.querySelector('.entry-capacity');
-      if (meter) meter.outerHTML = capacityMeter(name, confirmedEntries.filter(entry => entry.className === name).length);
-    }
-  }
-  setTimeout(loadClassCapacity, 60000);
-}
-loadClassCapacity();
+
 
 async function loadConfirmedEntries(){
   const message=document.querySelector('#entryMessage'),classes=document.querySelector('#entryClasses');
