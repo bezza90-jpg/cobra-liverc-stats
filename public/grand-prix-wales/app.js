@@ -1,5 +1,5 @@
 const PUBLIC_ENTRIES_URL='https://grand-prix-wales-entries.bezza90.chatgpt.site/api/public-entries';
-const GPW_HEAT_LIMITS=Object.freeze({'2WD':156,'4WD':96,'2WD Vintage':12,'4WD Vintage':24,'Stadium Trucks':24});
+const GPW_HEAT_LIMITS=Object.freeze({'2WD':144,'4WD':96,'2WD Vintage':12,'4WD Vintage':24,'Stadium Trucks':24});
 let entryAvatarPreview;
 let confirmedEntries=[];
 
