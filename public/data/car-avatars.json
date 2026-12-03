@@ -32,7 +32,8 @@
   "JAMIE-DAVIES": {
     "Trucks": "assets/car-avatars/JAMIE-DAVIES-AUTO-TRUCKS.png",
     "2-Wheel Drive Buggy": "assets/car-avatars/JAMIE-DAVIES-AUTO-2WD.png",
-    "4-Wheel Drive Buggy": "assets/car-avatars/JAMIE-DAVIES-AUTO-4WD.png"
+    "4-Wheel Drive Buggy": "assets/car-avatars/JAMIE-DAVIES-AUTO-4WD.png",
+    "Vintage": "assets/car-avatars/JAMIE-DAVIES-AI-VINTAGE-1203.png"
   },
   "CHRIS-LEONARD": {
     "2-Wheel Drive Buggy": "assets/car-avatars/CHRIS-LEONARD-AUTO-2WD.png",
@@ -282,5 +283,8 @@
   },
   "JOSH-HADDOCK": {
     "Trucks": "assets/car-avatars/JOSH-HADDOCK-AUTO-TRUCKS.png"
+  },
+  "MICHAEL-JULIAN": {
+    "2-Wheel Drive Buggy": "assets/car-avatars/MICHAEL-JULIAN-AI-2WD-1203.png"
   }
 }

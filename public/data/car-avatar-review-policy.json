@@ -630,6 +630,28 @@
       "rightFacing": true,
       "manualPublish": true,
       "approvedAt": "2026-11-21T21:17:30.902Z"
+    },
+    "JAMIE-DAVIES|Vintage": {
+      "submissionIdHash": "0f2c551bd7faab72a27f68bd114c10aa859139e05f6bbc9e20f6019afe5fdfa6",
+      "reviewedFileIdHash": "3089985d4e8d32c40c8172ffd58eeeb04bfde969706a9f5e76e74a105e060072",
+      "sha256": "43301d3e8dbf093e68d8e938471feeb7d5564122fe90991e0b489aee7202f84e",
+      "method": "imagegen",
+      "approvedBy": "Matt",
+      "previewApproved": true,
+      "rightFacing": true,
+      "manualPublish": true,
+      "approvedAt": "2026-12-03T04:12:07.270Z"
+    },
+    "MICHAEL-JULIAN|2-Wheel Drive Buggy": {
+      "submissionIdHash": "3f3c4b39b47c2d470328eea425da62b0b8a0c82cc0b895c5d60c1e506305693c",
+      "reviewedFileIdHash": "9c4f9a0aa6334456a8cb294f8b13b1b9b748fdcd63bf1f61372083046efd8ec4",
+      "sha256": "93751e97e7a34918a21799aea11df6c4a684a115086a22494f5508eb069086c2",
+      "method": "imagegen",
+      "approvedBy": "Matt",
+      "previewApproved": true,
+      "rightFacing": true,
+      "manualPublish": true,
+      "approvedAt": "2026-12-03T04:12:07.275Z"
     }
   },
   "publishedAssets": {
@@ -897,7 +919,11 @@
     "assets/car-avatars/DANIEL-POLE-STUDIO-2WD.png": "e0ceb72620a8a46862571e819ff44ca12e372999",
     "assets/car-avatar-thumbnails/DANIEL-POLE-STUDIO-2WD.webp": "adf7422309b3ed9c37e534655908b382c1741768",
     "assets/car-avatars/LEE-CHARNOCK-REVIEWED-VINTAGE.png": "4257a44f53cfc2c1e205bbfdd223a4acc26e083e",
-    "assets/car-avatar-thumbnails/LEE-CHARNOCK-REVIEWED-VINTAGE.webp": "f80c70b8f3f17770c9cd5f9e0fed1c12ecf3be85"
+    "assets/car-avatar-thumbnails/LEE-CHARNOCK-REVIEWED-VINTAGE.webp": "f80c70b8f3f17770c9cd5f9e0fed1c12ecf3be85",
+    "assets/car-avatars/JAMIE-DAVIES-AI-VINTAGE-1203.png": "b19f709f977cd31028d470e950b2034f38b1bb44",
+    "assets/car-avatar-thumbnails/JAMIE-DAVIES-AI-VINTAGE-1203.webp": "7e20ee094aec78d6f712e00f5eb051a9e347dc01",
+    "assets/car-avatars/MICHAEL-JULIAN-AI-2WD-1203.png": "1fd41c56a810e5276078da3035a6ae5dff40788d",
+    "assets/car-avatar-thumbnails/MICHAEL-JULIAN-AI-2WD-1203.webp": "efaf661c8bd6690051a07dd53b78f4ffcae05149"
   },
   "assignments": {
     "BRUCE": {
@@ -933,7 +959,8 @@
     "JAMIE-DAVIES": {
       "Trucks": "assets/car-avatars/JAMIE-DAVIES-AUTO-TRUCKS.png",
       "2-Wheel Drive Buggy": "assets/car-avatars/JAMIE-DAVIES-AUTO-2WD.png",
-      "4-Wheel Drive Buggy": "assets/car-avatars/JAMIE-DAVIES-AUTO-4WD.png"
+      "4-Wheel Drive Buggy": "assets/car-avatars/JAMIE-DAVIES-AUTO-4WD.png",
+      "Vintage": "assets/car-avatars/JAMIE-DAVIES-AI-VINTAGE-1203.png"
     },
     "CHRIS-LEONARD": {
       "2-Wheel Drive Buggy": "assets/car-avatars/CHRIS-LEONARD-AUTO-2WD.png",
@@ -1183,6 +1210,9 @@
     },
     "JOSH-HADDOCK": {
       "Trucks": "assets/car-avatars/JOSH-HADDOCK-AUTO-TRUCKS.png"
+    },
+    "MICHAEL-JULIAN": {
+      "2-Wheel Drive Buggy": "assets/car-avatars/MICHAEL-JULIAN-AI-2WD-1203.png"
     }
   },
   "blockedRevisionHashes": [
