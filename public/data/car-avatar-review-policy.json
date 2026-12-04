@@ -652,6 +652,17 @@
       "rightFacing": true,
       "manualPublish": true,
       "approvedAt": "2026-12-03T04:12:07.275Z"
+    },
+    "RILEY-BUTLER|4-Wheel Drive Buggy": {
+      "submissionIdHash": "7882b0f9ae4b09501e721cab99391b2964293574431cbacf9e294c3e36729108",
+      "reviewedFileIdHash": "4c30de689dfe3d536be9fcd60351643d762c69f8b5a6976cf459eb12ab446b6f",
+      "sha256": "3922d783f05805c8578f8211018f733ed6908d8be1f7ee56e549bcc08dd0d630",
+      "method": "imagegen",
+      "approvedBy": "Matt",
+      "previewApproved": true,
+      "rightFacing": true,
+      "manualPublish": true,
+      "approvedAt": "2026-12-04T12:13:04.017Z"
     }
   },
   "publishedAssets": {
@@ -923,7 +934,9 @@
     "assets/car-avatars/JAMIE-DAVIES-AI-VINTAGE-1203.png": "b19f709f977cd31028d470e950b2034f38b1bb44",
     "assets/car-avatar-thumbnails/JAMIE-DAVIES-AI-VINTAGE-1203.webp": "7e20ee094aec78d6f712e00f5eb051a9e347dc01",
     "assets/car-avatars/MICHAEL-JULIAN-AI-2WD-1203.png": "1fd41c56a810e5276078da3035a6ae5dff40788d",
-    "assets/car-avatar-thumbnails/MICHAEL-JULIAN-AI-2WD-1203.webp": "efaf661c8bd6690051a07dd53b78f4ffcae05149"
+    "assets/car-avatar-thumbnails/MICHAEL-JULIAN-AI-2WD-1203.webp": "efaf661c8bd6690051a07dd53b78f4ffcae05149",
+    "assets/car-avatars/RILEY-BUTLER-AI-4WD-1204.png": "187f42c9df68e228f4b23f24c84ee28a873912cc",
+    "assets/car-avatar-thumbnails/RILEY-BUTLER-AI-4WD-1204.webp": "98894f29a16928337514ff981475c119f6d2476a"
   },
   "assignments": {
     "BRUCE": {
@@ -1111,7 +1124,8 @@
       "2-Wheel Drive Buggy": "assets/car-avatars/GRAHAM-KEEP-REVIEWED-2WD.png"
     },
     "RILEY-BUTLER": {
-      "2-Wheel Drive Buggy": "assets/car-avatars/RILEY-BUTLER-REVIEWED-2WD.png"
+      "2-Wheel Drive Buggy": "assets/car-avatars/RILEY-BUTLER-REVIEWED-2WD.png",
+      "4-Wheel Drive Buggy": "assets/car-avatars/RILEY-BUTLER-AI-4WD-1204.png"
     },
     "CARL-O-CONNOR": {
       "2-Wheel Drive Buggy": "assets/car-avatars/CARL-O-CONNOR-REVIEWED-2WD.png",
