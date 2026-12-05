@@ -133,6 +133,15 @@ function addLapPreview(){
   show(trackFlyoverMode||params.get('car')==='1');
 }
 function configureGrid(){
+  if(race.gridStart){
+    const {x,y,spacing}=race.gridStart;
+    for(const driver of drivers){
+      const slot=(driver.startPosition||driver.number)-1;
+      driver.startFraction=routeFractionNear({x:x-slot*spacing,y});
+      driver.gridLane=(slot%2?-1:1)*.28;
+    }
+    return;
+  }
   if(!race.isFinal||gpw)return;
   const route=viewer.scene.route,candidates=route.map((point,index)=>({point,index})).filter(({point})=>point.y>15&&point.tx>0);
   const right=candidates.sort((a,b)=>b.point.x-a.point.x)[Math.min(12,candidates.length-1)]||{index:Math.floor(route.length*.25),point:route[Math.floor(route.length*.25)]};
@@ -156,9 +165,9 @@ function carState(driver,index){
   let yaw=Math.atan2(ahead.y-point.y,ahead.x-point.x),gridBlend=Number.isFinite(driver.startFraction)?Math.max(0,1-time/Math.min(2,driver.laps[0].seconds)):0,lane=(driver.gridLane||0)*gridBlend+(index%3-1)*.11*(1-gridBlend),normal={x:-Math.sin(yaw),y:Math.cos(yaw)},retired=position.finished&&retiredSlots.has(driver.id),roll=0;
   if(retired){
     const slot=retiredSlots.get(driver.id),carpet=carpetSize(),loop=design.loop||viewer.scene.route[0],parkingFraction=routeFractionNear(loop),anchor=viewer.routeAt(parkingFraction),next=viewer.routeAt(parkingFraction+.002),heading=Math.atan2(next.y-anchor.y,next.x-anchor.x),forward={x:Math.cos(heading),y:Math.sin(heading)},side={x:-forward.y,y:forward.x},edgeDistance=candidate=>Math.min(candidate.x,candidate.y,carpet.width-candidate.x,carpet.height-candidate.y),plus={x:anchor.x+side.x*2.25,y:anchor.y+side.y*2.25},minus={x:anchor.x-side.x*2.25,y:anchor.y-side.y*2.25},parkingSide=edgeDistance(plus)>edgeDistance(minus)?side:{x:-side.x,y:-side.y};
-    fraction=parkingFraction;point={x:Math.max(.65,Math.min(carpet.width-.65,anchor.x+parkingSide.x*2.25-forward.x*slot*1.25)),y:Math.max(.65,Math.min(carpet.height-.65,anchor.y+parkingSide.y*2.25-forward.y*slot*1.25))};yaw=heading;lane=0;z=.38;pitch=0;roll=Math.PI;normal={x:0,y:0};
+    fraction=parkingFraction;point={x:Math.max(.65,Math.min(carpet.width-.65,anchor.x+parkingSide.x*2.25-forward.x*slot*1.25)),y:Math.max(.65,Math.min(carpet.height-.65,anchor.y+parkingSide.y*2.25-forward.y*slot*1.25))};yaw=heading;lane=0;z=driver.dnf?.035:.38;pitch=0;roll=driver.dnf?0:Math.PI;normal={x:0,y:0};
   }else if(time>=duration){fraction=finishFraction(driver,drivers);point=viewer.routeAt(fraction);ahead=viewer.routeAt(fraction+.001);yaw=Math.atan2(ahead.y-point.y,ahead.x-point.x);z=activeLift(fraction,speed)+trackSurface;pitch=0;}
-  return{id:driver.id,fraction,x:point.x+normal.x*lane,y:point.y+normal.y*lane,z,yaw,pitch,roll,onFire:retired,firePhase:time*7,vehicleType:/^(trucks?|mother truckers?)$/i.test(String(race?.className||'').trim())?'truck':'buggy',length:1.02,width:.66,height:.33,color:driver.color,accentColor:driver.accentColor,secondaryColor:driver.secondaryColor,tertiaryColor:driver.tertiaryColor,wheelColor:driver.wheelColor,colorLayout:driver.colorLayout,label:surname(driver.name),number:driver.number};
+  return{id:driver.id,fraction,x:point.x+normal.x*lane,y:point.y+normal.y*lane,z,yaw,pitch,roll,onFire:retired&&!driver.dnf,firePhase:time*7,vehicleType:/^(trucks?|mother truckers?)$/i.test(String(race?.className||'').trim())?'truck':'buggy',length:1.02,width:.66,height:.33,color:driver.color,accentColor:driver.accentColor,secondaryColor:driver.secondaryColor,tertiaryColor:driver.tertiaryColor,wheelColor:driver.wheelColor,colorLayout:driver.colorLayout,label:surname(driver.name),number:driver.number};
 }
 function animatePassing(cars){
  if(time>=duration)return cars;
@@ -171,7 +180,7 @@ function advanceFollowDriver(){
   const order=ordered(drivers,time,pace),index=order.findIndex(entry=>String(entry.driver.id)===focus),below=index>=0?order.slice(index+1):[],above=index>0?order.slice(0,index):[],next=[...below,...above].find(entry=>!entry.finished);if(!next)return;
   const id=String(next.driver.id);$('focus').value=id;viewer.container.querySelector('[data-replay-focus]').value=id;viewer.setFollowCar(id);
 }
-function timingFor(entry){return raceTimingAtPosition(entry);}
+function timingFor(entry){return raceTimingAtPosition(entry)+(entry.driver.dnf&&entry.finished?' · DNF':'');}
 function timeToLeader(entry,leader,index){
   if(index===0)return'LEADER';
   const leaderAtProgress=timeAtProgress(leader.driver,entry.progress),reference=entry.finished?entry.driver.total:time;
@@ -257,7 +266,7 @@ function updateYouTubeLink(){
 async function loadRace(id){
   cancelAnimationFrame(frame);playing=false;$('play').textContent='▶ Play';$('status').textContent='Loading race…';race=await json(gpw?`gpw/races/${id}.json`:`races/${id}.json`);drivers=race.drivers.slice().sort((a,b)=>a.number-b.number).map((driver,index)=>({...prepare(driver),color:palette[index%palette.length],...(avatarColourOverride(driver.key)||{})}));
   const currentDrivers=drivers,currentRaceId=String(race.id);
-  duration=Math.max(...drivers.map(driver=>driver.total));retiredSlots=new Map(drivers.filter(driver=>driver.total<duration-Math.max(30,driver.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((driver,index)=>[driver.id,index]));$('timeline').max=String(duration);viewer.container.querySelector('[data-replay-time]').max=String(duration);$('endTime').textContent=clock(duration);$('raceTitle').textContent=`${race.name} · ${race.round}`;for(const title of viewer.container.querySelectorAll('[data-live-timing-title]'))title.textContent=race.name;$('official').href=race.source;updateYouTubeLink();
+  duration=Math.max(...drivers.map(driver=>driver.total));retiredSlots=new Map(drivers.filter(driver=>driver.dnf||driver.total<duration-Math.max(30,driver.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((driver,index)=>[driver.id,index]));$('timeline').max=String(duration);viewer.container.querySelector('[data-replay-time]').max=String(duration);$('endTime').textContent=clock(duration);$('raceTitle').textContent=`${race.name} · ${race.round}`;if(gpw){$('replayMethod').textContent='Each lap follows the recorded Worksop time. Position and ramp flight between crossings are estimated.'+(race.drivers.some(d=>d.laps.some(l=>l.estimated))?' In A1, the first crossing for Bartek Zalewski, Tommy Hall and Ben Smith is estimated from their A2 and A3 starts. Their next crossing and finish times are recorded.':'');}for(const title of viewer.container.querySelectorAll('[data-live-timing-title]'))title.textContent=race.name;$('official').href=race.source;updateYouTubeLink();
   const focusOptions=()=>[new Option('All drivers',''),...drivers.map(driver=>new Option(`${driver.number}. ${driver.name}`,driver.id))];$('focus').replaceChildren(...focusOptions());viewer.container.querySelector('[data-replay-focus]').replaceChildren(...focusOptions());configureGrid();time=0;syncUrl();render(true);
   Promise.all(currentDrivers.map(async driver=>{if(avatarColourOverride(driver.key))return;let url=avatarThumbnailPath(avatarManifest,driver.key,race.className);if(url){let profile=avatarColourCache.get(url);if(profile===undefined){try{profile=await loadAvatarColours(url);}catch{profile=null;}avatarColourCache.set(url,profile);}if(profile)Object.assign(driver,profile);}})).then(()=>{if(drivers===currentDrivers&&String(race?.id)===currentRaceId)render(true);});
 }

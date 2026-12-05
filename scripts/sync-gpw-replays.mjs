@@ -13,12 +13,25 @@ for(const [id,day,classes,date] of [['526216','Saturday','2WD','2026-12-05'],['5
   const file=new URL('races/'+liveRcRaceId+'.json',root);
   let race;
   try{race=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
-  if(!race){
+  const isA1=String(liveRcRaceId)==='7269763';
+  if(!race||(isA1&&!race.gridStart)){
    const sourceUrl='https://worksoprcc.liverc.com/results/?p=view_race_result&id='+liveRcRaceId;
    const detail=await fetchText(sourceUrl),parsed=parseRace(detail);
    if(!parsed.results.length)continue;
-   try{race=parseReplay(detail,{liveRcRaceId,liveRcEventId:id,eventName:name,eventDate:date,raceName:parsed.raceName,className:parsed.className,round:parsed.round,isFinal:parsed.isFinal,sourceUrl},parsed.results);}
+   // Combined A1 intervals from Worksop. Opening estimates are each driver's
+   // mean opening crossing in A2 and A3, from the same numbered grid slot.
+   const splits=isA1?{
+    'BARTEK ZALEWSKI':{combined:32.407,opening:13.594},
+    'TOMMY HALL':{combined:33.621,opening:14.076},
+    'BEN SMITH':{combined:34.034,opening:14.505}
+   }:{};
+   try{race=parseReplay(detail,{liveRcRaceId,liveRcEventId:id,eventName:name,eventDate:date,raceName:parsed.raceName,className:parsed.className,round:parsed.round,isFinal:parsed.isFinal,sourceUrl},parsed.results,splits);}
    catch(e){if(e.message==='No complete lap records'){console.warn(liveRcRaceId,e.message);continue;}throw e;}
+   if(isA1){
+    race.gridStart={x:19,y:20,spacing:.95};
+    const josh=race.drivers.find(driver=>driver.key==='JOSH-HOLDSWORTH');
+    if(josh)josh.dnf=true;
+   }
    await fs.writeFile(file,JSON.stringify(race));await pause(120);
   }
   races.push({id:race.id,name:race.name,round:race.round,className:race.className,isFinal:race.isFinal});
