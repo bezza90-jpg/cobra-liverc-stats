@@ -11,6 +11,7 @@ const palette=['#85ed40','#56d7ff','#ffca53','#ff7eb1','#c0a2ff','#ff9868','#58e
 const clock=seconds=>`${Math.floor(seconds/60)}:${(seconds%60).toFixed(1).padStart(4,'0')}`;
 const params=new URLSearchParams(location.search);if(document.body.dataset.trackEvent&&!params.has('event'))params.set('event',document.body.dataset.trackEvent);if(document.body.dataset.trackMode==='flyover'&&!params.has('flyover'))params.set('flyover','track');
 if(document.body.dataset.trackMode==='explore'&&!params.has('explore'))params.set('explore','track');
+const gpw=params.has('gpw')||['526216','526220'].includes(params.get('event'));
 const trackFlyoverMode=params.get('flyover')==='track',raceFlyoverMode=params.get('flyover')==='race',trackExploreMode=params.get('explore')==='track',trackOnlyMode=trackFlyoverMode||trackExploreMode,autoPlay=params.get('autoplay')==='1';
 const galleryFlyoverMode=trackFlyoverMode||raceFlyoverMode;
 const currentMotionEvents=new Set(['518554','518555']);
@@ -28,6 +29,7 @@ const avatarColourCache=new Map();
 
 async function json(url){const response=await fetch(url);if(!response.ok)throw Error(`Could not load ${url}`);return response.json();}
 async function loadDesign(){
+  if(gpw)return json('gpw/layout.json');
   const response=await fetch(`designs/${eventId}.json`);
   if(response.ok)return response.json();
   if(response.status!==404)throw Error(`Could not load the 3D track design (${response.status})`);
@@ -39,7 +41,15 @@ function surname(name){let clean=String(name||'').replace(/["“”]/g,'').trim(
 function rawRoute(){let route=viewer.scene.route.map(({x,y})=>({x,y}));return [...route,route[0]];}
 function routeFractionNear(target){let route=viewer.scene.route,best=0,score=Infinity;for(let i=0;i<route.length;i++){let value=(route[i].x-target.x)**2+(route[i].y-target.y)**2;if(value<score){score=value;best=i;}}return best/route.length;}
 function carpetSize(){return viewer?.design?.carpet||viewer?.scene?.design?.carpet||design?.carpet||{width:30,height:18};}
-function configurePhysics(){
+async function configurePhysics(){
+  if(gpw){
+    const {racestarMotion}=await import('./gpw/ramp-motion.js');
+    const motion=racestarMotion(viewer,design);
+    lifts={1:motion.flight,2:motion.flight,3:motion.flight};
+    surfaceLifts={1:motion.surface,2:motion.surface,3:motion.surface};
+    lift=motion.flight;design.routeLengthMetres=viewer.scene.routeLength;
+    pace=paceMap(rawRoute(),{profile:'race',minimumSpeed:.56,maximumSpeed:1.75});return;
+  }
   const plan=trackPlanFromDesign(design),carpet=carpetSize(),toScene=point=>[Number(point[0])/1000*carpet.width,carpet.height-Number(point[1])/650*carpet.height],route=viewer.scene.route,samples=[...route.map(({x,y})=>({x,y})),{x:route[0].x,y:route[0].y}];
   // The visible 3D route uses the viewer's smooth centre line. Build ramp
   // intervals against that exact route so lift begins and ends on the drawn
@@ -123,7 +133,7 @@ function addLapPreview(){
   show(trackFlyoverMode||params.get('car')==='1');
 }
 function configureGrid(){
-  if(!race.isFinal)return;
+  if(!race.isFinal||gpw)return;
   const route=viewer.scene.route,candidates=route.map((point,index)=>({point,index})).filter(({point})=>point.y>15&&point.tx>0);
   const right=candidates.sort((a,b)=>b.point.x-a.point.x)[Math.min(12,candidates.length-1)]||{index:Math.floor(route.length*.25),point:route[Math.floor(route.length*.25)]};
   const heading=Math.atan2(right.point.ty,right.point.tx),forward={x:Math.cos(heading),y:Math.sin(heading)},ahead=route[(right.index+Math.max(8,Math.round(route.length*.012)))%route.length],turnCross=forward.x*(ahead.y-right.point.y)-forward.y*(ahead.x-right.point.x),insideSign=Math.sign(turnCross)||-1;
@@ -236,7 +246,7 @@ function addViewerReplayControls(){
   viewer.container.insertBefore(mobileBar,toolbar);toolbar.append(controls);mobileBar.querySelector('[data-mobile-replay-play]').addEventListener('click',()=>$('play').click());controls.addEventListener('click',event=>{const action=event.target.closest('[data-replay-action]')?.dataset.replayAction;if(action==='restart')setTime(0);if(action==='back')setTime(time-10);if(action==='forward')setTime(time+10);if(action==='play')$('play').click();});controls.querySelector('[data-replay-time]').addEventListener('input',event=>setTime(event.target.value));controls.querySelector('[data-replay-speed]').addEventListener('change',event=>{$('speed').value=event.target.value;});controls.querySelector('[data-replay-focus]').addEventListener('change',event=>{$('focus').value=event.target.value;$('focus').dispatchEvent(new Event('change'));});$('speed').addEventListener('change',()=>{controls.querySelector('[data-replay-speed]').value=$('speed').value;});
 }
 function placeYouTubeLink(){const link=$('youtube'),toolbar=viewer.container.querySelector('.c3-toolbar');if(link&&toolbar)toolbar.insertBefore(link,toolbar.querySelector('.c3-grow'));}
-function syncUrl(){let url=new URL(location.href);url.searchParams.set('event',eventId);url.searchParams.set('race',race.id);history.replaceState({},'',url);$('back2d').href=`./?event=${eventId}&race=${race.id}`;}
+function syncUrl(){let url=new URL(location.href);url.searchParams.set('event',eventId);url.searchParams.set('race',race.id);history.replaceState({},'',url);if(gpw){$('back2d').href='../grand-prix-wales/race-centre/';$('back2d').textContent='← GPW race centre';}else $('back2d').href=`./?event=${eventId}&race=${race.id}`;}
 function updateYouTubeLink(){
   const link=$('youtube');if(!link||!race)return;
   const raceResults=race.drivers.map(driver=>[String(race.id),driver.key]),video=sharedRaceVideo(raceResults,raceVideos,race.id);
@@ -245,7 +255,7 @@ function updateYouTubeLink(){
   link.href=video.url;link.title=video.title||'Watch this race on YouTube';link.setAttribute('aria-label',`${link.title} (opens in a new tab)`);
 }
 async function loadRace(id){
-  cancelAnimationFrame(frame);playing=false;$('play').textContent='▶ Play';$('status').textContent='Loading race…';race=await json(`races/${id}.json`);drivers=race.drivers.slice().sort((a,b)=>a.number-b.number).map((driver,index)=>({...prepare(driver),color:palette[index%palette.length],...(avatarColourOverride(driver.key)||{})}));
+  cancelAnimationFrame(frame);playing=false;$('play').textContent='▶ Play';$('status').textContent='Loading race…';race=await json(gpw?`gpw/races/${id}.json`:`races/${id}.json`);drivers=race.drivers.slice().sort((a,b)=>a.number-b.number).map((driver,index)=>({...prepare(driver),color:palette[index%palette.length],...(avatarColourOverride(driver.key)||{})}));
   const currentDrivers=drivers,currentRaceId=String(race.id);
   duration=Math.max(...drivers.map(driver=>driver.total));retiredSlots=new Map(drivers.filter(driver=>driver.total<duration-Math.max(30,driver.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((driver,index)=>[driver.id,index]));$('timeline').max=String(duration);viewer.container.querySelector('[data-replay-time]').max=String(duration);$('endTime').textContent=clock(duration);$('raceTitle').textContent=`${race.name} · ${race.round}`;for(const title of viewer.container.querySelectorAll('[data-live-timing-title]'))title.textContent=race.name;$('official').href=race.source;updateYouTubeLink();
   const focusOptions=()=>[new Option('All drivers',''),...drivers.map(driver=>new Option(`${driver.number}. ${driver.name}`,driver.id))];$('focus').replaceChildren(...focusOptions());viewer.container.querySelector('[data-replay-focus]').replaceChildren(...focusOptions());configureGrid();time=0;syncUrl();render(true);
@@ -253,19 +263,20 @@ async function loadRace(id){
 }
 async function start(){
   try{
-    const [catalog,manifest,trackGallery]=await Promise.all([json('catalog.json'),json('../data/car-avatars.json').catch(()=>({})),json('../data/track-gallery.json').catch(()=>({events:{}}))]);avatarManifest=manifest;catalogEvents=Array.isArray(catalog.events)?catalog.events:[];
+    const [catalog,manifest,trackGallery]=await Promise.all([json(gpw?'gpw/catalog.json':'catalog.json'),json('../data/car-avatars.json').catch(()=>({})),json('../data/track-gallery.json').catch(()=>({events:{}}))]);avatarManifest=manifest;catalogEvents=Array.isArray(catalog.events)?catalog.events:[];
     if(trackOnlyMode&&!catalogEvents.some(item=>String(item.id)===String(eventId))){const pending=trackGallery.events?.[eventId];if(pending?.showInArchive&&trackGallery.flyoverEvents?.includes(String(eventId)))catalogEvents.unshift({id:eventId,name:pending.name,date:pending.date,planned:true});}
     if(eventId&&!catalogEvents.some(item=>String(item.id)===String(eventId)))throw Error('No recorded races are available for this event yet. Open its Track Gallery layout instead.');
     const requestedRace=params.get('race'),selectedEvent=catalogEvents.find(item=>String(item.id)===String(eventId))||catalogEvents.find(item=>String(item.id)===String(catalog.raceEvents?.[requestedRace]))||catalogEvents[0];if(!selectedEvent)throw Error('No 3D replay events are available.');eventId=String(selectedEvent.id);
     $('eventSelect').replaceChildren(...catalogEvents.map(item=>new Option(item.name,item.id)));$('eventSelect').value=eventId;
-    const eventPromise=selectedEvent.planned?Promise.resolve({id:eventId,name:selectedEvent.name,date:selectedEvent.date,races:[]}):json(`events/${eventId}.json`);eventData=await eventPromise;
+    const eventPromise=selectedEvent.planned?Promise.resolve({id:eventId,name:selectedEvent.name,date:selectedEvent.date,races:[]}):json(gpw?`gpw/${eventId}.json`:`events/${eventId}.json`);eventData=await eventPromise;
     const viewTitle=trackFlyoverMode?`${eventData.name} Track Flyover`:trackExploreMode?`${eventData.name} 3D Track Explorer`:`${eventData.name} in 3D`;$('eventTitle').textContent=viewTitle;document.title=`${viewTitle} | COBRA RC Racing Cardiff`;
     $('raceSelect').replaceChildren(...eventData.races.map(item=>new Option(`${item.round} · ${item.name}`,item.id)));
-    const initial=eventData.races.some(item=>String(item.id)===String(requestedRace))?String(requestedRace):eventData.races.some(item=>String(item.id)===String(selectedEvent.defaultRace))?String(selectedEvent.defaultRace):String(eventData.races[0]?.id||'');if(!initial&&!trackOnlyMode)throw Error('No recorded races are available for this event.');$('raceSelect').value=initial;$('status').textContent='Loading the 3D track…';
+    const initial=eventData.races.some(item=>String(item.id)===String(requestedRace))?String(requestedRace):eventData.races.some(item=>String(item.id)===String(selectedEvent.defaultRace))?String(selectedEvent.defaultRace):String(eventData.races[0]?.id||'');if(!initial&&gpw){document.querySelector('.replay-controls').hidden=true;document.querySelector('.race-order').hidden=true;for(const id of ['official','focus','youtube','physicsStatus','replayMethod'])document.getElementById(id).hidden=true;document.getElementById('back2d').href='../grand-prix-wales/race-centre/';document.getElementById('back2d').textContent='← GPW race centre';$('status').textContent='Waiting for Worksop to publish completed race times.';$('raceTitle').textContent=selectedEvent.name;return;}if(!initial&&!trackOnlyMode)throw Error('No recorded races are available for this event.');$('raceSelect').value=initial;$('status').textContent='Loading the 3D track…';
     json('../data/videos.json?v=20261017-current-races').then(data=>{raceVideos=data.videos||[];updateYouTubeLink();}).catch(()=>{});design=await loadDesign();design.motionProfile=currentMotionEvents.has(String(eventId))?'current':'legacy-smooth';
     const measured=!design.flatReplay;$('physicsStatus').textContent=measured?'Measured ramps · gravity 9.81 m/s²':'Flat replay · no inferred jumps';
     $('replayMethod').innerHTML=measured?'Choose a driver above, then press <strong>Follow selected car</strong> in the 3D viewer. Cars use their recorded lap times. Their position between timing-loop crossings is estimated along the confirmed Track Designer centre line. Ramp heights are measured; airborne motion uses gravity at 9.81 m/s².':'Choose a driver above, then press <strong>Follow selected car</strong> in the 3D viewer. Cars use their recorded lap times and follow the confirmed event route. This plan does not contain measured ramp positions, so the replay deliberately keeps the cars on the flat circuit.';
-    viewer=window.CobraTrack3D.mount($('viewer'),{design,heightScale:1,view:'3d',zoom:1.35,carLabels:!trackOnlyMode,flyover:trackFlyoverMode,trackOnly:trackOnlyMode});if(!galleryFlyoverMode&&!trackOnlyMode)document.body.classList.add('mobile-replay-minimal');addViewerReplayControls();if(!trackOnlyMode){addLiveTiming();placeYouTubeLink();}configurePhysics();
+    if(gpw){$('physicsStatus').textContent='Racestar ramps · photo-estimated profiles';$('replayMethod').textContent='Each lap follows the recorded Worksop time. Position, speed and ramp flight between loop crossings are estimated.';}
+    viewer=window.CobraTrack3D.mount($('viewer'),{design,heightScale:1,view:'3d',zoom:1.35,carLabels:!trackOnlyMode,flyover:trackFlyoverMode,trackOnly:trackOnlyMode});if(!galleryFlyoverMode&&!trackOnlyMode)document.body.classList.add('mobile-replay-minimal');addViewerReplayControls();if(!trackOnlyMode){addLiveTiming();placeYouTubeLink();}await configurePhysics();
     if(trackOnlyMode){
       const panel=viewer.container;
       panel.classList.add('c3-fallback-fullscreen');

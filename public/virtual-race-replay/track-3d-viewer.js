@@ -200,7 +200,13 @@ function buildScene(design){
   scene.polygons.push(polygon([vec(0,0,0),vec(width,0,0),vec(width,height,0),vec(0,height,0)],'#0d1a13','#6e8a76','carpet'));
   for(let x=0;x<=width;x++)scene.lines.push({points:[vec(x,0,.004),vec(x,height,.004)],stroke:x%5===0?'#284033':'#1b2e23',width:x%5===0?1.1:.55,kind:'grid'});
   for(let y=0;y<=height;y++)scene.lines.push({points:[vec(0,y,.004),vec(width,y,.004)],stroke:y%5===0?'#284033':'#1b2e23',width:y%5===0?1.1:.55,kind:'grid'});
-  let route=sampleRoute(design.points,.19,design.motionProfile==='legacy-smooth'),edges=routeEdges(route),n=route.length;
+  let route=sampleRoute(design.points,.19,design.motionProfile==='legacy-smooth');
+  if(design.items.some(item=>item.racestar)&&design.loop){
+    const distance=p=>Math.hypot(p.x-design.loop.x,p.y-design.loop.y);
+    const start=route.reduce((best,p,i)=>distance(p)<distance(route[best])?i:best,0);
+    route=route.slice(start).concat(route.slice(0,start));
+  }
+  let edges=routeEdges(route),n=route.length;
   scene.route=route;for(let i=0;i<n;i++)scene.routeLength+=Math.hypot(route[i].x-route[(i+1)%n].x,route[i].y-route[(i+1)%n].y);
   for(let i=0;i<n;i++){
     let j=(i+1)%n,l0=edges.left[i],l1=edges.left[j],r0=edges.right[i],r1=edges.right[j];
@@ -210,7 +216,23 @@ function buildScene(design){
   }
   scene.lines.push({points:route.map(p=>vec(p.x,p.y,.045)),stroke:'#6f8c7a',width:1.15,dash:[7,8],kind:'centre'});
   for(let item of design.items){
-    let spec=CATALOG[item.key];if(!spec){if(item.key!=='label'&&item.key!=='car_avatar')scene.warnings.push(`No 3D profile yet: ${item.key}`);continue;}
+    if(item.racestar){
+ const w=item.racestar.width/2;
+ for(const {samples,offset,name} of item.racestar.sections){
+   const pt=(p,side,base=false)=>localPoint(item,p[0]+offset,side, .035+(base?0:p[1]));
+   for(let j=1;j<samples.length;j++){
+     const a=samples[j-1],b=samples[j];
+     scene.polygons.push(polygon([pt(a,-w),pt(b,-w),pt(b,w),pt(a,w)],name.includes('tabletop') && a[0]>=1.7 && b[0]<=4.06?'#424546':'#cc4241',null,'ramp'));
+     for(const side of [-w,w])scene.polygons.push(polygon([pt(a,side,true),pt(a,side),pt(b,side),pt(b,side,true)],'#caa77c',null,'ramp-side'));
+   }
+   for(const p of [samples[0],samples.at(-1)])if(p[1]>0)scene.polygons.push(polygon([pt(p,-w,true),pt(p,-w),pt(p,w),pt(p,w,true)],'#caa77c',null,'ramp-side'));
+   scene.stats.ramps++;
+   scene.labels.push({point:localPoint(item,offset+samples.at(-1)[0]/2,0,0.65),text:name});
+ }
+ if(!scene.warnings.length)scene.warnings.push('Photo-estimated ramp dimensions');
+ continue;
+ }
+ let spec=CATALOG[item.key];if(!spec){if(item.key!=='label'&&item.key!=='car_avatar')scene.warnings.push(`No 3D profile yet: ${item.key}`);continue;}
     if(spec.shape==='botdot'){addBotDot(scene,item,spec);scene.stats.dots++;continue;}
     if(spec.shape==='trunking'){addTrunking(scene,item,spec);continue;}
     if(spec.crossSlope){addFingerRamp(scene,item,spec);scene.stats.ramps++;scene.labels.push({point:localPoint(item,spec.length/2,0,.19),text:spec.name});continue;}
