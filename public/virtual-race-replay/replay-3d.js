@@ -276,7 +276,25 @@ function addViewerReplayControls(){
     requestAnimationFrame(()=>viewer.resize());
   });
   updatePageToggle();
-  toolbar.append(pageToggle);
+  if(gpw && !trackOnlyMode && !galleryFlyoverMode){
+    const panel=viewer.container;
+    const row=document.createElement('div');
+    row.className='gpw-race-picker';
+    const raceLabel=$('raceSelect').closest('label');
+    raceLabel.firstChild.textContent='Select race ';
+    row.append(raceLabel,panel.querySelector('[data-action="fullscreen"]'));
+    panel.prepend(row);
+    if(matchMedia('(max-width:720px), (orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches){
+      panel.classList.add('c3-fallback-fullscreen');
+      document.body.classList.add('c3-fullscreen-open');
+      viewer.updateFullscreenButton();
+    }
+    document.addEventListener('keydown',event=>{
+      if(event.key==='Escape' && panel.classList.contains('c3-fallback-fullscreen')) viewer.toggleFullscreen();
+    });
+  }else{
+    toolbar.append(pageToggle);
+  }
   // Keep the normal toolbar width in fullscreen so controls do not change rows.
   const keepToolbarWidth=()=>{if(document.fullscreenElement!==viewer.container&&!viewer.container.classList.contains('c3-fallback-fullscreen'))viewer.container.style.setProperty('--replay-toolbar-width',toolbar.getBoundingClientRect().width+'px');};
   keepToolbarWidth();new ResizeObserver(keepToolbarWidth).observe(viewer.container);
@@ -291,8 +309,12 @@ function updateYouTubeLink(){
   if(!video){link.removeAttribute('href');link.removeAttribute('title');link.removeAttribute('aria-label');return;}
   link.href=video.url;link.title=video.title||'Watch this race on YouTube';link.setAttribute('aria-label',`${link.title} (opens in a new tab)`);
 }
+let raceRequest=0;
 async function loadRace(id){
-  cancelAnimationFrame(frame);playing=false;$('play').textContent='▶ Play';$('status').textContent='Loading race…';race=await json(gpw?`gpw/races/${id}.json`:`races/${id}.json`);drivers=race.drivers.slice().sort((a,b)=>a.number-b.number).map((driver,index)=>({...prepare(driver),color:palette[index%palette.length],...(avatarColourOverride(driver.key)||{})}));
+  const request=++raceRequest;
+  cancelAnimationFrame(frame);playing=false;$('play').textContent='▶ Play';$('status').textContent='Loading race…';const loadedRace=await json(gpw?`gpw/races/${id}.json`:`races/${id}.json`);
+  if(request!==raceRequest)return;
+  race=loadedRace;drivers=race.drivers.slice().sort((a,b)=>a.number-b.number).map((driver,index)=>({...prepare(driver),color:palette[index%palette.length],...(avatarColourOverride(driver.key)||{})}));
   const currentDrivers=drivers,currentRaceId=String(race.id);
   duration=Math.max(...drivers.map(driver=>driver.total));retiredSlots=new Map(drivers.filter(driver=>driver.dnf||driver.total<duration-Math.max(30,driver.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((driver,index)=>[driver.id,index]));$('timeline').max=String(duration);viewer.container.querySelector('[data-replay-time]').max=String(duration);$('endTime').textContent=clock(duration);$('raceTitle').textContent=`${race.name} · ${race.round}`;if(gpw){$('replayMethod').textContent='Each lap follows the recorded Worksop time. Position and ramp flight between crossings are estimated.'+(race.drivers.some(d=>d.laps.some(l=>l.estimated))?' In A1, the first crossing for Bartek Zalewski, Tommy Hall and Ben Smith is estimated from their A2 and A3 starts. Their next crossing and finish times are recorded.':'');}for(const title of viewer.container.querySelectorAll('[data-live-timing-title]'))title.textContent=race.name;$('official').href=race.source;updateYouTubeLink();
   const focusOptions=()=>[new Option('All drivers',''),...drivers.map(driver=>new Option(`${driver.number}. ${driver.name}`,driver.id))];$('focus').replaceChildren(...focusOptions());viewer.container.querySelector('[data-replay-focus]').replaceChildren(...focusOptions());configureGrid();time=0;syncUrl();render(true);
@@ -313,7 +335,7 @@ async function start(){
     const measured=!design.flatReplay;$('physicsStatus').textContent=measured?'Measured ramps · gravity 9.81 m/s²':'Flat replay · no inferred jumps';
     $('replayMethod').innerHTML=measured?'Choose a driver above, then press <strong>Follow selected car</strong> in the 3D viewer. Cars use their recorded lap times. Their position between timing-loop crossings is estimated along the confirmed Track Designer centre line. Ramp heights are measured; airborne motion uses gravity at 9.81 m/s².':'Choose a driver above, then press <strong>Follow selected car</strong> in the 3D viewer. Cars use their recorded lap times and follow the confirmed event route. This plan does not contain measured ramp positions, so the replay deliberately keeps the cars on the flat circuit.';
     if(gpw){$('physicsStatus').textContent='Racestar ramps · photo-estimated profiles';$('replayMethod').textContent='Each lap follows the recorded Worksop time. Position, speed and ramp flight between loop crossings are estimated.';}
-    viewer=window.CobraTrack3D.mount($('viewer'),{design,heightScale:1,view:'3d',zoom:1.35,carLabels:!trackOnlyMode,flyover:trackFlyoverMode,trackOnly:trackOnlyMode});if(!galleryFlyoverMode&&!trackOnlyMode)document.body.classList.add('mobile-replay-minimal');addViewerReplayControls();if(!trackOnlyMode){addLiveTiming();placeYouTubeLink();}await configurePhysics();
+    viewer=window.CobraTrack3D.mount($('viewer'),{design,heightScale:1,view:'3d',zoom:1.35,carLabels:!trackOnlyMode,flyover:trackFlyoverMode,trackOnly:trackOnlyMode});if(!gpw&&!galleryFlyoverMode&&!trackOnlyMode)document.body.classList.add('mobile-replay-minimal');addViewerReplayControls();if(!trackOnlyMode){addLiveTiming();placeYouTubeLink();}await configurePhysics();
     if(trackOnlyMode){
       const panel=viewer.container;
       panel.classList.add('c3-fallback-fullscreen');
