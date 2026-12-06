@@ -1,0 +1,40 @@
+name: Watch Sunday GPW replay updates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gpw-sunday-replay-watch.yml']
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: gpw-sunday-replay-watch
+  cancel-in-progress: false
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Worksop for new completed races until 22:00 UTC
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          while [[ "$(date -u +%F)" == 2026-12-06 && "$(date -u +%H)" < 22 ]]; do
+            if ! git fetch --quiet origin main; then sleep 60; continue; fi
+            git show origin/main:public/virtual-race-replay/gpw/526220.json > "$RUNNER_TEMP/sunday.json"
+            if node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {fetchText,parseEventIndex} from './scripts/lib/liverc.mjs';
+          const saved = new Set(JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/sunday.json')).races.map(r=>String(r.id)));
+          const html = await fetchText('https://worksoprcc.liverc.com/results/?p=view_event&id=526220');
+          const missing = parseEventIndex(html).races.filter(r=>!saved.has(String(r.liveRcRaceId)));
+          console.log(missing.length+' Worksop results awaiting import');
+          process.exitCode = missing.length ? 0 : 1;
+          JS
+            then
+              active=$(gh run list --workflow update-stats.yml --limit 10 --json status --jq '[.[] | select(.status!="completed")] | length')
+              if [[ "$active" == 0 ]]; then gh workflow run update-stats.yml --ref main || echo "::warning::Publish request failed. Retrying next check."; fi
+            fi
+            sleep 300
+          done
