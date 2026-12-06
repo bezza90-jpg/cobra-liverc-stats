@@ -1,8 +1,8 @@
 {
   "liverc": {
-    "lastAttempt": "2026-12-06T18:46:50.016Z",
+    "lastAttempt": "2026-12-06T22:58:19.521Z",
     "status": "success",
-    "lastSuccess": "2026-12-06T18:46:50.016Z",
+    "lastSuccess": "2026-12-06T22:58:19.521Z",
     "queued": "Source backlog retained; count not measured"
   },
   "youtube": {
@@ -18,9 +18,9 @@
     "lastSuccess": "2026-10-26T18:06:08.946218+00:00"
   },
   "podiums": {
-    "lastAttempt": "2026-12-06T18:47:38.967Z",
+    "lastAttempt": "2026-12-06T22:58:50.734Z",
     "status": "success",
-    "lastSuccess": "2026-12-06T18:47:38.967Z",
+    "lastSuccess": "2026-12-06T22:58:50.734Z",
     "queued": "Source backlog retained; count not measured"
   }
 }
