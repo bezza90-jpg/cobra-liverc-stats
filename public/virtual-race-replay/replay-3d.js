@@ -11,6 +11,7 @@ const palette=['#85ed40','#56d7ff','#ffca53','#ff7eb1','#c0a2ff','#ff9868','#58e
 const clock=seconds=>`${Math.floor(seconds/60)}:${(seconds%60).toFixed(1).padStart(4,'0')}`;
 const params=new URLSearchParams(location.search);if(document.body.dataset.trackEvent&&!params.has('event'))params.set('event',document.body.dataset.trackEvent);if(document.body.dataset.trackMode==='flyover'&&!params.has('flyover'))params.set('flyover','track');
 if(document.body.dataset.trackMode==='explore'&&!params.has('explore'))params.set('explore','track');
+import {gpwGridSlot} from './gpw-grid.js';
 const gpw=params.has('gpw')||['526216','526220'].includes(params.get('event'));
 const trackFlyoverMode=params.get('flyover')==='track',raceFlyoverMode=params.get('flyover')==='race',trackExploreMode=params.get('explore')==='track',trackOnlyMode=trackFlyoverMode||trackExploreMode,autoPlay=params.get('autoplay')==='1';
 const galleryFlyoverMode=trackFlyoverMode||raceFlyoverMode;
@@ -133,6 +134,14 @@ function addLapPreview(){
   show(trackFlyoverMode||params.get('car')==='1');
 }
 function configureGrid(){
+  if(gpw && race.isFinal){
+    for(const driver of drivers){
+      const slot=gpwGridSlot(driver.startPosition || driver.number);
+      driver.startFraction=routeFractionNear(slot);
+      driver.gridLane=slot.lane;
+    }
+    return;
+  }
   if(race.gridStart){
     const {x,y,spacing}=race.gridStart;
     for(const driver of drivers){
@@ -255,7 +264,7 @@ function addViewerReplayControls(){
   viewer.container.insertBefore(mobileBar,toolbar);toolbar.append(controls);mobileBar.querySelector('[data-mobile-replay-play]').addEventListener('click',()=>$('play').click());controls.addEventListener('click',event=>{const action=event.target.closest('[data-replay-action]')?.dataset.replayAction;if(action==='restart')setTime(0);if(action==='back')setTime(time-10);if(action==='forward')setTime(time+10);if(action==='play')$('play').click();});controls.querySelector('[data-replay-time]').addEventListener('input',event=>setTime(event.target.value));controls.querySelector('[data-replay-speed]').addEventListener('change',event=>{$('speed').value=event.target.value;});controls.querySelector('[data-replay-focus]').addEventListener('change',event=>{$('focus').value=event.target.value;$('focus').dispatchEvent(new Event('change'));});$('speed').addEventListener('change',()=>{controls.querySelector('[data-replay-speed]').value=$('speed').value;});
 }
 function placeYouTubeLink(){const link=$('youtube'),toolbar=viewer.container.querySelector('.c3-toolbar');if(link&&toolbar)toolbar.insertBefore(link,toolbar.querySelector('.c3-grow'));}
-function syncUrl(){let url=new URL(location.href);url.searchParams.set('event',eventId);url.searchParams.set('race',race.id);history.replaceState({},'',url);if(gpw){$('back2d').href='../grand-prix-wales/race-centre/';$('back2d').textContent='← GPW race centre';}else $('back2d').href=`./?event=${eventId}&race=${race.id}`;}
+function syncUrl(){let url=new URL(location.href);url.searchParams.set('event',eventId);url.searchParams.set('race',race.id);history.replaceState({},'',url);if(gpw){$('back2d').href='./?event='+eventId+'&race='+race.id;$('back2d').textContent='2D replay';}else $('back2d').href=`./?event=${eventId}&race=${race.id}`;}
 function updateYouTubeLink(){
   const link=$('youtube');if(!link||!race)return;
   const raceResults=race.drivers.map(driver=>[String(race.id),driver.key]),video=sharedRaceVideo(raceResults,raceVideos,race.id);

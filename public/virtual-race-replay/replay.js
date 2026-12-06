@@ -16,11 +16,13 @@ let catalog,trackPlans={},avatars={},event,selectedDriver=canonicalDriverKey(par
 let comparisonKeys=params.getAll('compare').map(canonicalDriverKey);
 const key=name=>name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');
 function avatarFor(d,cls){const v=avatars[d.key||key(d.name)];const asset=typeof v==='string'?v:v?.[cls]||v?.default||'';return asset?'../assets/car-avatar-thumbnails/'+asset.split('/').pop().replace(/\.png$/i,'.webp'):'';}
+const gpw=params.has('gpw')||['526216','526220'].includes(params.get('event'));
+import {gpwGridSlot} from './gpw-grid.js';
 const planForRace=race=>trackPlans[race.eventId]||trackPlans['date:'+race.date];
 const loopPointFor=plan=>plan.loopRoute?routePoint(plan.loopRoute,plan):planPoint(plan.loop,plan);
 async function loadEventDesign(selected){
  try{
-  const response=await fetch(`designs/${selected.id}.json`,{signal:AbortSignal.timeout(15000)});if(response.status===404)return;if(!response.ok)throw Error(`Track design unavailable (${response.status})`);
+  const response=await fetch(gpw?'gpw/layout.json':`designs/${selected.id}.json`,{signal:AbortSignal.timeout(15000)});if(response.status===404)return;if(!response.ok)throw Error(`Track design unavailable (${response.status})`);
   const base={eventId:selected.id,date:String(selected.date||'').slice(0,10),name:selected.name,...(trackPlans[selected.id]||trackPlans['date:'+selected.date]||{})};trackPlans[selected.id]=trackPlanFromDesign(await response.json(),base);
  }catch(error){console.warn('The 3D track design could not be loaded.',error);}
 }
@@ -61,14 +63,14 @@ function layout(race){
  return confirmed?{mainStraight:straightFor(confirmed.points,confirmed),illustrative:false}:null;
 }
 function options(el,items,blank){el.replaceChildren();if(blank){const o=document.createElement('option');o.value='';o.textContent=blank;el.append(o);}for(const [value,text]of items){const o=document.createElement('option');o.value=value;o.textContent=text;el.append(o);}}
-function listRaces(){return event.races.filter(r=>!selectedDriver||r.drivers.some(d=>d.key===selectedDriver));}
+function listRaces(){return event.races.filter(r=>!selectedDriver||r.drivers?.some(d=>d.key===selectedDriver));}
 function raceOptions(preferred){const races=listRaces();options($('raceSelect'),races.map(r=>[r.id,`${r.round} · ${r.name}`]));$('raceSelect').value=races.some(r=>r.id===preferred)?preferred:races[0]?.id||'';$('dayPlay').disabled=!selectedDriver||!races.length;$('dayStatus').textContent=selectedDriver?`${races.length} available races for this driver, in session order.`:'Choose a driver to follow their day.';return races;}
 function syncUrl(){const url=new URL(location.href);url.searchParams.set('event',event.id);url.searchParams.set('race',$('raceSelect').value);if(selectedDriver)url.searchParams.set('driver',selectedDriver);else url.searchParams.delete('driver');if($('layoutSelect').value==='oval')url.searchParams.set('layout','oval');else url.searchParams.delete('layout');url.searchParams.delete('compare');comparisonKeys.forEach(k=>url.searchParams.append('compare',k));history.replaceState(null,'',url);const replay3d=$('open3dReplay');if(replay3d)replay3d.href=`3d.html?event=${event.id}&race=${$('raceSelect').value}`;}
-let eventToken=0;async function changeEvent(preferred){const token=++eventToken;pauseCurrent();dayMode=false;const selected=catalog.events.find(e=>e.id===$('eventSelect').value);$('play').disabled=true;$('message').textContent='Loading event…';try{const response=await fetch(`events/${selected.id}.json`,{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Event unavailable');const loaded=await response.json();await loadEventDesign(selected);if(token!==eventToken)return;event=loaded;}catch(error){if(token===eventToken)$('message').textContent=error.message;return;}const drivers=new Map(event.races.flatMap(r=>r.drivers).map(d=>[d.key,d.name]));if(!drivers.has(selectedDriver))selectedDriver='';options($('focus'),[...drivers].sort((a,b)=>a[1].localeCompare(b[1])),'All drivers');$('focus').value=selectedDriver;raceOptions(preferred);dayMode=false;loadRace();}
+let eventToken=0;async function changeEvent(preferred){const token=++eventToken;pauseCurrent();dayMode=false;const selected=catalog.events.find(e=>e.id===$('eventSelect').value);$('play').disabled=true;$('message').textContent='Loading event…';try{const response=await fetch(gpw?`gpw/${selected.id}.json`:`events/${selected.id}.json`,{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Event unavailable');const loaded=await response.json();await loadEventDesign(selected);if(token!==eventToken)return;event=loaded;if(!event.races.length){options($('raceSelect'),[]);$('cars').replaceChildren();$('raceName').textContent=event.name;$('message').textContent='Replays will appear as Worksop publishes timed races.';$('play').disabled=true;$('downloadReplay').disabled=true;return;}}catch(error){if(token===eventToken)$('message').textContent=error.message;return;}const drivers=new Map(event.races.flatMap(r=>r.drivers||[]).map(d=>[d.key,d.name]));if(!drivers.has(selectedDriver))selectedDriver='';options($('focus'),[...drivers].sort((a,b)=>a[1].localeCompare(b[1])),'All drivers');$('focus').value=selectedDriver;raceOptions(preferred);dayMode=false;loadRace();}
 function nextRace(auto=false){const races=listRaces(),idx=races.findIndex(r=>r.id===$('raceSelect').value);if(idx+1<races.length){$('raceSelect').value=races[idx+1].id;loadRace(auto);}else{dayMode=false;$('dayStatus').textContent='Driver day replay complete.';}}
 async function loadRace(autoplay=false){
  pauseCurrent();cancelAnimationFrame(frame);$('replayLapCharts').innerHTML='<h2>Lap times by driver</h2><p role="status">Loading recorded laps…</p>';const token=++loadToken;const id=$('raceSelect').value;syncUrl();$('message').textContent='Loading lap records…';$('raceName').textContent='Loading selected race…';$('raceStatus').textContent='Loading…';$('play').disabled=true;$('downloadReplay').disabled=true;$('downloadStatus').textContent='';
- try{if(!/^\d+$/.test(id))throw Error('No matching race.');const response=await fetch(`races/${id}.json`,{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Lap records unavailable.');const race=await response.json();if(token!==loadToken)return;
+ try{if(!/^\d+$/.test(id))throw Error('No matching race.');const response=await fetch(gpw?`gpw/races/${id}.json`:`races/${id}.json`,{signal:AbortSignal.timeout(20000)});if(!response.ok)throw Error('Lap records unavailable.');const race=await response.json();if(token!==loadToken)return;
  comparisonKeys=comparisonKeys.filter(k=>race.drivers.some(d=>d.key===k));syncUrl();
  renderLapCharts($('replayLapCharts'),race,comparisonKeys);
  $('comparisonStatus').hidden=!comparisonKeys.length;
@@ -94,7 +96,11 @@ async function loadRace(autoplay=false){
  if(race.isFinal){
   const marks=document.createElementNS(svgNS,'g');marks.id='grid-reference';
   const label=document.createElementNS(svgNS,'text');label.setAttribute('x','790');label.setAttribute('y','120');label.setAttribute('text-anchor','middle');label.setAttribute('fill','#edf5ee');label.setAttribute('font-size','22');label.textContent=illustrative?'MAIN STRAIGHT → · ILLUSTRATIVE FINALS GRID':'MAIN STRAIGHT → · FINALS GRID';marks.append(label);
-  const gridCount=Math.max(drivers.length,...drivers.map(driver=>Number(driver.startPosition)||0)),grid=gridPositions(mainStraight,gridCount);
+  const gridCount=Math.max(drivers.length,...drivers.map(driver=>Number(driver.startPosition)||0)),grid=gpw&&fitted?Array.from({length:gridCount},(_,i)=>{
+   const slot=gpwGridSlot(i+1), point=routePoint([slot.x/38*1000,(22-slot.y)/22*650],availablePlan);
+   const metre=routePoint([0,650/22],availablePlan).y-routePoint([0,0],availablePlan).y;
+   return {...point,lane:-slot.lane*metre,heading:0};
+  }):gridPositions(mainStraight,gridCount);
   drivers.forEach(d=>{
    // Equally staggered boxes show the starting
    // order, not surveyed positions from the event's original circuit.
@@ -143,9 +149,9 @@ async function loadRace(autoplay=false){
  }catch(error){if(token!==loadToken)return;$('replayLapCharts').innerHTML='<h2>Lap times by driver</h2><p>Individual lap records are unavailable for this race.</p>';$('message').textContent='The replay could not load. '+error.message;$('raceName').textContent='Replay unavailable — see the message below';$('raceStatus').textContent='Unable to load';console.error('Replay loading failed',error);dayMode=false;$('play').disabled=true;}
 }
 try{
- const responses=await Promise.all([fetch('catalog.json'),fetch('../data/car-avatars.json'),fetch('track-plans.json')]);if(!responses[0].ok)throw Error('Race catalogue unavailable.');catalog=await responses[0].json();if(responses[1].ok)avatars=await responses[1].json();if(!responses[2].ok)throw Error('Track plan catalogue unavailable.');trackPlans=await responses[2].json();
+ const responses=await Promise.all([fetch(gpw?'gpw/catalog.json':'catalog.json'),fetch('../data/car-avatars.json'),fetch('track-plans.json')]);if(!responses[0].ok)throw Error('Race catalogue unavailable.');catalog=await responses[0].json();if(responses[1].ok)avatars=await responses[1].json();if(!responses[2].ok)throw Error('Track plan catalogue unavailable.');trackPlans=await responses[2].json();
  options($('eventSelect'),catalog.events.map(e=>[e.id,`${e.date} · ${e.name}`]));
- const initial=catalog.events.find(e=>e.id===catalog.raceEvents[params.get('race')])||catalog.events.find(e=>e.id===params.get('event'))||catalog.events[0];if(!initial)throw Error('No replay races available.');
+ const initial=catalog.events.find(e=>e.id===catalog.raceEvents?.[params.get('race')])||catalog.events.find(e=>e.id===params.get('event'))||catalog.events[0];if(!initial)throw Error('No replay races available.');
  $('eventSelect').value=initial.id;$('layoutSelect').value=params.get('layout')==='oval'?'oval':'auto';
  $('eventSelect').onchange=()=>changeEvent(catalog.events.find(e=>e.id===$('eventSelect').value)?.defaultRace);$('raceSelect').onchange=()=>{dayMode=false;loadRace()};
  $('focus').onchange=()=>{selectedDriver=$('focus').value;const previous=$('raceSelect').value;raceOptions(previous);dayMode=false;if($('raceSelect').value===previous){updateFocus();syncUrl();}else loadRace();};
