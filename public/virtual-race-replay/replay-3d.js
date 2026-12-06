@@ -30,7 +30,7 @@ const avatarColourCache=new Map();
 
 async function json(url){const response=await fetch(url);if(!response.ok)throw Error(`Could not load ${url}`);return response.json();}
 async function loadDesign(){
-  if(gpw)return json(eventId==='526220'?'gpw/sunday-layout.json':'gpw/layout.json');
+  if(gpw)return json('gpw/layout.json');
   const response=await fetch(`designs/${eventId}.json`);
   if(response.ok)return response.json();
   if(response.status!==404)throw Error(`Could not load the 3D track design (${response.status})`);

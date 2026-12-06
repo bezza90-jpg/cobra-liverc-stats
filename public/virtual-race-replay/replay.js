@@ -22,7 +22,7 @@ const planForRace=race=>trackPlans[race.eventId]||trackPlans['date:'+race.date];
 const loopPointFor=plan=>plan.loopRoute?routePoint(plan.loopRoute,plan):planPoint(plan.loop,plan);
 async function loadEventDesign(selected){
  try{
-  const response=await fetch(gpw?(String(selected.id)==='526220'?'gpw/sunday-layout.json':'gpw/layout.json'):`designs/${selected.id}.json`,{signal:AbortSignal.timeout(15000)});if(response.status===404)return;if(!response.ok)throw Error(`Track design unavailable (${response.status})`);
+  const response=await fetch(gpw?'gpw/layout.json':`designs/${selected.id}.json`,{signal:AbortSignal.timeout(15000)});if(response.status===404)return;if(!response.ok)throw Error(`Track design unavailable (${response.status})`);
   const base={eventId:selected.id,date:String(selected.date||'').slice(0,10),name:selected.name,...(trackPlans[selected.id]||trackPlans['date:'+selected.date]||{})};trackPlans[selected.id]=trackPlanFromDesign(await response.json(),base);
  }catch(error){console.warn('The 3D track design could not be loaded.',error);}
 }
