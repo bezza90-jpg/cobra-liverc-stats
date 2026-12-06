@@ -1,0 +1,30 @@
+import {routePoint} from '../track-layouts.js?v=20261017-finals-grid';
+
+// Draw the backdrop in the same replay coordinates as the animated cars.
+export function gpwBackdrop(plan) {
+  const {points, items, carpet} = plan.gpwDesign;
+  function project(x, y) {
+    const p = routePoint([1000*x/carpet.width, 650*(1-y/carpet.height)], plan);
+    return p.x.toFixed(2)+','+p.y.toFixed(2);
+  }
+  const edges = [-1,1].map(side => points.map((p,i) => {
+    const before = points[(i+points.length-1)%points.length];
+    const after = points[(i+1)%points.length];
+    const dx = after.x-before.x, dy = after.y-before.y;
+    const offset = side*p.w/(Math.hypot(dx,dy)||1);
+    return project(p.x-dy*offset,p.y+dx*offset);
+  }));
+  const ribbon = edges.map(edge => 'M'+edge.join(' L')+' Z').join(' ');
+  const boards = items.flatMap(item => {
+    const angle = item.angle*Math.PI/180, c = Math.cos(angle), s = Math.sin(angle);
+    const half = item.racestar.width/2;
+    return item.racestar.sections.map(({offset,samples}) => {
+      const end = offset+samples.at(-1)[0];
+      const corners = [[offset,-half],[end,-half],[end,half],[offset,half]];
+      const outline = corners.map(([u,v]) => project(item.x+c*u-s*v,item.y+s*u+c*v)).join(' ');
+      return '<polygon points="'+outline+'" fill="#bb3936" stroke="#682a28" stroke-width="2"/>';
+    });
+  });
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1579 987"><rect width="1579" height="987" fill="#17231e"/><path d="'+ribbon+'" fill-rule="evenodd" fill="#b5bcb7" stroke="#5c665f" stroke-width="2"/>'+boards.join('')+'</svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
