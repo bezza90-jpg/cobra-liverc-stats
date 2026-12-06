@@ -1,3 +1,5 @@
+import {gpwBackdrop} from './gpw/backdrop.js';
+import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-dec6-contact';
 import {canonicalDriverKey} from '../assets/driver-identity.js';
 import {renderLapCharts} from '../assets/lap-charts.js?v=20261026-native-share';
 import {downloadReplayVideo,recordingFormat} from './replay-export.js';
@@ -23,7 +25,9 @@ const loopPointFor=plan=>plan.loopRoute?routePoint(plan.loopRoute,plan):planPoin
 async function loadEventDesign(selected){
  try{
   const response=await fetch(gpw?'gpw/layout.json':`designs/${selected.id}.json`,{signal:AbortSignal.timeout(15000)});if(response.status===404)return;if(!response.ok)throw Error(`Track design unavailable (${response.status})`);
-  const base={eventId:selected.id,date:String(selected.date||'').slice(0,10),name:selected.name,...(trackPlans[selected.id]||trackPlans['date:'+selected.date]||{})};trackPlans[selected.id]=trackPlanFromDesign(await response.json(),base);
+  const design=await response.json();
+  const base={eventId:selected.id,date:String(selected.date||'').slice(0,10),name:selected.name,...(trackPlans[selected.id]||trackPlans['date:'+selected.date]||{})};trackPlans[selected.id]=trackPlanFromDesign(design,base);
+  if(gpw)trackPlans[selected.id].gpwDesign=design;
  }catch(error){console.warn('The 3D track design could not be loaded.',error);}
 }
 function layout(race){
@@ -48,8 +52,9 @@ function layout(race){
  if(confirmed){
   const route=routePath(confirmed.points,confirmed),loop=loopPointFor(confirmed);
   $('route').setAttribute('d',route);document.querySelector('.centreline').setAttribute('d',route);
-  document.querySelector('.track>img').src=confirmed.presentation?confirmed.image:'track-plan.png';document.querySelector('.track>img').alt=`${confirmed.date} COBRA circuit template`;
-  renderPlan($('circuit'),confirmed);
+  document.querySelector('.track>img').src=confirmed.gpwDesign?gpwBackdrop(confirmed):confirmed.presentation?confirmed.image:'track-plan.png';document.querySelector('.track>img').alt=`${confirmed.date} COBRA circuit template`;
+  if(confirmed.gpwDesign)document.querySelector('.track>img').alt='Grand Prix of Wales circuit and ramps';
+  else renderPlan($('circuit'),confirmed);
   document.querySelector('.tag').textContent=confirmed.date+' · confirmed track plan';
   $('circuit').setAttribute('aria-label',`Replay following the confirmed route for ${confirmed.name}`);
   const next=confirmed.points[1],dx=next[0]-confirmed.points[0][0],dy=(next[1]-confirmed.points[0][1])*766/650/(1438/1000),length=Math.hypot(dx,dy)||1;
@@ -89,7 +94,17 @@ async function loadRace(autoplay=false){
  const availablePlan=planForRace(race),jumpPlan=planned&&availablePlan?.routeStatus==='confirmed'&&hasMeasuredJumpMotion(availablePlan)?availablePlan:null;
  const jumpPolygons=(jumpPlan?.jumpZones||[]).map(polygon=>polygon.map(point=>{const p=routePoint(point,jumpPlan);return[p.x,p.y]}));
  const jumpFeatures=(jumpPlan?.jumpFeatures||[]).map(feature=>Object.fromEntries(['takeoff','landing'].map(key=>[key,feature[key].map(point=>{const p=routePoint(point,jumpPlan);return[p.x,p.y]})])));
- const jumpLift=legacyJumpProfile(samples,jumpPolygons,50,jumpFeatures);
+ let jumpLift=legacyJumpProfile(samples,jumpPolygons,50,jumpFeatures);
+ if(planned&&availablePlan?.gpwDesign){
+   const design=availablePlan.gpwDesign, origin=routePoint([0,0],availablePlan), far=routePoint([1000,650],availablePlan);
+   const routeAt=f=>{
+     const p=path.getPointAtLength(f*length);
+     return {x:(p.x-origin.x)*design.carpet.width/(far.x-origin.x),y:(far.y-p.y)*design.carpet.height/(far.y-origin.y)};
+   };
+   const metres=samples.slice(1).reduce((sum,p,i)=>sum+Math.hypot((p.x-samples[i].x)*design.carpet.width/(far.x-origin.x),(p.y-samples[i].y)*design.carpet.height/(far.y-origin.y)),0);
+   const motion=racestarMotion({scene:{routeLength:metres},routeAt},design);
+   jumpLift=(fraction,lapSeconds)=>motion.flight(fraction,metres/lapSeconds*pace.speedAtDistance(fraction))*(far.y-origin.y)/design.carpet.height;
+ }
  const illustrative=fitted?false:!planned||!['518551','499054'].includes(race.eventId);
  const pace=paceMap(samples,{mainStraight,straightSpeed:illustrative?2.5:1.65});
  document.getElementById('grid-reference')?.remove();
@@ -126,7 +141,7 @@ async function loadRace(autoplay=false){
  if(endedEarly){const base=Number(label.getAttribute('y'))+40;const spacing=Math.min(105,(base-100)/Math.max(1,retiredSlots.size-1));parkedX=Math.max(52,(planned?planForRace(race)?.border?.x||87:87)-40);parkedY=base-retiredSlots.get(d.id)*spacing;}
  group.setAttribute('transform',s.finished?`translate(${parkedX},${parkedY}) scale(1.44)`:`translate(${x},${y}) rotate(${angle}) scale(1.44)`);
  // Original 2D hop: lift sideways relative to the car using a fixed 50 px arc.
- group.querySelector('.car-artwork').setAttribute('transform',`translate(0,${s.finished?0:-jumpLift(dist/length)})`);
+ group.querySelector('.car-artwork').setAttribute('transform',`translate(0,${s.finished?0:-jumpLift(dist/length,s.lapTime||d.typical)})`);
  group.querySelector('.car-nameplate').setAttribute('transform',s.finished?'translate(0,-37)':`rotate(${-angle}) translate(0,-42)`);
  group.querySelector('image').setAttribute('transform',s.finished&&endedEarly?'scale(1,-1)':'scale(1,1)');
  group.classList.toggle('retired',s.finished&&endedEarly);

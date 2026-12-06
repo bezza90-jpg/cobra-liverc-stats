@@ -42,10 +42,11 @@ function surname(name){let clean=String(name||'').replace(/["“”]/g,'').trim(
 function rawRoute(){let route=viewer.scene.route.map(({x,y})=>({x,y}));return [...route,route[0]];}
 function routeFractionNear(target){let route=viewer.scene.route,best=0,score=Infinity;for(let i=0;i<route.length;i++){let value=(route[i].x-target.x)**2+(route[i].y-target.y)**2;if(value<score){score=value;best=i;}}return best/route.length;}
 function carpetSize(){return viewer?.design?.carpet||viewer?.scene?.design?.carpet||design?.carpet||{width:30,height:18};}
+let gpwMotion;
 async function configurePhysics(){
   if(gpw){
-    const {racestarMotion}=await import('./gpw/ramp-motion.js');
-    const motion=racestarMotion(viewer,design);
+    const {racestarMotion}=await import('./gpw/ramp-motion.js?v=gpw-dec6-contact');
+    const motion=gpwMotion=racestarMotion(viewer,viewer.scene.design);
     lifts={1:motion.flight,2:motion.flight,3:motion.flight};
     surfaceLifts={1:motion.surface,2:motion.surface,3:motion.surface};
     lift=motion.flight;design.routeLengthMetres=viewer.scene.routeLength;
@@ -171,6 +172,12 @@ function carState(driver,index){
   // slope during its final 100 mm instead of diving over the tabletop early.
   let pitchSample=.0025,beforeLift=heightAt(fraction-pitchSample),afterLift=heightAt(fraction+pitchSample),rawPitch=Math.atan2(afterLift-beforeLift,routeLength*pitchSample*2),surfaceBefore=Math.max(0,surfaceLift(fraction-pitchSample,speed)),surfaceAfter=Math.max(0,surfaceLift(fraction+pitchSample,speed)),surfacePitch=Math.max(-.165,Math.min(.32,Math.atan2(surfaceAfter-surfaceBefore,routeLength*pitchSample*2))),clearance=Math.max(0,heightAt(fraction)-surfaceLift(fraction,speed)),pitch=Math.max(-.165,Math.min(.32,rawPitch));
   if(clearance>.008){let flightPitch=Math.max(-.02,Math.min(.32,rawPitch)),landingBlend=rawPitch<0?Math.max(0,Math.min(1,(.10-clearance)/.092)):0;pitch=flightPitch*(1-landingBlend)+surfacePitch*landingBlend;}
+  if(gpwMotion?.onTable(fraction)){
+    const axle=.30/routeLength;
+    const front=surfaceLift(fraction+axle),rear=surfaceLift(fraction-axle);
+    z=trackSurface+(front+rear)/2;
+    pitch=Math.atan2(front-rear,.60);
+  }
   let yaw=Math.atan2(ahead.y-point.y,ahead.x-point.x),gridBlend=Number.isFinite(driver.startFraction)?Math.max(0,1-time/Math.min(2,driver.laps[0].seconds)):0,lane=(driver.gridLane||0)*gridBlend+(index%3-1)*.11*(1-gridBlend),normal={x:-Math.sin(yaw),y:Math.cos(yaw)},retired=position.finished&&retiredSlots.has(driver.id),roll=0;
   if(retired){
     const slot=retiredSlots.get(driver.id),carpet=carpetSize(),loop=design.loop||viewer.scene.route[0],parkingFraction=routeFractionNear(loop),anchor=viewer.routeAt(parkingFraction),next=viewer.routeAt(parkingFraction+.002),heading=Math.atan2(next.y-anchor.y,next.x-anchor.x),forward={x:Math.cos(heading),y:Math.sin(heading)},side={x:-forward.y,y:forward.x},edgeDistance=candidate=>Math.min(candidate.x,candidate.y,carpet.width-candidate.x,carpet.height-candidate.y),plus={x:anchor.x+side.x*2.25,y:anchor.y+side.y*2.25},minus={x:anchor.x-side.x*2.25,y:anchor.y-side.y*2.25},parkingSide=edgeDistance(plus)>edgeDistance(minus)?side:{x:-side.x,y:-side.y};
@@ -182,7 +189,19 @@ function animatePassing(cars){
  if(time>=duration)return cars;
  const entries=cars.map((car,index)=>{const centre=viewer.routeAt(car.fraction),normal={x:-Math.sin(car.yaw),y:Math.cos(car.yaw)};let nearest=null,score=Infinity;for(const point of design.points||[]){const distance=(point.x-centre.x)**2+(point.y-centre.y)**2;if(distance<score){score=distance;nearest=point;}}return{id:car.id,fraction:car.fraction,active:!car.onFire&&time<drivers[index].total,halfWidth:Number(nearest?.w)||1.2,baseLane:(car.x-centre.x)*normal.x+(car.y-centre.y)*normal.y};});
  const offsets=passingOffsets(entries,viewer.scene.routeLength,time);
- return cars.map((car,index)=>({...car,x:car.x-Math.sin(car.yaw)*offsets[index],y:car.y+Math.cos(car.yaw)*offsets[index]}));
+ return cars.map((car,index)=>{
+    let offset=offsets[index];
+    if(gpwMotion && offset){
+      // Ease cars back onto the sampled racing line as they approach a board.
+      const m=viewer.scene.routeLength;
+      let nearest=2;
+      for(let d=0;d<2;d+=.1){
+        if(gpwMotion.onRamp(car.fraction+d/m)||gpwMotion.onRamp(car.fraction-d/m)){nearest=d;break;}
+      }
+      offset*=nearest/2;
+    }
+    return {...car,x:car.x-Math.sin(car.yaw)*offset,y:car.y+Math.cos(car.yaw)*offset};
+  });
 }
 function advanceFollowDriver(){
   const focus=String($('focus').value||''),current=drivers.find(driver=>String(driver.id)===focus);if(!playing||!current||time<current.total||time>=duration)return;
