@@ -85,7 +85,7 @@ async function loadRace(autoplay=false){
  $('message').textContent=race.omitted?.length?`Not animated because lap records do not match the result: ${race.omitted.join(', ')}. See official results for the complete classification.`:'';
  const finishSlots=new Map([...drivers].sort((a,b)=>a.finalPosition-b.finalPosition||a.number-b.number).map((d,i)=>[d.id,i]));
  const duration=Math.max(...drivers.map(d=>d.total));
- const retiredSlots=new Map(drivers.filter(d=>d.total<duration-Math.max(30,d.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((d,i)=>[d.id,i]));
+ const retiredSlots=new Map(drivers.filter(d=>d.dnf||d.total<duration-Math.max(30,d.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((d,i)=>[d.id,i]));
  const resume=resumeReplay(event.id,race.id,duration,$('speed'));
  let time=resume?.time??0,playing=false,last=0,lastTable=-1,focus=drivers.find(d=>d.key===selectedDriver)?.id||'';
  $('raceDate').textContent=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(String(race.date||event.date).slice(0,10)+'T12:00:00Z'));$('raceName').textContent=`${race.event} · ${race.round} · ${race.name}`;$('source').href=race.source;$('timeline').max=duration;$('endTime').textContent=clock(duration);
