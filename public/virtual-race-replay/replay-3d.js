@@ -282,7 +282,8 @@ function addViewerReplayControls(){
     row.className='gpw-race-picker';
     const raceLabel=$('raceSelect').closest('label');
     raceLabel.firstChild.textContent='Select race ';
-    row.append(raceLabel,panel.querySelector('[data-action="fullscreen"]'));
+    row.append(raceLabel);
+    toolbar.prepend(panel.querySelector('[data-action="fullscreen"]'));
     panel.prepend(row);
     if(matchMedia('(max-width:720px), (orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches){
       panel.classList.add('c3-fallback-fullscreen');
