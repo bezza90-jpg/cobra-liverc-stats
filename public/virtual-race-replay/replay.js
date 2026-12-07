@@ -1,5 +1,5 @@
 import {switchReplay,resumeReplay} from './view-switch.js';
-import {gpwBackdrop} from './gpw/backdrop.js';
+import {gpwBackdrop,gpwReplayRoute} from './gpw/backdrop.js?v=gpw-smooth';
 import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-bounded-jumps';
 import {canonicalDriverKey} from '../assets/driver-identity.js';
 import {renderLapCharts} from '../assets/lap-charts.js?v=20261026-native-share';
@@ -27,8 +27,9 @@ async function loadEventDesign(selected){
  try{
   const response=await fetch(gpw?'gpw/layout.json':`designs/${selected.id}.json`,{signal:AbortSignal.timeout(15000)});if(response.status===404)return;if(!response.ok)throw Error(`Track design unavailable (${response.status})`);
   const design=await response.json();
-  const base={eventId:selected.id,date:String(selected.date||'').slice(0,10),name:selected.name,...(trackPlans[selected.id]||trackPlans['date:'+selected.date]||{})};trackPlans[selected.id]=trackPlanFromDesign(design,base);
-  if(gpw)trackPlans[selected.id].gpwDesign=design;
+  const base={eventId:selected.id,date:String(selected.date||'').slice(0,10),name:selected.name,...(trackPlans[selected.id]||trackPlans['date:'+selected.date]||{})};const gpwRoute=gpw?gpwReplayRoute(design):null;
+  trackPlans[selected.id]=trackPlanFromDesign(gpwRoute?{...design,points:gpwRoute}:design,base);
+  if(gpw)Object.assign(trackPlans[selected.id],{gpwDesign:design,gpwRoute});
  }catch(error){console.warn('The 3D track design could not be loaded.',error);}
 }
 function layout(race){
