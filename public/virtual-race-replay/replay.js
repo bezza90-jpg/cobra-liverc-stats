@@ -1,4 +1,4 @@
-import {avatarThumbnailPath,replayAvatarClass} from './avatar-colours.js?v=class-specific';
+import {avatarThumbnailPath,replayAvatarClass} from './avatar-colours.js?v=driver-first';
 import {switchReplay,resumeReplay} from './view-switch.js';
 import {gpwBackdrop,gpwReplayRoute} from './gpw/backdrop.js?v=gpw-smooth';
 import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-bounded-jumps';
@@ -19,7 +19,7 @@ document.documentElement.classList.toggle('track-design-preview',params.get('des
 let catalog,trackPlans={},avatars={},event,selectedDriver=canonicalDriverKey(params.get('driver')||''),dayMode=false,frame=0,loadToken=0,pauseCurrent=()=>{},updateFocus=()=>{};
 let comparisonKeys=params.getAll('compare').map(canonicalDriverKey);
 const key=name=>name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');
-function avatarFor(d,cls){return avatarThumbnailPath(avatars,d.key||key(d.name),cls,true);}
+function avatarFor(d,cls){return avatarThumbnailPath(avatars,d.key||key(d.name),cls);}
 const gpw=params.has('gpw')||['526216','526220'].includes(params.get('event'));
 import {gpwGridSlot} from './gpw-grid.js';
 const planForRace=race=>trackPlans[race.eventId]||trackPlans['date:'+race.date];

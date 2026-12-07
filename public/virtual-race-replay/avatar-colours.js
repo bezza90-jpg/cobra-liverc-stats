@@ -1,3 +1,4 @@
+import {canonicalDriverKey} from '../assets/driver-identity.js';
 const clamp=value=>Math.max(0,Math.min(255,Math.round(value)));
 const hex=rgb=>`#${rgb.map(value=>clamp(value).toString(16).padStart(2,'0')).join('')}`;
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
@@ -25,11 +26,13 @@ export function replayAvatarClass(name=''){
  return drive?drive[1]+'-Wheel Drive Buggy':name;
 }
 
-export function avatarThumbnailPath(manifest,key,className,classOnly=false){
- const entry=manifest?.[key];
+export function avatarThumbnailPath(manifest,key,className){
+ const driverKey=key==='MATTHEW-WOODIWISS'?'MATT-WOODIWISS':canonicalDriverKey(key);
+ const entries=[manifest?.[key],manifest?.[driverKey]].filter(Boolean);
  const category=replayAvatarClass(className);
- const specific=entry?.[className]||entry?.[category];
- const source=specific||(classOnly&&category==='4-Wheel Drive Buggy'?'':typeof entry==='string'?entry:entry?.default||(!classOnly&&Object.values(entry||{}).find(Boolean))||'');
+ const source=entries.map(e=>e[className]||e[category]).find(Boolean)
+   ||entries.map(e=>typeof e==='string'?e:e.default).find(Boolean)
+   ||entries.flatMap(e=>Object.values(e)).find(Boolean);
  if(!source)return'';
  return`../assets/car-avatar-thumbnails/${source.split('/').pop().replace(/\.png$/i,'.webp')}`;
 }

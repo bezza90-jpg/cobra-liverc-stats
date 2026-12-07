@@ -4,7 +4,7 @@ import {prepare,ordered,positionAt,visualFraction,finishFraction,timeAtProgress,
 import {paceMap} from './pace.js?v=20261020-legacy-motion-1';
 import {jumpProfile} from './jumps.js?v=20261123-lander';
 import {trackPlanFromDesign,designFromTrackPlan} from './track-designs.js?v=20261123-edge-flight';
-import {avatarThumbnailPath,loadAvatarColours,avatarColourOverride} from './avatar-colours.js?v=class-specific';
+import {avatarThumbnailPath,loadAvatarColours,avatarColourOverride} from './avatar-colours.js?v=driver-first';
 import {sharedRaceVideo} from '../assets/shared-race-video.js?v=20260929-shared-races';
 
 const $=id=>document.getElementById(id);
@@ -329,7 +329,7 @@ async function loadRace(id){
   time=resume?.time??0;
   syncUrl();render(true);
   if(resume?.playing)setPlaying(true);
-  Promise.all(currentDrivers.map(async driver=>{if(avatarColourOverride(driver.key))return;let url=avatarThumbnailPath(avatarManifest,driver.key,race.className,gpw);if(url){let profile=avatarColourCache.get(url);if(profile===undefined){try{profile=await loadAvatarColours(url);}catch{profile=null;}avatarColourCache.set(url,profile);}if(profile)Object.assign(driver,profile);}})).then(()=>{if(drivers===currentDrivers&&String(race?.id)===currentRaceId)render(true);});
+  Promise.all(currentDrivers.map(async driver=>{if(avatarColourOverride(driver.key))return;let url=avatarThumbnailPath(avatarManifest,driver.key,race.className);if(url){let profile=avatarColourCache.get(url);if(profile===undefined){try{profile=await loadAvatarColours(url);}catch{profile=null;}avatarColourCache.set(url,profile);}if(profile)Object.assign(driver,profile);}})).then(()=>{if(drivers===currentDrivers&&String(race?.id)===currentRaceId)render(true);});
 }
 async function start(){
   try{
