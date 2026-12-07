@@ -2124,6 +2124,69 @@
           }
         ]
       }
+    },
+    {
+      "id": "66d09c67-0734-4ba8-9fc3-5461762cbda6",
+      "key": "racestar_loop_roller",
+      "x": 1.51,
+      "y": 4.78,
+      "angle": 90,
+      "reference": "Worksop Racestar · low roller after the timing loop · crest placed from the marked replay, dimensions estimated from the track photo",
+      "racestar": {
+        "width": 2.4,
+        "sections": [
+          {
+            "name": "Timing-loop roller",
+            "offset": 0,
+            "samples": [
+              [
+                0,
+                0
+              ],
+              [
+                0.24,
+                0.018
+              ],
+              [
+                0.52,
+                0.075
+              ],
+              [
+                0.82,
+                0.16
+              ],
+              [
+                1.02,
+                0.195
+              ],
+              [
+                1.12,
+                0.2
+              ],
+              [
+                1.24,
+                0.195
+              ],
+              [
+                1.46,
+                0.155
+              ],
+              [
+                1.75,
+                0.07
+              ],
+              [
+                2.02,
+                0.015
+              ],
+              [
+                2.2,
+                0
+              ]
+            ]
+          }
+        ]
+      }
     }
   ],
   "ropes": [],
