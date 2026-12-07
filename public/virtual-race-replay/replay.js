@@ -5,7 +5,7 @@ import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-bounded-jumps';
 import {canonicalDriverKey} from '../assets/driver-identity.js';
 import {renderLapCharts} from '../assets/lap-charts.js?v=20261026-native-share';
 import {downloadReplayVideo,recordingFormat} from './replay-export.js';
-import {paceMap} from './pace.js';
+import {paceMap,gpwStraight} from './pace.js?v=gpw-straight';
 import {legacyJumpProfile} from './jumps.js?v=20261020-original-2d-jumps-1';
 import {renderPlan,planPoint,routePath,straightFor,gridPositions,routePoint} from './track-layouts.js?v=20261017-finals-grid';
 import {trackPlanFromDesign,hasMeasuredJumpMotion} from './track-designs.js?v=20261102-loop-start';
@@ -67,6 +67,12 @@ function layout(race){
   document.querySelector('.loop-label').setAttribute('x',Math.min(1320,Math.max(100,loop.x+55)));
   document.querySelector('.loop-label').setAttribute('y',Math.min(840,Math.max(165,loop.y-15)));
  }
+ const hasTrackImage=!document.querySelector('.track>img').hidden;
+ // The cars and video exports share this path. Paint it only when it supplies the oval surface.
+ $('route').style.stroke=hasTrackImage?'none':'#a8afa9';
+ $('route').style.strokeWidth=hasTrackImage?'0':'90';
+ $('route').style.filter='none';
+ document.querySelector('.centreline').style.stroke='none';
  document.querySelector('.explain').textContent=((confirmed||real||(race.eventId==='499054'&&$('layoutSelect').value!=='oval'))?'Route traced from the supplied track plan. ':matched?'The dated plan is matched; its driving route is awaiting confirmation. This replay uses the illustrative oval. ':'The oval is illustrative and does not represent this event’s original layout. ')+'Recorded lap times determine each crossing. Estimated speed changes gently through the infield, with stronger acceleration reserved for the main straight. Positions and gaps between crossings are estimates; slower laps move more slowly. Qualifying and practice runs start together at the timing loop, comparing recorded elapsed lap times from zero. Finals use the club staggered grid: pole position is on the inside, each following car is 2 m farther back and the sides alternate. Each car reaches the loop at its recorded first-crossing time. Staggered qualifying starts and incident locations are not reconstructed. Practice and qualifying use each driver’s elapsed lap clock. Cars with no further laps are parked beside the timing-loop label. An upside-down car indicates its lap records ended early; this does not identify the cause.';
  return confirmed?{mainStraight:straightFor(confirmed.points,confirmed),illustrative:false}:null;
 }
@@ -109,7 +115,8 @@ async function loadRace(){
    jumpLift=(fraction,lapSeconds)=>motion.flight(fraction,metres/lapSeconds*pace.speedAtDistance(fraction))*(far.y-origin.y)/design.carpet.height;
  }
  const illustrative=fitted?false:!planned||!['518551','499054'].includes(race.eventId);
- const pace=paceMap(samples,{mainStraight,straightSpeed:illustrative?2.5:1.65});
+ const gpwCircuit=planned&&availablePlan?.gpwDesign;
+ const pace=paceMap(samples,{mainStraight:gpwCircuit?gpwStraight(samples):mainStraight,straightSpeed:illustrative?2.5:gpwCircuit?1.85:1.65});
  document.getElementById('grid-reference')?.remove();
  if(race.isFinal){
   const marks=document.createElementNS(svgNS,'g');marks.id='grid-reference';

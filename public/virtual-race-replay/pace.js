@@ -1,3 +1,14 @@
+// Find the left-to-right GPW back straight on the route actually used by the cars.
+export function gpwStraight(points) {
+ const top=Math.min(...points.map(p=>p.y));
+ const straight=points.filter((p,i)=>{
+  const next=points[i+1];
+  return next&&p.y<=top+6&&next.x>p.x&&Math.abs(next.y-p.y)<.12*(next.x-p.x);
+ });
+ if(straight.length<2)return null;
+ const edges=straight.map(p=>p.x);
+ return {from:{x:Math.min(...edges),y:top},to:{x:Math.max(...edges),y:top},width:32,acceleration:.6};
+}
 // Equal-distance samples of a closed route, including the repeated endpoint.
 // Normalisation preserves every recorded timing-loop crossing.
 export function paceMap(points, {mainStraight,straightSpeed=1.65,profile='balanced',minimumSpeed=.56,maximumSpeed=1.75} = {}) {
@@ -15,7 +26,7 @@ export function paceMap(points, {mainStraight,straightSpeed=1.65,profile='balanc
   const t=((p.x-from.x)*dx+(p.y-from.y)*dy)/length2;
   const offset=Math.abs((p.x-from.x)*dy-(p.y-from.y)*dx)/Math.sqrt(length2);
   // Ease onto the designated straight, then brake before its end.
-  return smooth(t/.25)*smooth((1-t)/.2)*(1-smooth(offset/8));
+  return smooth(t/(mainStraight.acceleration??.25))*smooth((1-t)/.2)*(1-smooth(offset/(mainStraight.width??8)));
  });
  const reach=Math.max(1,Math.round(n*(legacyProfile?.009:.005)));
  const bend=points.slice(0,n).map((b,i)=>{
