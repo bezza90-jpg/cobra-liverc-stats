@@ -1,3 +1,4 @@
+import {switchReplay,resumeReplay} from './view-switch.js';
 import {passingOffsets} from './passing-lanes.js?v=20261102';
 import {prepare,ordered,positionAt,visualFraction,finishFraction,timeAtProgress,raceTimingAtPosition,lapPerformanceAtPosition} from './engine.js?v=20261102-grid-order';
 import {paceMap} from './pace.js?v=20261020-legacy-motion-1';
@@ -283,7 +284,12 @@ function addViewerReplayControls(){
     const raceLabel=$('raceSelect').closest('label');
     raceLabel.firstChild.textContent='Select race ';
     row.append(raceLabel);
-    toolbar.prepend(panel.querySelector('[data-action="fullscreen"]'));
+    const fullscreen=panel.querySelector('[data-action="fullscreen"]');
+    const viewButton=document.createElement('button');
+    viewButton.type='button';
+    viewButton.textContent='2D View';
+    viewButton.onclick=()=>{if(race)switchReplay('./',eventId,race.id,time,playing,$('speed').value)};
+    toolbar.prepend(fullscreen,viewButton);
     panel.prepend(row);
     if(matchMedia('(max-width:720px), (orientation:landscape) and (max-height:520px) and (max-width:1024px)').matches){
       panel.classList.add('c3-fallback-fullscreen');
@@ -302,7 +308,7 @@ function addViewerReplayControls(){
   viewer.container.insertBefore(mobileBar,toolbar);toolbar.append(controls);mobileBar.querySelector('[data-mobile-replay-play]').addEventListener('click',()=>$('play').click());controls.addEventListener('click',event=>{const action=event.target.closest('[data-replay-action]')?.dataset.replayAction;if(action==='restart')setTime(0);if(action==='back')setTime(time-10);if(action==='forward')setTime(time+10);if(action==='play')$('play').click();});controls.querySelector('[data-replay-time]').addEventListener('input',event=>setTime(event.target.value));controls.querySelector('[data-replay-speed]').addEventListener('change',event=>{$('speed').value=event.target.value;});controls.querySelector('[data-replay-focus]').addEventListener('change',event=>{$('focus').value=event.target.value;$('focus').dispatchEvent(new Event('change'));});$('speed').addEventListener('change',()=>{controls.querySelector('[data-replay-speed]').value=$('speed').value;});
 }
 function placeYouTubeLink(){const link=$('youtube'),toolbar=viewer.container.querySelector('.c3-toolbar');if(link&&toolbar)toolbar.insertBefore(link,toolbar.querySelector('.c3-grow'));}
-function syncUrl(){let url=new URL(location.href);url.searchParams.set('event',eventId);url.searchParams.set('race',race.id);history.replaceState({},'',url);if(gpw){$('back2d').href='./?event='+eventId+'&race='+race.id;$('back2d').textContent='2D replay';}else $('back2d').href=`./?event=${eventId}&race=${race.id}`;}
+function syncUrl(){let url=new URL(location.href);url.searchParams.set('event',eventId);url.searchParams.set('race',race.id);history.replaceState({},'',url);if(gpw){$('back2d').href='./?event='+eventId+'&race='+race.id;$('back2d').textContent='2D View';$('back2d').onclick=e=>{e.preventDefault();switchReplay('./',eventId,race.id,time,playing,$('speed').value)};}else $('back2d').href=`./?event=${eventId}&race=${race.id}`;}
 function updateYouTubeLink(){
   const link=$('youtube');if(!link||!race)return;
   const raceResults=race.drivers.map(driver=>[String(race.id),driver.key]),video=sharedRaceVideo(raceResults,raceVideos,race.id);
@@ -318,7 +324,11 @@ async function loadRace(id){
   race=loadedRace;drivers=race.drivers.slice().sort((a,b)=>a.number-b.number).map((driver,index)=>({...prepare(driver),color:palette[index%palette.length],...(avatarColourOverride(driver.key)||{})}));
   const currentDrivers=drivers,currentRaceId=String(race.id);
   duration=Math.max(...drivers.map(driver=>driver.total));retiredSlots=new Map(drivers.filter(driver=>driver.dnf||driver.total<duration-Math.max(30,driver.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((driver,index)=>[driver.id,index]));$('timeline').max=String(duration);viewer.container.querySelector('[data-replay-time]').max=String(duration);$('endTime').textContent=clock(duration);$('raceTitle').textContent=`${race.name} · ${race.round}`;if(gpw){$('replayMethod').textContent='Each lap follows the recorded Worksop time. Position and ramp flight between crossings are estimated.'+(race.drivers.some(d=>d.laps.some(l=>l.estimated))?' In A1, the first crossing for Bartek Zalewski, Tommy Hall and Ben Smith is estimated from their A2 and A3 starts. Their next crossing and finish times are recorded.':'');}for(const title of viewer.container.querySelectorAll('[data-live-timing-title]'))title.textContent=race.name;$('official').href=race.source;updateYouTubeLink();
-  const focusOptions=()=>[new Option('All drivers',''),...drivers.map(driver=>new Option(`${driver.number}. ${driver.name}`,driver.id))];$('focus').replaceChildren(...focusOptions());viewer.container.querySelector('[data-replay-focus]').replaceChildren(...focusOptions());configureGrid();time=0;syncUrl();render(true);
+  const focusOptions=()=>[new Option('All drivers',''),...drivers.map(driver=>new Option(`${driver.number}. ${driver.name}`,driver.id))];$('focus').replaceChildren(...focusOptions());viewer.container.querySelector('[data-replay-focus]').replaceChildren(...focusOptions());configureGrid();
+  const resume=resumeReplay(eventId,race.id,duration,$('speed'));
+  time=resume?.time??0;
+  syncUrl();render(true);
+  if(resume?.playing)setPlaying(true);
   Promise.all(currentDrivers.map(async driver=>{if(avatarColourOverride(driver.key))return;let url=avatarThumbnailPath(avatarManifest,driver.key,race.className);if(url){let profile=avatarColourCache.get(url);if(profile===undefined){try{profile=await loadAvatarColours(url);}catch{profile=null;}avatarColourCache.set(url,profile);}if(profile)Object.assign(driver,profile);}})).then(()=>{if(drivers===currentDrivers&&String(race?.id)===currentRaceId)render(true);});
 }
 async function start(){

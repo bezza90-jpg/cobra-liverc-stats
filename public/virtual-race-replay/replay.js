@@ -1,3 +1,4 @@
+import {switchReplay,resumeReplay} from './view-switch.js';
 import {gpwBackdrop} from './gpw/backdrop.js';
 import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-bounded-jumps';
 import {canonicalDriverKey} from '../assets/driver-identity.js';
@@ -85,7 +86,8 @@ async function loadRace(autoplay=false){
  const finishSlots=new Map([...drivers].sort((a,b)=>a.finalPosition-b.finalPosition||a.number-b.number).map((d,i)=>[d.id,i]));
  const duration=Math.max(...drivers.map(d=>d.total));
  const retiredSlots=new Map(drivers.filter(d=>d.total<duration-Math.max(30,d.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((d,i)=>[d.id,i]));
- let time=0,playing=false,last=0,lastTable=-1,focus=drivers.find(d=>d.key===selectedDriver)?.id||'';
+ const resume=resumeReplay(event.id,race.id,duration,$('speed'));
+ let time=resume?.time??0,playing=false,last=0,lastTable=-1,focus=drivers.find(d=>d.key===selectedDriver)?.id||'';
  $('raceDate').textContent=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(String(race.date||event.date).slice(0,10)+'T12:00:00Z'));$('raceName').textContent=`${race.event} · ${race.round} · ${race.name}`;$('source').href=race.source;$('timeline').max=duration;$('endTime').textContent=clock(duration);
  $('cars').replaceChildren();document.querySelectorAll('#circuit filter').forEach(n=>n.remove());const path=$('route'),length=path.getTotalLength(),cars=new Map();
  const planned=$('layoutSelect').value!=='oval';
@@ -155,11 +157,18 @@ async function loadRace(autoplay=false){
  const chip=document.createElement('span');chip.className='chip';chip.style.background=d.color;chip.textContent=d.number;tr.children[1].prepend(chip);if(performance.slow)tr.children[5].className='slow';if(s.finished)tr.children[2].className='finished';$('rows').append(tr);});}
  function setPlaying(value){playing=value;last=performance.now();$('play').textContent=playing?'Ⅱ Pause':'▶ Play';render(true);}
  function seek(value){time=Math.max(0,Math.min(duration,value));if(time>=duration)setPlaying(false);render(true);}
+ if(gpw){
+   const view=$('open3dReplay');view.textContent='3D View';
+   view.onclick=e=>{e.preventDefault();switchReplay('3d.html',race.eventId,race.id,time,playing,$('speed').value)};
+   let button=$('gpwSwitch3D');
+   if(!button){button=document.createElement('button');button.type='button';button.id='gpwSwitch3D';button.textContent='3D View';$('downloadReplay').before(button);view.hidden=true;view.style.display='none';}
+   button.onclick=()=>view.click();
+ }
  $('downloadReplay').onclick=async()=>{const previousTime=time;setPlaying(false);const controls=[$('eventSelect'),$('raceSelect'),$('focus'),$('layoutSelect'),$('dayPlay'),$('nextRace'),$('restart'),$('back'),$('play'),$('forward'),$('speed'),$('timeline'),$('downloadReplay')];controls.forEach(control=>control.disabled=true);$('downloadReplay').classList.add('recording');try{await downloadReplayVideo({duration,speed:+$('speed').value,renderAt:value=>{time=value;render(false)},svg:$('circuit'),background:document.querySelector('.track>img'),title:`${race.event} · ${race.name}`,filenameParts:['COBRA',race.date,race.name,'replay'],onProgress:progress=>{$('downloadStatus').textContent=progress.state==='recording'?`Recording video… ${clock(progress.raceTime)} of ${clock(progress.duration)}. Keep this page open.`:progress.message||'';}});}catch(error){$('downloadStatus').textContent=error.message;}finally{time=previousTime;render(true);controls.forEach(control=>control.disabled=false);$('dayPlay').disabled=!selectedDriver||!listRaces().length;$('downloadReplay').disabled=!recordingFormat();$('downloadReplay').classList.remove('recording');}}
  $('showAllDrivers').onclick=()=>{comparisonKeys=[];$('comparisonStatus').hidden=true;syncUrl();renderLapCharts($('replayLapCharts'),race);render(true);};
  $('play').onclick=()=>{if(time>=duration)time=0;setPlaying(!playing)};$('restart').onclick=()=>{setPlaying(false);seek(0)};$('back').onclick=()=>seek(time-10);$('forward').onclick=()=>seek(time+10);$('timeline').oninput=e=>seek(+e.target.value);updateFocus=()=>{focus=drivers.find(d=>d.key===selectedDriver)?.id||'';render(true)};
  document.onvisibilitychange=()=>{if(document.hidden)setPlaying(false)};pauseCurrent=()=>setPlaying(false);
- function tick(now){if(playing){time=Math.min(duration,time+Math.min((now-last)/1000,.1)*+$('speed').value);if(time>=duration){setPlaying(false);if(dayMode){nextRace(true);return;}}render()}last=now;frame=requestAnimationFrame(tick)}render(true);frame=requestAnimationFrame(tick);if(autoplay)setPlaying(true);
+ function tick(now){if(playing){time=Math.min(duration,time+Math.min((now-last)/1000,.1)*+$('speed').value);if(time>=duration){setPlaying(false);if(dayMode){nextRace(true);return;}}render()}last=now;frame=requestAnimationFrame(tick)}render(true);frame=requestAnimationFrame(tick);if(autoplay||resume?.playing)setPlaying(true);
 
  }catch(error){if(token!==loadToken)return;$('replayLapCharts').innerHTML='<h2>Lap times by driver</h2><p>Individual lap records are unavailable for this race.</p>';$('message').textContent='The replay could not load. '+error.message;$('raceName').textContent='Replay unavailable — see the message below';$('raceStatus').textContent='Unable to load';console.error('Replay loading failed',error);dayMode=false;$('play').disabled=true;}
 }
