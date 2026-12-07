@@ -18,9 +18,18 @@ const DRIVER_OVERRIDES={
 
 export function avatarColourOverride(key){return DRIVER_OVERRIDES[String(key||'')]||null;}
 
-export function avatarThumbnailPath(manifest,key,className){
+export function replayAvatarClass(name=''){
+ if(/vintage/i.test(name))return 'Vintage';
+ if(/truck/i.test(name))return 'Trucks';
+ const drive=name.match(/\b([24])(?:[ -]*wheel[ -]*drive|[ -]*wd)\b/i);
+ return drive?drive[1]+'-Wheel Drive Buggy':name;
+}
+
+export function avatarThumbnailPath(manifest,key,className,classOnly=false){
  const entry=manifest?.[key];
- const source=typeof entry==='string'?entry:entry?.[className]||entry?.default||Object.values(entry||{}).find(Boolean)||'';
+ const category=replayAvatarClass(className);
+ const specific=entry?.[className]||entry?.[category];
+ const source=specific||(classOnly&&category==='4-Wheel Drive Buggy'?'':typeof entry==='string'?entry:entry?.default||(!classOnly&&Object.values(entry||{}).find(Boolean))||'');
  if(!source)return'';
  return`../assets/car-avatar-thumbnails/${source.split('/').pop().replace(/\.png$/i,'.webp')}`;
 }
