@@ -1,7 +1,7 @@
 import {switchReplay,resumeReplay} from './view-switch.js';
 import {passingOffsets} from './passing-lanes.js?v=20261102';
 import {prepare,ordered,positionAt,visualFraction,finishFraction,timeAtProgress,raceTimingAtPosition,lapPerformanceAtPosition} from './engine.js?v=20261102-grid-order';
-import {paceMap} from './pace.js?v=20261020-legacy-motion-1';
+import {paceMap,gpwRacePace} from './pace.js?v=gpw-shared-clock';
 import {jumpProfile} from './jumps.js?v=20261123-lander';
 import {trackPlanFromDesign,designFromTrackPlan} from './track-designs.js?v=20261123-edge-flight';
 import {avatarThumbnailPath,loadAvatarColours,avatarColourOverride} from './avatar-colours.js?v=driver-first';
@@ -51,7 +51,7 @@ async function configurePhysics(){
     lifts={1:motion.flight,2:motion.flight,3:motion.flight};
     surfaceLifts={1:motion.surface,2:motion.surface,3:motion.surface};
     lift=motion.flight;design.routeLengthMetres=viewer.scene.routeLength;
-    pace=paceMap(rawRoute(),{profile:'race',minimumSpeed:.56,maximumSpeed:1.75});return;
+    pace=gpwRacePace(viewer.scene.route);return;
   }
   const plan=trackPlanFromDesign(design),carpet=carpetSize(),toScene=point=>[Number(point[0])/1000*carpet.width,carpet.height-Number(point[1])/650*carpet.height],route=viewer.scene.route,samples=[...route.map(({x,y})=>({x,y})),{x:route[0].x,y:route[0].y}];
   // The visible 3D route uses the viewer's smooth centre line. Build ramp

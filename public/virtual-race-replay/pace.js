@@ -77,3 +77,10 @@ export function paceMap(points, {mainStraight,straightSpeed=1.65,profile='balanc
  };
  return mapping;
 }
+
+export function gpwRacePace(route) {
+ // Both views use the same loop-relative samples in metres. Convert to the
+ // screen units used for the straight's edge tolerance, with north at the top.
+ const points=[...route,route[0]].map(p=>({x:p.x*36,y:-p.y*36}));
+ return paceMap(points,{mainStraight:gpwStraight(points),straightSpeed:1.85});
+}

@@ -5,7 +5,7 @@ import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-bounded-jumps';
 import {canonicalDriverKey} from '../assets/driver-identity.js';
 import {renderLapCharts} from '../assets/lap-charts.js?v=20261026-native-share';
 import {downloadReplayVideo,recordingFormat} from './replay-export.js';
-import {paceMap,gpwStraight} from './pace.js?v=gpw-straight';
+import {paceMap,gpwRacePace} from './pace.js?v=gpw-shared-clock';
 import {legacyJumpProfile} from './jumps.js?v=20261020-original-2d-jumps-1';
 import {renderPlan,planPoint,routePath,straightFor,gridPositions,routePoint} from './track-layouts.js?v=20261017-finals-grid';
 import {trackPlanFromDesign,hasMeasuredJumpMotion} from './track-designs.js?v=20261102-loop-start';
@@ -103,20 +103,29 @@ async function loadRace(){
  const availablePlan=planForRace(race),jumpPlan=planned&&availablePlan?.routeStatus==='confirmed'&&hasMeasuredJumpMotion(availablePlan)?availablePlan:null;
  const jumpPolygons=(jumpPlan?.jumpZones||[]).map(polygon=>polygon.map(point=>{const p=routePoint(point,jumpPlan);return[p.x,p.y]}));
  const jumpFeatures=(jumpPlan?.jumpFeatures||[]).map(feature=>Object.fromEntries(['takeoff','landing'].map(key=>[key,feature[key].map(point=>{const p=routePoint(point,jumpPlan);return[p.x,p.y]})])));
+ let ribbon,projectCar;
  let jumpLift=legacyJumpProfile(samples,jumpPolygons,50,jumpFeatures);
  if(planned&&availablePlan?.gpwDesign){
    const design=availablePlan.gpwDesign, origin=routePoint([0,0],availablePlan), far=routePoint([1000,650],availablePlan);
+   const original=availablePlan.gpwRoute;
+   const distance=p=>Math.hypot(p.x-design.loop.x,p.y-design.loop.y);
+   const start=original.reduce((best,p,i)=>distance(p)<distance(original[best])?i:best,0);
+   ribbon=original.slice(start).concat(original.slice(0,start));
    const routeAt=f=>{
-     const p=path.getPointAtLength(f*length);
-     return {x:(p.x-origin.x)*design.carpet.width/(far.x-origin.x),y:(far.y-p.y)*design.carpet.height/(far.y-origin.y)};
+     const index=((f%1+1)%1)*ribbon.length,i=Math.floor(index),t=index-i;
+     const a=ribbon[i],b=ribbon[(i+1)%ribbon.length];
+     return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};
    };
-   const metres=samples.slice(1).reduce((sum,p,i)=>sum+Math.hypot((p.x-samples[i].x)*design.carpet.width/(far.x-origin.x),(p.y-samples[i].y)*design.carpet.height/(far.y-origin.y)),0);
+   projectCar=f=>{
+     const p=routeAt(f);
+     return {x:origin.x+p.x/design.carpet.width*(far.x-origin.x),y:far.y-p.y/design.carpet.height*(far.y-origin.y)};
+   };
+   const metres=ribbon.reduce((sum,p,i)=>{const q=ribbon[(i+1)%ribbon.length];return sum+Math.hypot(q.x-p.x,q.y-p.y)},0);
    const motion=racestarMotion({scene:{routeLength:metres},routeAt},design);
    jumpLift=(fraction,lapSeconds)=>motion.flight(fraction,metres/lapSeconds*pace.speedAtDistance(fraction))*(far.y-origin.y)/design.carpet.height;
  }
  const illustrative=fitted?false:!planned||!['518551','499054'].includes(race.eventId);
- const gpwCircuit=planned&&availablePlan?.gpwDesign;
- const pace=paceMap(samples,{mainStraight:gpwCircuit?gpwStraight(samples):mainStraight,straightSpeed:illustrative?2.5:gpwCircuit?1.85:1.65});
+ const pace=ribbon?gpwRacePace(ribbon):paceMap(samples,{mainStraight,straightSpeed:illustrative?2.5:1.65});
  document.getElementById('grid-reference')?.remove();
  if(race.isFinal){
   const marks=document.createElementNS(svgNS,'g');marks.id='grid-reference';
@@ -131,7 +140,10 @@ async function loadRace(){
    // order, not surveyed positions from the event's original circuit.
    const slot=Math.max(0,Number(d.startPosition||d.number||1)-1),{x,y,lane,heading}=grid[Math.min(slot,grid.length-1)];d.gridLane=lane;
    let nearest=0;for(let j=1;j<samples.length-1;j++)if(Math.hypot(samples[j].x-x,samples[j].y-y)<Math.hypot(samples[nearest].x-x,samples[nearest].y-y))nearest=j;
-   if(race.isFinal)d.startFraction=nearest/600;
+   if(ribbon){
+    const target=gpwGridSlot(slot+1),distance=p=>Math.hypot(p.x-target.x,p.y-target.y);
+    d.startFraction=ribbon.reduce((best,p,i)=>distance(p)<distance(ribbon[best])?i:best,0)/ribbon.length;
+   }else d.startFraction=nearest/600;
    if(race.isFinal){const box=document.createElementNS(svgNS,'path');box.setAttribute('d',`M-28 ${lane-12} H28 V${lane+12} H-28`);box.setAttribute('transform',`translate(${x} ${y}) rotate(${heading})`);box.setAttribute('stroke','#b4d9a6');box.setAttribute('stroke-width','2');box.setAttribute('fill','none');marks.append(box);}
   });
   $('cars').before(marks);
@@ -143,7 +155,7 @@ async function loadRace(){
  const num=document.createElementNS(svgNS,'text');num.textContent=d.number;num.classList.add('car-number');const title=document.createElementNS(svgNS,'title');title.textContent=`Car ${d.number}: ${d.name}${avatar?'':' · coloured fallback car'}`;const artwork=document.createElementNS(svgNS,'g');artwork.classList.add('car-artwork');artwork.append(shape,num);const nameplate=document.createElementNS(svgNS,'g');nameplate.classList.add('car-nameplate');const nameBackground=document.createElementNS(svgNS,'rect');const surname=(d.name||'').trim().split(/\s+/).at(-1)||d.name;const nameText=document.createElementNS(svgNS,'text');nameText.textContent=surname;const labelWidth=Math.max(42,Math.min(118,surname.length*9+18));nameBackground.setAttribute('x',String(-labelWidth/2));nameBackground.setAttribute('y','-12');nameBackground.setAttribute('width',String(labelWidth));nameBackground.setAttribute('height','24');nameBackground.setAttribute('rx','7');nameplate.append(nameBackground,nameText);group.append(artwork,fire,nameplate,title);(avatar?avatarLayer:$('cars')).append(group);cars.set(d.id,group);}
  $('cars').append(avatarLayer);
  function render(force=false){const standings=ordered(drivers,time,pace),leader=standings[0];$('clock').textContent=clock(time);$('timeline').value=time;$('timeline').setAttribute('aria-valuetext',clock(time));$('raceStatus').textContent=time>=duration?'Race complete':playing?'Playing':time?'Paused':'Ready to replay';
- for(const s of standings){const d=s.driver,dist=visualFraction(d,time,pace)*length,p=path.getPointAtLength(dist),p2=path.getPointAtLength((dist+1)%length);const angle=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;const group=cars.get(d.id);const gridBlend=Number.isFinite(d.startFraction)?Math.max(0,1-time/Math.min(2,d.laps[0].seconds)):0;const gridLane=(d.gridLane||0)*gridBlend;const lane=gridLane+(drivers.indexOf(d)%3-1)*4*(1-gridBlend);const x=p.x-Math.sin(angle*Math.PI/180)*lane,y=p.y+Math.cos(angle*Math.PI/180)*lane;// Official finishing order fills bays from the front right; seeking restores racing positions.
+ for(const s of standings){const d=s.driver,fraction=visualFraction(d,time,pace),dist=fraction*length,p=projectCar?projectCar(fraction):path.getPointAtLength(dist),p2=projectCar?projectCar(fraction+1/length):path.getPointAtLength((dist+1)%length);const angle=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;const group=cars.get(d.id);const gridBlend=Number.isFinite(d.startFraction)?Math.max(0,1-time/Math.min(2,d.laps[0].seconds)):0;const gridLane=(d.gridLane||0)*gridBlend;const lane=gridLane+(drivers.indexOf(d)%3-1)*4*(1-gridBlend);const x=p.x-Math.sin(angle*Math.PI/180)*lane,y=p.y+Math.cos(angle*Math.PI/180)*lane;// Official finishing order fills bays from the front right; seeking restores racing positions.
  const slot=finishSlots.get(d.id),label=document.querySelector('.loop-label');
  let parkedX=Math.min(Number(label.getAttribute('x'))+55,1160)+(3-slot%4)*110;
  const parkingBase=Math.min(Number(label.getAttribute('y'))+52,935-(Math.ceil(drivers.length/4)-1)*72);
