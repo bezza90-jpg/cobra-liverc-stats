@@ -1,5 +1,5 @@
 import {gpwBackdrop} from './gpw/backdrop.js';
-import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-dec6-contact';
+import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-bounded-jumps';
 import {canonicalDriverKey} from '../assets/driver-identity.js';
 import {renderLapCharts} from '../assets/lap-charts.js?v=20261026-native-share';
 import {downloadReplayVideo,recordingFormat} from './replay-export.js';

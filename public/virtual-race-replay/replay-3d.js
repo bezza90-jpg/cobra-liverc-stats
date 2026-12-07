@@ -45,7 +45,7 @@ function carpetSize(){return viewer?.design?.carpet||viewer?.scene?.design?.carp
 let gpwMotion;
 async function configurePhysics(){
   if(gpw){
-    const {racestarMotion}=await import('./gpw/ramp-motion.js?v=gpw-dec6-contact');
+    const {racestarMotion}=await import('./gpw/ramp-motion.js?v=gpw-bounded-jumps');
     const motion=gpwMotion=racestarMotion(viewer,viewer.scene.design);
     lifts={1:motion.flight,2:motion.flight,3:motion.flight};
     surfaceLifts={1:motion.surface,2:motion.surface,3:motion.surface};
@@ -175,7 +175,7 @@ function carState(driver,index){
   if(gpwMotion?.onTable(fraction)){
     const axle=.30/routeLength;
     const front=surfaceLift(fraction+axle),rear=surfaceLift(fraction-axle);
-    z=trackSurface+(front+rear)/2;
+    z=trackSurface+(front+rear)/2+clearance;
     pitch=Math.atan2(front-rear,.60);
   }
   let yaw=Math.atan2(ahead.y-point.y,ahead.x-point.x),gridBlend=Number.isFinite(driver.startFraction)?Math.max(0,1-time/Math.min(2,driver.laps[0].seconds)):0,lane=(driver.gridLane||0)*gridBlend+(index%3-1)*.11*(1-gridBlend),normal={x:-Math.sin(yaw),y:Math.cos(yaw)},retired=position.finished&&retiredSlots.has(driver.id),roll=0;
