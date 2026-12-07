@@ -155,3 +155,5 @@ header .race-date{font-size:20px;font-weight:750;color:#ecf2ed;margin:0 0 8px}
 .replay-fullscreen[data-view=both] .fullscreen-panels>.standings{grid-column:1;grid-row:1;min-height:0;height:100%;width:100%;overflow:auto}
 @media(max-width:700px){.replay-view-layout.is-side-by-side{display:flex;flex-direction:column}.replay-view-layout.is-side-by-side>.standings,.replay-view-layout.is-side-by-side>.player{width:100%}.replay-fullscreen[data-view=both] .fullscreen-panels{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);overflow:auto}.replay-fullscreen[data-view=both] .fullscreen-panels>.player{grid-column:1;grid-row:1}.replay-fullscreen[data-view=both] .fullscreen-panels>.standings{grid-column:1;grid-row:2}}
 .replay-view-layout.is-side-by-side .standings .section-head,.replay-fullscreen[data-view=both] .standings .section-head{display:none}
+
+.selectors{padding:12px;gap:8px 12px}.selectors label[hidden]{display:none}
