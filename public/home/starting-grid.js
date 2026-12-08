@@ -1,4 +1,4 @@
-import {setupCalendar, monthName} from '../events/calendar-view.js?v=booking-links';
+import {setupCalendar, monthName} from '../events/calendar-view.js?v=visible-book-button';
 import {getEventCalendar, londonDate} from '../assets/event-calendar.js';
 import {bookingEvent, bookingUrlForEvent} from '../assets/booking-events.js';
 

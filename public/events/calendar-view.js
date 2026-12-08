@@ -47,12 +47,14 @@ export function setupCalendar() {
         if (url) {
           const link = document.createElement('a');
           link.href = url;
-          link.textContent = name;
+          label.textContent = name;
+          link.textContent = 'Book';
+          link.classList.add('calendar-book-button');
           link.setAttribute('aria-label', 'Book ' + name + ' on ' + iso);
           label.append(link);
           if (meetings.filter(e => e.date <= iso && iso <= (e.endDate || e.date)).length === 1 && !weekend) {
             item.style.position = 'relative';
-            link.className = 'calendar-booking-link';
+            link.classList.add('calendar-booking-link');
           }
         } else {
           label.textContent = name;
