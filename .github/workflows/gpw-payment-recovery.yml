@@ -13,21 +13,40 @@ concurrency:
 jobs:
   reconcile:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 8
     steps:
-      - name: Check unfinished GPW website bookings
+      - name: Check unfinished club, SWORD and GPW bookings
         env:
           GPW_RECOVERY_TOKEN: ${{ secrets.GPW_RECOVERY_TOKEN }}
         run: |
           node --input-type=module <<'NODE'
-          const response = await fetch('https://booking.cobracardiff.co.uk/api/gpw-payment-recovery', {
-            method: 'POST',
-            redirect: 'error',
-            headers: { 'x-cobra-gpw-recovery': process.env.GPW_RECOVERY_TOKEN },
-            signal: AbortSignal.timeout(180000)
-          });
-          if (!response.headers.get('content-type')?.includes('application/json')) throw Error('GPW recovery returned HTTP ' + response.status);
-          const summary = await response.json();
-          console.log({ checked: summary.checked, paid: summary.paid, emailsSent: summary.emailsSent, needsReview: summary.needsReview });
-          if (!response.ok || summary.needsReview !== 0) throw Error('GPW recovery needs attention.');
+          const url = 'https://booking.cobracardiff.co.uk/api/gpw-payment-recovery';
+          async function check(query) {
+            const response = await fetch(url + '?' + query, {
+              method: 'POST', redirect: 'error',
+              headers: { 'x-cobra-gpw-recovery': process.env.GPW_RECOVERY_TOKEN },
+              signal: AbortSignal.timeout(70000)
+            });
+            if (!response.ok) throw Error('HTTP ' + response.status);
+            return response.json();
+          }
+          const {eventIds} = await check('list=1');
+          if (!Array.isArray(eventIds) || !eventIds.length) throw Error('No meetings returned');
+          let failures = 0;
+          const queue = [...eventIds];
+          async function worker() {
+            while (queue.length) {
+              const id = queue.shift();
+              try {
+                const result = await check('event=' + encodeURIComponent(id));
+                if (result.eventsChecked !== 1 || result.needsReview !== 0) throw Error('Needs review');
+                console.log(id, {checked: result.checked, paid: result.paid, emailsSent: result.emailsSent});
+              } catch (error) {
+                console.error(id, error.message);
+                failures++;
+              }
+            }
+          }
+          await Promise.all([worker(), worker()]);
+          if (failures) throw Error(failures + ' meeting checks failed');
           NODE
