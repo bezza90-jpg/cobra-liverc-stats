@@ -1,4 +1,4 @@
-import {setupCalendar, monthName} from '../events/calendar-view.js';
+import {setupCalendar, monthName} from '../events/calendar-view.js?v=booking-links';
 import {getEventCalendar, londonDate} from '../assets/event-calendar.js';
 import {bookingEvent, bookingUrlForEvent} from '../assets/booking-events.js';
 
@@ -42,7 +42,7 @@ function render() {
   const now = new Date();
   const today = londonDate(now);
   const listed = cachedEvents.filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && !e.cancelled && !/cancelled|postponed|\btest\b/i.test(e.title || ''));
-  updateCalendar?.(listed,today);
+  const openLinks = new Map();
   const events = listed.filter(e => (e.endDate || e.date) >= today && !e.completed)
     .sort((a,b) => a.date.localeCompare(b.date));
   const cards = [];
@@ -56,8 +56,12 @@ function render() {
       cards.push(heading);
       lastMonth = month;
     }
-    cards.push(card(event,now));
+    const row = card(event,now);
+    const link = row.querySelector('.event-cta a');
+    if (link && row.querySelector('.pill').textContent === 'Booking is open') openLinks.set(event,link.href);
+    cards.push(row);
   }
+  updateCalendar?.(listed,today,openLinks);
   const signature = JSON.stringify(cards.map(node => node.outerHTML));
   if (signature === lastRender) return;
   grid.replaceChildren(...cards);

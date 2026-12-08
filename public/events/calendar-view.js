@@ -12,6 +12,7 @@ export function setupCalendar() {
   let current = londonDate().slice(0,7);
   let selected = current;
   let meetings = [];
+  let bookingLinks = new Map();
   function draw() {
     title.textContent = monthName(selected);
     const [year, month] = selected.split('-').map(Number);
@@ -41,7 +42,21 @@ export function setupCalendar() {
         if (iso < event.date || iso > (event.endDate || event.date) || (weekend && event.type === 'gpw')) continue;
         item.classList.add('event');
         const label = document.createElement('small');
-        label.textContent = event.type === 'club' ? 'Club day' : event.title;
+        const name = event.type === 'club' ? 'Club day' : event.title;
+        const url = bookingLinks.get(event);
+        if (url) {
+          const link = document.createElement('a');
+          link.href = url;
+          link.textContent = name;
+          link.setAttribute('aria-label', 'Book ' + name + ' on ' + iso);
+          label.append(link);
+          if (meetings.filter(e => e.date <= iso && iso <= (e.endDate || e.date)).length === 1 && !weekend) {
+            item.style.position = 'relative';
+            link.className = 'calendar-booking-link';
+          }
+        } else {
+          label.textContent = name;
+        }
         item.append(label);
       }
     }
@@ -55,7 +70,8 @@ export function setupCalendar() {
   document.querySelector('#prev').onclick = () => move(-1);
   document.querySelector('#next').onclick = () => move(1);
   draw();
-  return (events,today) => {
+  return (events,today,openLinks) => {
+    bookingLinks = openLinks;
     const month = today.slice(0,7);
     if (selected === current) selected = month;
     current = month;
