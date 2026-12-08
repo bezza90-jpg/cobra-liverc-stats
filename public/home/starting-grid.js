@@ -21,12 +21,13 @@ function card(event, now) {
   const booking = bookingEvent(event);
   const url = bookingUrlForEvent(event);
   const opens = Date.parse(booking?.opensAt);
-  const closed = event.bookingClosed === true || Date.parse(event.bookingCloseAt) <= now;
+  const gpw2026 = booking?.id === '50b9c26d-f5c3-4b52-892e-f04509eb9730';
+  const closed = gpw2026 || event.bookingClosed === true || Date.parse(event.bookingCloseAt) <= now;
   const open = url && !closed && opens <= now;
   row.querySelector('.pill').textContent = closed ? 'Booking closed' : opens > now ? 'Entries open ' + openingFormat.format(opens) : open ? 'Booking is open' : 'Scheduled';
   const link = row.querySelector('a');
-  link.href = open ? url : '/events/';
-  link.textContent = open ? 'Book this event →' : 'Event details →';
+  link.href = gpw2026 ? '/grand-prix-wales/event-guide/' : open ? url : '/events/';
+  link.textContent = gpw2026 ? 'Event guide →' : open ? 'Book this event →' : 'Event details →';
   return row;
 }
 

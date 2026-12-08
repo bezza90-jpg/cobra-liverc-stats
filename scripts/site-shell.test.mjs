@@ -78,8 +78,14 @@ test('shared shell prefetches only after deliberate hover in browsers with manag
   assert.doesNotMatch(source,/addEventListener\('focusin'/);
 });
 
+test('homepage takes upcoming meetings from the calendar instead of keeping expired booking cards',()=>{
+  const home=readFileSync(new URL('../public/home/index.html',import.meta.url),'utf8');
+  assert.ok(home.includes('src="./starting-grid.js"'));
+  assert.doesNotMatch(home,/booking-preview[^"]*50b9c26d|29 Nov · House of Sport/);
+});
+
 test('GPW cards on each entry point show closed and link to the event guide',()=>{
-  for (const path of ['home','events','grand-prix-wales']) {
+  for (const path of ['events','grand-prix-wales']) {
     const html=readFileSync(new URL('../public/'+path+'/index.html',import.meta.url),'utf8');
     assert.match(html,/Booking closed/);
     assert.doesNotMatch(html,/booking-preview[^"]*50b9c26d/);
