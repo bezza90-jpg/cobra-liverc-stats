@@ -1,7 +1,10 @@
+import {setupCalendar, monthName} from '../events/calendar-view.js';
 import {getEventCalendar, londonDate} from '../assets/event-calendar.js';
 import {bookingEvent, bookingUrlForEvent} from '../assets/booking-events.js';
 
-const grid = document.querySelector('#starting-grid');
+const allMeetings = document.querySelector('#upcoming-meetings');
+const grid = allMeetings || document.querySelector('#starting-grid');
+const updateCalendar = allMeetings ? setupCalendar() : null;
 const dateFormat = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', year:'numeric', timeZone:'Europe/London'});
 const openingFormat = new Intl.DateTimeFormat('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/London'});
 
@@ -28,6 +31,7 @@ function card(event, now) {
   const link = row.querySelector('a');
   link.href = gpw2026 ? '/grand-prix-wales/event-guide/' : open ? url : '/events/';
   link.textContent = gpw2026 ? 'Event guide →' : open ? 'Book this event →' : 'Event details →';
+  if (allMeetings && !gpw2026 && !open) row.querySelector('.event-cta').remove();
   return row;
 }
 
@@ -37,9 +41,23 @@ function render() {
   if (!cachedEvents) return;
   const now = new Date();
   const today = londonDate(now);
-  const events = cachedEvents.filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date) && (e.endDate || e.date) >= today && !e.completed && !e.cancelled && !/cancelled|postponed|\btest\b/i.test(e.title || ''))
-    .sort((a,b) => a.date.localeCompare(b.date)).slice(0,3);
-  const cards = events.map(event => card(event, now));
+  const listed = cachedEvents.filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && !e.cancelled && !/cancelled|postponed|\btest\b/i.test(e.title || ''));
+  updateCalendar?.(listed,today);
+  const events = listed.filter(e => (e.endDate || e.date) >= today && !e.completed)
+    .sort((a,b) => a.date.localeCompare(b.date));
+  const cards = [];
+  let lastMonth;
+  for (const event of allMeetings ? events : events.slice(0,3)) {
+    const month = event.date.slice(0,7);
+    if (allMeetings && month !== lastMonth) {
+      const heading = document.createElement('h2');
+      heading.className = 'month';
+      heading.textContent = monthName(month);
+      cards.push(heading);
+      lastMonth = month;
+    }
+    cards.push(card(event,now));
+  }
   const signature = JSON.stringify(cards.map(node => node.outerHTML));
   if (signature === lastRender) return;
   grid.replaceChildren(...cards);
