@@ -239,15 +239,42 @@ function addLiveTiming(){
   viewer.container.addEventListener('pointerdown',event=>{const rect=panel.getBoundingClientRect();if(panel.hidden||event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)return;timingPress={id:event.pointerId,x:event.clientX,y:event.clientY,wasFront:viewer.container.classList.contains('c3-timing-front')};},true);
   viewer.container.addEventListener('pointerup',event=>{if(!timingPress||event.pointerId!==timingPress.id)return;const press=timingPress;timingPress=null;if(Math.hypot(event.clientX-press.x,event.clientY-press.y)>10)return;setTimingFront(!press.wasFront);},true);
   panel.addEventListener('keydown',event=>{if(event.key!=='Enter'&&event.key!==' ')return;event.preventDefault();setTimingFront(!viewer.container.classList.contains('c3-timing-front'));});
-  button.type='button';button.dataset.timingToggle='';button.className='active';button.textContent='Race timings';button.setAttribute('aria-pressed','true');
-  button.addEventListener('click',()=>{const visible=panel.hidden;panel.hidden=!visible;ghost.hidden=!visible;button.classList.toggle('active',visible);button.setAttribute('aria-pressed',String(visible));});
-  toolbar.insertBefore(button,toolbar.querySelector('.c3-grow'));wrap.append(panel,ghost);
-  // Keep the track unobstructed when first opening the compact mobile view.
-  if(window.matchMedia('(max-width:720px)').matches&&!galleryFlyoverMode){
-    panel.hidden=true;ghost.hidden=true;
-    button.classList.remove('active');button.setAttribute('aria-pressed','false');
-    viewer.container.classList.remove('c3-timing-front');
+  button.type='button';
+  button.dataset.timingToggle='';
+  const compact=viewer.container.querySelector('.c3-mobile-replay-bar');
+  const compactTiming=document.createElement('button');
+  compactTiming.type='button';
+  function showTimings(visible){
+    panel.hidden=ghost.hidden=!visible;
+    for(const toggle of [button,compactTiming]){
+      toggle.textContent=visible?'Hide timings':'Show timings';
+      toggle.classList.toggle('active',visible);
+      toggle.setAttribute('aria-pressed',String(visible));
+    }
   }
+  for(const toggle of [button,compactTiming])toggle.addEventListener('click',()=>showTimings(panel.hidden));
+  const rotate=toolbar.querySelector('[data-action="rotate"]');
+  rotate.after(button);
+  wrap.append(panel,ghost);
+  if(compact){
+    const compactRotate=document.createElement('button');
+    compactRotate.type='button';
+    compactRotate.dataset.mobileRotate='';
+    compactRotate.textContent='Rotate around track';
+    compactRotate.addEventListener('click',()=>rotate.click());
+    const syncRotate=()=>{
+      const active=rotate.classList.contains('active');
+      compactRotate.classList.toggle('active',active);
+      compactRotate.setAttribute('aria-pressed',String(active));
+      rotate.setAttribute('aria-pressed',String(active));
+    };
+    new MutationObserver(syncRotate).observe(rotate,{attributes:true,attributeFilter:['class']});
+    syncRotate();
+    compact.querySelector('[data-mobile-replay-play]').after(compactTiming,compactRotate);
+  }
+  const startVisible=!window.matchMedia('(max-width:720px)').matches||galleryFlyoverMode;
+  showTimings(startVisible);
+  if(!startVisible)setTimingFront(false);
 }
 function render(force=false){
   advanceFollowDriver();
@@ -309,7 +336,7 @@ function addViewerReplayControls(){
   viewer.container.insertBefore(mobileBar,toolbar);toolbar.append(controls);mobileBar.querySelector('[data-mobile-replay-play]').addEventListener('click',()=>$('play').click());controls.addEventListener('click',event=>{const action=event.target.closest('[data-replay-action]')?.dataset.replayAction;if(action==='restart')setTime(0);if(action==='back')setTime(time-10);if(action==='forward')setTime(time+10);if(action==='play')$('play').click();});controls.querySelector('[data-replay-time]').addEventListener('input',event=>setTime(event.target.value));controls.querySelector('[data-replay-speed]').addEventListener('change',event=>{$('speed').value=event.target.value;});controls.querySelector('[data-replay-focus]').addEventListener('change',event=>{$('focus').value=event.target.value;$('focus').dispatchEvent(new Event('change'));});$('speed').addEventListener('change',()=>{controls.querySelector('[data-replay-speed]').value=$('speed').value;});
 }
 function placeYouTubeLink(){const link=$('youtube'),toolbar=viewer.container.querySelector('.c3-toolbar');if(link&&toolbar)toolbar.insertBefore(link,toolbar.querySelector('.c3-grow'));}
-function syncUrl(){let url=new URL(location.href);url.searchParams.set('event',eventId);url.searchParams.set('race',race.id);history.replaceState({},'',url);if(gpw){$('back2d').href='./?event='+eventId+'&race='+race.id;$('back2d').textContent='2D View';$('back2d').onclick=e=>{e.preventDefault();switchReplay('./',eventId,race.id,time,playing,$('speed').value)};}else $('back2d').href=`./?event=${eventId}&race=${race.id}`;}
+function syncUrl(){let url=new URL(location.href);if(gpw&&!trackOnlyMode&&!galleryFlyoverMode)url.pathname=url.pathname.replace(/\/3d\.html$/,'/gpw-3d.html');url.searchParams.set('event',eventId);url.searchParams.set('race',race.id);history.replaceState({},'',url);if(gpw){$('back2d').href='./?event='+eventId+'&race='+race.id;$('back2d').textContent='2D View';$('back2d').onclick=e=>{e.preventDefault();switchReplay('./',eventId,race.id,time,playing,$('speed').value)};}else $('back2d').href=`./?event=${eventId}&race=${race.id}`;}
 function updateYouTubeLink(){
   const link=$('youtube');if(!link||!race)return;
   const raceResults=race.drivers.map(driver=>[String(race.id),driver.key]),video=sharedRaceVideo(raceResults,raceVideos,race.id);

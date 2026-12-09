@@ -80,3 +80,7 @@
     background: #102219;
   }
 }
+
+/* Primary replay controls on the toolbar and compact playback bar. */
+#viewer [data-replay-action="play"], #viewer [data-mobile-replay-play], #play {background:#b42331;color:#fff;border-color:#df4552}
+#viewer .c3-mobile-replay-bar:has([data-mobile-rotate]) {grid-template-columns:repeat(4,minmax(0,1fr))}
