@@ -360,6 +360,7 @@ async function loadRace(id){
   duration=Math.max(...drivers.map(driver=>driver.total));retiredSlots=new Map(drivers.filter(driver=>driver.dnf||driver.total<duration-Math.max(30,driver.typical*2)).sort((a,b)=>a.total-b.total||a.number-b.number).map((driver,index)=>[driver.id,index]));$('timeline').max=String(duration);viewer.container.querySelector('[data-replay-time]').max=String(duration);$('endTime').textContent=clock(duration);$('raceTitle').textContent=`${race.name} · ${race.round}`;if(gpw){$('replayMethod').textContent='Each lap follows the recorded Worksop time. Position and ramp flight between crossings are estimated.'+(race.drivers.some(d=>d.laps.some(l=>l.estimated))?' In A1, the first crossing for Bartek Zalewski, Tommy Hall and Ben Smith is estimated from their A2 and A3 starts. Their next crossing and finish times are recorded.':'');}for(const title of viewer.container.querySelectorAll('[data-live-timing-title]'))title.textContent=race.name;$('official').href=race.source;updateYouTubeLink();
   const focusOptions=()=>[new Option('All drivers',''),...drivers.map(driver=>new Option(`${driver.number}. ${driver.name}`,driver.id))];$('focus').replaceChildren(...focusOptions());viewer.container.querySelector('[data-replay-focus]').replaceChildren(...focusOptions());configureGrid();
   const resume=resumeReplay(eventId,race.id,duration,$('speed'));
+  viewer.container.querySelector('[data-replay-speed]').value=$('speed').value;
   time=resume?.time??0;
   syncUrl();render(true);
   if(resume?.playing)setPlaying(true);
