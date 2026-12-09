@@ -157,3 +157,5 @@ header .race-date{font-size:20px;font-weight:750;color:#ecf2ed;margin:0 0 8px}
 .replay-view-layout.is-side-by-side .standings .section-head,.replay-fullscreen[data-view=both] .standings .section-head{display:none}
 
 .selectors{padding:12px;gap:8px 12px}.selectors label[hidden]{display:none}
+
+.replay-panel-action{display:flex;justify-content:flex-end;padding:5px 8px}.replay-panel-action button{min-width:44px;min-height:44px;font-size:22px}.replay-fullscreen .replay-panel-action{display:none}

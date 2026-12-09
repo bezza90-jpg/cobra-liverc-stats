@@ -179,13 +179,12 @@ async function loadRace(){
  const chip=document.createElement('span');chip.className='chip';chip.style.background=d.color;chip.textContent=d.number;tr.children[1].prepend(chip);if(performance.slow)tr.children[5].className='slow';if(s.finished)tr.children[2].className='finished';$('rows').append(tr);});}
  function setPlaying(value){playing=value;last=performance.now();$('play').textContent=playing?'Ⅱ Pause':'▶ Play';render(true);}
  function seek(value){time=Math.max(0,Math.min(duration,value));if(time>=duration)setPlaying(false);render(true);}
- if(gpw){
-   const view=$('open3dReplay');view.textContent='3D View';
-   view.onclick=e=>{e.preventDefault();switchReplay('3d.html',race.eventId,race.id,time,playing,$('speed').value)};
-   let button=$('gpwSwitch3D');
-   if(!button){button=document.createElement('button');button.type='button';button.id='gpwSwitch3D';button.textContent='3D View';$('downloadReplay').before(button);view.hidden=true;view.style.display='none';}
-   button.onclick=()=>view.click();
- }
+ const view=$('open3dReplay');
+ view.textContent='3D View';
+ view.onclick=e=>{e.preventDefault();switchReplay('3d.html',event.id,race.id,time,playing,$('speed').value)};
+ let switchButton=$('gpwSwitch3D');
+ if(!switchButton){switchButton=document.createElement('button');switchButton.type='button';switchButton.id='gpwSwitch3D';switchButton.textContent='3D View';$('downloadReplay').before(switchButton);}
+ switchButton.onclick=()=>view.click();
  $('downloadReplay').onclick=async()=>{const previousTime=time;setPlaying(false);const controls=[$('eventSelect'),$('raceSelect'),$('focus'),$('layoutSelect'),$('restart'),$('back'),$('play'),$('forward'),$('speed'),$('timeline'),$('downloadReplay')];controls.forEach(control=>control.disabled=true);$('downloadReplay').classList.add('recording');try{await downloadReplayVideo({duration,speed:+$('speed').value,renderAt:value=>{time=value;render(false)},svg:$('circuit'),background:document.querySelector('.track>img'),title:`${race.event} · ${race.name}`,filenameParts:['COBRA',race.date,race.name,'replay'],onProgress:progress=>{$('downloadStatus').textContent=progress.state==='recording'?`Recording video… ${clock(progress.raceTime)} of ${clock(progress.duration)}. Keep this page open.`:progress.message||'';}});}catch(error){$('downloadStatus').textContent=error.message;}finally{time=previousTime;render(true);controls.forEach(control=>control.disabled=false);$('downloadReplay').disabled=!recordingFormat();$('downloadReplay').classList.remove('recording');}}
  $('showAllDrivers').onclick=()=>{comparisonKeys=[];$('comparisonStatus').hidden=true;syncUrl();renderLapCharts($('replayLapCharts'),race);render(true);};
  $('play').onclick=()=>{if(time>=duration)time=0;setPlaying(!playing)};$('restart').onclick=()=>{setPlaying(false);seek(0)};$('back').onclick=()=>seek(time-10);$('forward').onclick=()=>seek(time+10);$('timeline').oninput=e=>seek(+e.target.value);updateFocus=()=>{focus=drivers.find(d=>d.key===selectedDriver)?.id||'';render(true)};

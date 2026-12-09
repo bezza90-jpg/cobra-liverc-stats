@@ -6,7 +6,7 @@ const controls = player.querySelector('.controls');
 const bar = player.querySelector('.bar');
 const normalLayout=document.createElement('div');normalLayout.className='replay-view-layout';player.before(normalLayout);normalLayout.append(player,standings);
 const splitButton=document.createElement('button');splitButton.type='button';splitButton.id='toggleSideBySide';splitButton.textContent='Side by side';splitButton.setAttribute('aria-pressed','false');document.querySelector('.replay-expand').append(splitButton);
-const expandBoth=document.createElement('a');expandBoth.id='expandBoth';expandBoth.href='?fullscreen=both';expandBoth.target='_blank';expandBoth.rel='noopener';expandBoth.textContent='⛶ Fullscreen side by side';document.querySelector('.replay-expand').append(expandBoth);
+const expandBoth=document.createElement('a');expandBoth.id='expandBoth';expandBoth.href='?fullscreen=both';expandBoth.target='_blank';expandBoth.rel='noopener';expandBoth.textContent='⛶ Fullscreen timing and map';document.querySelector('.replay-expand').append(expandBoth);
 function setCombinedNormal(active){normalLayout.classList.toggle('is-side-by-side',active);splitButton.textContent=active?'Separate views':'Side by side';splitButton.setAttribute('aria-pressed',String(active));if(active)document.dispatchEvent(new CustomEvent('replay-combined-view'));}
 splitButton.addEventListener('click',()=>setCombinedNormal(!normalLayout.classList.contains('is-side-by-side')));
 // Start every 2D replay in the combined layout; narrow screens stack the panels.
@@ -96,5 +96,17 @@ dialog.addEventListener('touchend', event => {
 }, { passive: true });
 dialog.addEventListener('touchcancel', () => { start = null; });
 
+for(const [panel,mode,label] of [[player,'track','Fullscreen map'],[standings,'timings','Fullscreen timing board']]){
+  const actions=document.createElement('div');
+  actions.className='replay-panel-action';
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent='⛶';
+  button.title=label;
+  button.setAttribute('aria-label',label);
+  button.addEventListener('click',()=>open(mode,button));
+  actions.append(button);
+  panel.append(actions);
+}
 const initialView = new URL(location.href).searchParams.get('fullscreen');
 if (initialView === 'track' || initialView === 'timings' || initialView==='both') open(initialView, document.getElementById(initialView === 'track' ? 'expandTrack' : initialView==='both'?'expandBoth':'expandTimings'));
