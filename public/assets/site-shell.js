@@ -30,7 +30,7 @@ export function initBackToTop() {
   button.type = 'button';
   button.className = 'cobra-back-to-top';
   button.setAttribute('aria-label', 'Back to top');
-  button.innerHTML = '<span aria-hidden="true">↑</span><b>Top</b>';
+  button.textContent = 'Top';
   document.body.append(button);
   const update = () => {
     const pageIsLong = document.documentElement.scrollHeight > window.innerHeight * 2.25;
