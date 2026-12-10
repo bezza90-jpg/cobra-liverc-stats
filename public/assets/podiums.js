@@ -114,7 +114,7 @@ function finalCard([raceId, race]) {
     <div class="podium-card-copy">
       <p class="podium-class">${escapeHtml(race.c)}</p>
       <h3>${escapeHtml(race.n)}</h3>
-      ${hasPortraits ? '<button type="button" class="enlarge-podium" aria-haspopup="dialog">Enlarge podium</button>' : ''}
+      <button type="button" class="enlarge-podium" aria-haspopup="dialog">Enlarge podium</button>
       <button type="button" class="podium-cycle" hidden></button>
       <div class="table-wrap podium-results"><table>
         <thead><tr><th>Pos</th><th>Driver</th><th class="result-avatar-heading">${isGpw ? "Chassis" : "Avatar"}</th><th>Result</th><th>Fastest</th></tr></thead>
@@ -330,14 +330,27 @@ $('finalsGrid').addEventListener('click', event => {
   const card = event.target.closest('.podium-card');
   if (!card) return;
   if (event.target.closest('.enlarge-podium')) {
-    const places = [...card.querySelectorAll('.podium-illustration-place')].map(place => {
-      const copy = place.cloneNode(true);
-      if (copy.querySelector('.presentation-portrait')) copy.querySelector('.podium-illustration-art').remove();
-      copy.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
-      return copy;
-    });
+    const view = card.dataset.view;
+    const content = $('enlargedPlaces');
+    if (view === 'group' || view === 'rostrum') {
+      const source = card.querySelector(view === 'group' ? '.group-presentation img' : '.podium-photo > img');
+      const image = new Image();
+      image.src = source.currentSrc || source.src;
+      image.alt = source.alt;
+      image.className = 'enlarged-podium-photo';
+      content.replaceChildren(image);
+    } else {
+      const places = [...card.querySelectorAll('.podium-illustration-place')].map(place => {
+        const copy = place.cloneNode(true);
+        const portrait = copy.querySelector('.presentation-portrait');
+        if (view === 'portraits' && portrait) copy.querySelector('.podium-illustration-art').remove();
+        else portrait?.remove();
+        copy.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
+        return copy;
+      });
+      content.replaceChildren(...places);
+    }
     $('presentationTitle').textContent = card.querySelector('h3').textContent;
-    $('enlargedPlaces').replaceChildren(...places);
     $('presentationDialog').showModal();
   } else if (event.target.closest('.podium-photo-expand')) {
     openPhoto(card.querySelector('.podium-photo'));

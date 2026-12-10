@@ -105,3 +105,5 @@ html:has(.podium-main) { scrollbar-gutter: stable; }
   #enlargedPlaces .podium-illustration-1 { grid-column:1/-1; grid-row:1; width:55%; justify-self:center; }
 }
 body:has(#presentationDialog[open]) { overflow:hidden; }
+
+#enlargedPlaces > .enlarged-podium-photo { grid-column:1/-1; display:block; width:100%; height:auto; max-height:calc(95dvh - 96px); object-fit:contain; }
