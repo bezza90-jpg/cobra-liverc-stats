@@ -1016,7 +1016,53 @@
           "style": "explore"
         }
       ],
-      "photos": []
+      "photos": [
+        {
+          "image": "../track-photos/gpw-2026/gpw-pano1.webp",
+          "caption": "Panoramic view of the GPW circuit from the rostrum",
+          "location": "Cardiff City House of Sport"
+        },
+        {
+          "image": "../track-photos/gpw-2026/gpw-pano2.webp",
+          "caption": "Panoramic view across the jumps and right-hand bends",
+          "location": "Cardiff City House of Sport"
+        },
+        {
+          "image": "../track-photos/gpw-2026/gpw-1.webp",
+          "caption": "Left-hand section and tabletop approach",
+          "location": "Cardiff City House of Sport"
+        },
+        {
+          "image": "../track-photos/gpw-2026/gpw-2.webp",
+          "caption": "Central roller and paired jumps",
+          "location": "Cardiff City House of Sport"
+        },
+        {
+          "image": "../track-photos/gpw-2026/gpw-3.webp",
+          "caption": "Take-off and landing on the right-hand side",
+          "location": "Cardiff City House of Sport"
+        },
+        {
+          "image": "../track-photos/gpw-2026/gpw-4.webp",
+          "caption": "Fire hose meeting the white trunking at the bend",
+          "location": "Cardiff City House of Sport"
+        },
+        {
+          "image": "../track-photos/gpw-2026/gpw-5.webp",
+          "caption": "Twin crests in front of the drivers’ rostrum",
+          "location": "Cardiff City House of Sport"
+        },
+        {
+          "image": "../track-photos/gpw-2026/gpw-6.webp",
+          "caption": "Starting-grid marks along the main straight",
+          "location": "Cardiff City House of Sport"
+        },
+        {
+          "image": "../track-photos/gpw-2026/gpw-7.webp",
+          "caption": "Drivers on the rostrum above the tabletop",
+          "location": "Cardiff City House of Sport"
+        }
+      ]
     }
   }
 }
