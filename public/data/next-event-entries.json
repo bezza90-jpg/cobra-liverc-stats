@@ -4,6 +4,21 @@
   "date": "2026-12-13",
   "type": "sword",
   "sourceUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518558",
-  "updatedAt": "2026-12-10T00:23:58.911Z",
-  "entries": []
+  "updatedAt": "2026-12-10T00:52:59.426Z",
+  "entries": [
+    {
+      "driverKey": "MATTHEW-HODGES",
+      "driverName": "MATTHEW HODGES",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "MATTHEW-HODGES",
+      "driverName": "MATTHEW HODGES",
+      "className": "4-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    }
+  ]
 }
