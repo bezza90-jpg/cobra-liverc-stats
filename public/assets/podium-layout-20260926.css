@@ -76,3 +76,17 @@ html:has(.podium-main) { scrollbar-gutter: stable; }
 
 .podium-card:not([data-view="rostrum"]) .podium-photo.has-photo > img,
 .podium-card:not([data-view="rostrum"]) .podium-photo.has-photo .podium-photo-expand {opacity:0;visibility:hidden;pointer-events:none}
+.gpw-podium-event {
+  --green: #c41623;
+  --green-dark: #ac101b;
+  --lime: #ffadb4;
+}
+.gpw-podium-event .podium-hero .archive-link:not(.youtube-channel-link) { color: #97111c; }
+.gpw-podium-event .podium-hero .archive-link:not(.youtube-channel-link):is(:hover,:active) { color: white; background: #840c14; border-color: white; }
+.gpw-podium-event .cobra-site-header .cobra-mobile-replay-links a,
+.gpw-podium-event .podium-photo-expand { color: white; background: #ac101b; }
+.gpw-podium-event .cobra-site-header .cobra-account-link { border-color: #d5bbc0; }
+.gpw-podium-event .cobra-back-to-top { color: white; background: #64101a; border-color: #ff9aa0; }
+.gpw-podium-event .podium-archive button:not([aria-current="true"]):hover { color: #840c14; background: #fff1f2; }
+.gpw-podium-event :is(button,a,select,summary):focus-visible { outline: 3px solid #e85a68; outline-offset: 2px; }
+.gpw-podium-event .cobra-site-header .cobra-mobile-replay-links a { color: #fff !important; }
