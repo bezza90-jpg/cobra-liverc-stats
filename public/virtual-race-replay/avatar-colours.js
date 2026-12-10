@@ -5,11 +5,11 @@ const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const GPW_LIVERIES={
  'BARTEK-ZALEWSKI':{color:'#fafafa',accentColor:'#fafafa',secondaryColor:'#fafafa',tertiaryColor:'#fafafa',colorLayout:'mixed'},
  'DANIEL-KOBBEVIK':{color:'#ffda13',accentColor:'#1557cb',secondaryColor:'#ffda13',tertiaryColor:'#ffda13',colorLayout:'rear-wing'},
- 'TOMMY-HALL':{color:'#e32327',accentColor:'#18191b',secondaryColor:'#e32327',tertiaryColor:'#e32327',colorLayout:'rear-panel'},
+ 'TOMMY-HALL':{color:'#18191b',accentColor:'#e32327',secondaryColor:'#18191b',tertiaryColor:'#18191b',colorLayout:'rear-panel'},
  'MARCUS-KAERUP':{color:'#1565cb',accentColor:'#ff801a',secondaryColor:'#fafafa',tertiaryColor:'#1565cb',colorLayout:'top-accent'},
  'BEN-SMITH':{color:'#fafafa',accentColor:'#23ac40',secondaryColor:'#fafafa',tertiaryColor:'#23ac40',colorLayout:'mixed'},
  'SENNE-PAUWELS':{color:'#fafafa',accentColor:'#9aef24',secondaryColor:'#fafafa',tertiaryColor:'#323536',colorLayout:'flames'},
- 'JAMIE-HALL':{color:'#ffdc22',accentColor:'#bfc5cc',secondaryColor:'#ffdc22',tertiaryColor:'#bfc5cc',colorLayout:'mixed'},
+ 'JAMIE-HALL':{color:'#18191b',accentColor:'#ffdc22',secondaryColor:'#18191b',tertiaryColor:'#18191b',colorLayout:'rear-panel'},
  'CHARLIE-SAUNDERS':{color:'#e32327',accentColor:'#e32327',secondaryColor:'#e32327',tertiaryColor:'#e32327',colorLayout:'mixed'},
  'JOSH-HOLDSWORTH':{color:'#792db1',accentColor:'#ffdc20',secondaryColor:'#792db1',tertiaryColor:'#ffdc20',colorLayout:'mixed'},
 };
