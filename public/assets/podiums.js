@@ -44,6 +44,8 @@ function podiumRow(result, className, isGpw) {
   return `<tr class="podium-place podium-place-${position}"><td><span aria-hidden="true">${medal}</span> ${position}</td><td>${escapeHtml(driverByKey.get(result[1]) || result[1])}</td>${isGpw ? `<td>${escapeHtml(gpwChassis[className]?.[result[1]] || "—")}</td>` : resultAvatarCell(result[1], className)}<td>${escapeHtml(result[3] || '—')}</td><td>${escapeHtml(result[5] || '—')}</td></tr>`;
 }
 
+const groupViews = new Map();
+const viewNames = {cars: "Chassis / avatar", portraits: "Individual presentations", group: "Group podium"};
 const showCarsForRace = new Set();
 
 function presentationPhoto(portraits, key) {
@@ -84,7 +86,8 @@ function finalCard([raceId, race]) {
   const photoName = `${race.e}-${raceId}-podium.jpg`;
   const approvedPhoto = podiumPhotoByRaceId.get(String(raceId));
   const override = podiumPhotoOverrides.get(String(raceId));
-  const hidePhoto = !podiumOverridesReady || override?.hidden === true;
+  const group = isGpw && /\bA-Main\b/i.test(race.n) && presentationPhoto(override, "groupPortrait");
+  const hidePhoto = group || !podiumOverridesReady || override?.hidden === true;
   const replacement = typeof override?.image === 'string' && /^podium-photos\/[a-zA-Z0-9-]+\.(?:jpg|jpeg|png|webp)$/.test(override.image)
     ? new URL(`../${override.image}`, import.meta.url).href : '';
   const originalPhotoUrl = replacement || approvedPhoto?.imageUrl || `../podium-photos/${encodeURIComponent(photoName)}`;
@@ -102,15 +105,19 @@ function finalCard([raceId, race]) {
     : '<tr><td colspan="5" class="podium-no-results">No classified top-three result is available.</td></tr>';
   const hasPortraits = rows.some(row => presentationPhoto(override?.portraits, row[1]));
   const showPortraits = hasPortraits && !showCarsForRace.has(String(raceId));
-  return `<article class="podium-card${showPortraits ? ' showing-portraits' : ''}">
+  const views = hasPortraits ? ['cars','portraits','group'] : ['cars','group'];
+  const current = groupViews.get(String(raceId)) || 'cars';
+  const next = views[(views.indexOf(current)+1) % views.length];
+  return `<article data-view="${group ? current : ''}" class="podium-card${(group ? current === 'portraits' : showPortraits) ? ' showing-portraits' : ''}">
     <div class="podium-photo" data-full-image="${escapeHtml(fullPhotoUrl)}" data-original-image="${escapeHtml(originalUrl)}" data-photo-title="${escapeHtml(photoTitle)}" data-photo-caption="${escapeHtml(caption)}">
       ${hidePhoto ? '' : `<img src="${escapeHtml(photoUrl)}"${replacement ? ` data-display-fallback="${escapeHtml(originalPhotoUrl)}"` : ''}${photoSrcset ? ` srcset="${escapeHtml(photoSrcset)}" sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) 50vw, 520px"` : ''} alt="${escapeHtml(photoTitle)}" loading="lazy" decoding="async"><button class="podium-photo-expand" type="button">Enlarge photo</button>`}
+      ${group ? `<div class="group-presentation"><img src="${escapeHtml(group)}" alt="${escapeHtml(photoTitle)} group photograph" loading="lazy"></div>` : ''}
       ${podiumIllustration(rows, override?.portraits, race.c, isGpw)}
     </div>
     <div class="podium-card-copy">
       <p class="podium-class">${escapeHtml(race.c)}</p>
       <h3>${escapeHtml(race.n)}</h3>
-      ${hasPortraits ? `<button type="button" class="portrait-toggle" data-race="${escapeHtml(raceId)}" aria-pressed="${showPortraits}">Presentation photos</button>` : ''}
+      ${group ? `<button type="button" class="podium-cycle" data-race="${escapeHtml(raceId)}" data-views="${views.join(',')}">Show ${viewNames[next]}</button>` : hasPortraits ? `<button type="button" class="portrait-toggle" data-race="${escapeHtml(raceId)}" aria-pressed="${showPortraits}">Presentation photos</button>` : ''}
       <div class="table-wrap podium-results"><table>
         <thead><tr><th>Pos</th><th>Driver</th><th class="result-avatar-heading">${isGpw ? "Chassis" : "Avatar"}</th><th>Result</th><th>Fastest</th></tr></thead>
         <tbody>${results}</tbody>
@@ -307,6 +314,17 @@ async function init() {
 }
 
 $('finalsGrid').addEventListener('click', event => {
+  const card = event.target.closest('.podium-card');
+  const cycle = card?.querySelector('.podium-cycle');
+  if (cycle && event.target.closest('.podium-cycle, .podium-photo')) {
+    const views = cycle.dataset.views.split(',');
+    const index = (views.indexOf(card.dataset.view) + 1) % views.length;
+    card.dataset.view = views[index];
+    groupViews.set(cycle.dataset.race, views[index]);
+    card.classList.toggle('showing-portraits', views[index] === 'portraits');
+    cycle.textContent = 'Show ' + viewNames[views[(index + 1) % views.length]];
+    return;
+  }
   const toggle = event.target.closest('.portrait-toggle');
   if (toggle) {
     const enabled = toggle.closest('.podium-card').classList.toggle('showing-portraits');
