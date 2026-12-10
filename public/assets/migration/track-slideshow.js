@@ -6,9 +6,11 @@ if (hero) {
   const toggle = hero.querySelector('.track-slide-toggle');
   const mobile = window.matchMedia(mobileSource.media);
   const photos = [
-    '518556/01', '494442/05', '518556/02', '490436/01',
-    '518556/03', '487182/05', '518556/04', '485726/01',
-    '518556/05', '481748/06',
+    '518556/01', 'gpw-2026/gpw-pano1', '494442/05', 'gpw-2026/gpw-1',
+    '518556/02', 'gpw-2026/gpw-2', '490436/01', 'gpw-2026/gpw-3',
+    '518556/03', 'gpw-2026/gpw-pano2', '487182/05', 'gpw-2026/gpw-4',
+    '518556/04', 'gpw-2026/gpw-5', '485726/01', 'gpw-2026/gpw-6',
+    '518556/05', 'gpw-2026/gpw-7', '481748/06',
   ].map(name => ({
     mobile: '/track-photo-thumbnails/' + name + '.webp',
     desktop: '/assets/migration/track-slides/' + name.replace('/', '-') + '.webp',
