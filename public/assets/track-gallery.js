@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'})[char]);
 const dateLabel=value=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${value}T12:00:00Z`));
-let events=[],plans={},gallery={events:{},flyoverEvents:[]},activeId='',lightboxItems=[],lightboxIndex=0;
+let events=[],plans={},gallery={events:{},flyoverEvents:[]},activeId='',lightboxIndex=0;
 let renderSequence=0;
 const orientedPlanImages=new Map();
 
@@ -64,7 +64,6 @@ async function renderEvent(id,updateAddress=true){
   $('photoSource').hidden=!photos.length;
   if(photos.length)$('photoSource').href=entry.sourcePost||gallery.facebookGroup||'https://www.facebook.com/groups/cobracardiff';
   $('photoScroller').innerHTML=photos.length?photos.map((photo,index)=>`<button class="track-photo" type="button" data-image="${escapeHtml(photo.image)}" data-caption="${escapeHtml(photo.caption||`${event.name} track photograph ${index+1}`)}"><img src="${escapeHtml(photoThumbnail(photo.image))}" alt="${escapeHtml(photo.caption||`${event.name} track photograph ${index+1}`)}" loading="${index<2?'eager':'lazy'}" decoding="async"><span>View fullscreen</span></button>`).join(''):[1,2,3].map(photoPlaceholder).join('');
-  lightboxItems=[...(image?[{image,caption:`${event.name} track design`}]:[]),...photos];
   $('eventSelect').value=activeId;document.querySelectorAll('[data-event-id]').forEach(button=>button.setAttribute('aria-current',String(button.dataset.eventId)===activeId?'true':'false'));
   if(updateAddress){const url=new URL(location.href);url.searchParams.set('event',activeId);history.replaceState({},'',url);}
 }
@@ -81,9 +80,7 @@ const figure=lightbox.querySelector('figure');
 let album=[];
 function openLightbox(image,caption,button){
   opener=button;
-  album=activeId==='gpw-2026'
-    ? (button===$('designImageButton') ? [{image,caption}] : gallery.events[activeId].photos)
-    : lightboxItems;
+  album=button===$('designImageButton') ? [{image,caption}] : gallery.events[activeId].photos;
   for(const id of ['lightboxPrevious','lightboxNext']) $(id).hidden=album.length<2;
   const found=album.findIndex(item=>item.image===image);lightboxIndex=found<0?0:found;
   $('lightboxImage').src=image;$('lightboxImage').alt=caption;$('lightboxCaption').textContent=caption;$('trackLightbox').hidden=false;document.body.classList.add('track-lightbox-open');$('lightboxClose').focus();
