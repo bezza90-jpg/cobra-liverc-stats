@@ -173,7 +173,7 @@ async function loadRace(){
  // Original 2D hop: lift sideways relative to the car using a fixed 50 px arc.
  group.querySelector('.car-artwork').setAttribute('transform',`translate(0,${s.finished?0:-jumpLift(dist/length,s.lapTime||d.typical)})`);
  group.querySelector('.car-nameplate').setAttribute('transform',s.finished?'translate(0,-37)':`rotate(${-angle}) translate(0,-42)`);
- group.querySelector('image').setAttribute('transform',s.finished&&endedEarly?'scale(1,-1)':'scale(1,1)');
+ group.querySelector('.car-artwork').firstElementChild.setAttribute('transform',s.finished&&endedEarly?'scale(1,-1)':'scale(1,1)');
  group.classList.toggle('retired',s.finished&&endedEarly);
  group.style.display=comparisonKeys.length&&!comparisonKeys.includes(d.key)?'none':'';
  group.classList.toggle('dim',!!focus&&focus!==d.id);group.classList.toggle('selected',focus===d.id);
