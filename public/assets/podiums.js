@@ -53,7 +53,7 @@ function presentationPhoto(portraits, key) {
   return typeof file === 'string' && /^podium-portraits\/[a-zA-Z0-9_-]+\.webp$/.test(file) ? '../' + file : '';
 }
 
-function podiumIllustration(rows, portraits, className, isGpw) {
+function podiumIllustration(rows, portraits, className, isGpw, firstCard) {
   const places = [2, 1, 3].map(place => {
     const row = rows.find(result => Number(result[2]) === place);
     const key = String(row?.[1] || '');
@@ -67,10 +67,11 @@ function podiumIllustration(rows, portraits, className, isGpw) {
     const validAvatar = typeof avatar === 'string' && /^assets\/(?:car-avatars\/[A-Z0-9_-]+|matt-hodges-car)\.png$/.test(avatar);
     const source = validAvatar ? `../assets/car-avatar-thumbnails/${avatar.split('/').pop().replace(/\.png$/i,'.webp')}` : slug ? `../assets/manufacturers/${slug}.png` : '../assets/cobra-logo.png';
     const fallback = manufacturer || 'COBRA';
+    const portrait = presentationPhoto(portraits, key);
     return `<div class="podium-illustration-place podium-illustration-${place}">
       <span class="podium-illustration-rank">${place}${place === 1 ? 'st' : place === 2 ? 'nd' : 'rd'}</span>
       <div class="podium-illustration-art">${illustrationsReady ? `<img src="${escapeHtml(source)}" alt="${escapeHtml(validAvatar ? `${name} car` : manufacturer ? `${manufacturer} chassis logo` : 'COBRA club logo')}" loading="lazy">` : ''}<span hidden>${escapeHtml(fallback)}</span></div>
-      ${presentationPhoto(portraits, key) ? `<img class="presentation-portrait" src="${escapeHtml(presentationPhoto(portraits,key))}" alt="${escapeHtml(name)} receiving their award board" loading="lazy">` : ''}
+      ${portrait ? `<img class="presentation-portrait" decoding="async" data-original="${escapeHtml(portrait)}" src="${escapeHtml(portrait.replace("/podium-portraits/", "/podium-portrait-thumbnails/"))}" alt="${escapeHtml(name)} receiving their award board" loading="${firstCard ? 'eager' : 'lazy'}">` : ''}
       <strong>${escapeHtml(name)}</strong>
     </div>`;
   }).join('');
@@ -81,7 +82,7 @@ function podiumIllustration(rows, portraits, className, isGpw) {
   </div>`;
 }
 
-function finalCard([raceId, race]) {
+function finalCard([raceId, race], index) {
   const isGpw = ['526216','526220'].includes(String(race.e));
   const photoName = `${race.e}-${raceId}-podium.jpg`;
   const approvedPhoto = podiumPhotoByRaceId.get(String(raceId));
@@ -109,7 +110,7 @@ function finalCard([raceId, race]) {
     <div class="podium-photo" data-full-image="${escapeHtml(fullPhotoUrl)}" data-original-image="${escapeHtml(originalUrl)}" data-photo-title="${escapeHtml(photoTitle)}" data-photo-caption="${escapeHtml(caption)}">
       ${hidePhoto ? '' : `<img src="${escapeHtml(photoUrl)}"${replacement ? ` data-display-fallback="${escapeHtml(originalPhotoUrl)}"` : ''}${photoSrcset ? ` srcset="${escapeHtml(photoSrcset)}" sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) 50vw, 520px"` : ''} alt="${escapeHtml(photoTitle)}" loading="lazy" decoding="async"><button class="podium-photo-expand" type="button">Enlarge photo</button>`}
       ${group ? `<div class="group-presentation"><img src="${escapeHtml(group)}" alt="${escapeHtml(photoTitle)} group photograph" loading="lazy"></div>` : ''}
-      ${podiumIllustration(rows, override?.portraits, race.c, isGpw)}
+      ${podiumIllustration(rows, override?.portraits, race.c, isGpw, index === 0)}
     </div>
     <div class="podium-card-copy">
       <p class="podium-class">${escapeHtml(race.c)}</p>
@@ -296,12 +297,17 @@ function renderArchive() {
   $('eventSelect').addEventListener('change', event => renderEvent(event.target.value));
 }
 
+$('finalsGrid').addEventListener('error', event => {
+  const image = event.target;
+  if (image.matches?.('img.presentation-portrait[data-original]') && image.getAttribute('src') !== image.dataset.original) {
+    image.src = image.dataset.original;
+  }
+}, true);
+
 async function init() {
   try {
-    const artworkReady = Promise.all([
-      loadPodiumOverrides().then(() => { podiumOverridesReady = true; }).catch(error => console.warn(error.message)),
-      loadIllustrationData()
-    ]);
+    const overridesReady = loadPodiumOverrides().then(() => { podiumOverridesReady = true; }).catch(error => console.warn(error.message));
+    const artworkReady = loadIllustrationData();
     const response = await fetch('../data/podium-results.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`Unable to load statistics (${response.status})`);
     data = await response.json();
@@ -310,11 +316,14 @@ async function init() {
       .filter(event => eventFinals(event.i).length)
       .sort((a, b) => b.d.localeCompare(a.d) || naturalSort.compare(b.n, a.n));
     $('updatedStatus').textContent = `Last updated ${formatDate(data.meta.generatedAt.slice(0, 10))}`;
+    await overridesReady;
     renderArchive();
     const requested = new URLSearchParams(window.location.search).get('event');
     renderEvent(events.some(event => String(event.i) === requested) ? requested : events[0]?.i, false);
-    await artworkReady;
-    renderEvent(activeEventId, false);
+    if (!illustrationsReady) {
+      await artworkReady;
+      renderEvent(activeEventId, false);
+    }
     loadPodiumPhotos().then(() => {
       // Preserve the selected event; only rebuild once the photographs arrive.
       renderEvent(activeEventId, false);
@@ -343,7 +352,10 @@ $('finalsGrid').addEventListener('click', event => {
       const places = [...card.querySelectorAll('.podium-illustration-place')].map(place => {
         const copy = place.cloneNode(true);
         const portrait = copy.querySelector('.presentation-portrait');
-        if (view === 'portraits' && portrait) copy.querySelector('.podium-illustration-art').remove();
+        if (view === 'portraits' && portrait) {
+          copy.querySelector('.podium-illustration-art').remove();
+          portrait.src = portrait.dataset.original;
+        }
         else portrait?.remove();
         copy.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
         return copy;

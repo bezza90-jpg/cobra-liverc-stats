@@ -43,3 +43,13 @@ for source in (root/'public/track-photos').rglob('*'):
         image.save(target,'WEBP',quality=76,method=6)
     track_thumbnails.append(str(relative))
 print(f'Prepared {len(track_thumbnails)} track photo thumbnails; originals are unchanged.')
+
+# Portrait filenames include the content hash, so existing copies can be reused.
+for source in (root / 'public/podium-portraits').glob('*.webp'):
+    target = root / 'public/podium-portrait-thumbnails' / source.name
+    if target.exists():
+        continue
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with Image.open(source) as image:
+        image.thumbnail((360, 360), Image.Resampling.LANCZOS)
+        image.save(target, 'WEBP', quality=78, method=6)
