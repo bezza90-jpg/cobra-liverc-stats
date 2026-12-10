@@ -5,9 +5,14 @@ const read = async name => JSON.parse(await readFile(new URL('../public/data/'+n
 test('small gallery payloads preserve every driver and final podium',async()=>{
  const [all,directory,podium] = await Promise.all(['dashboard.json','driver-directory.json','podium-results.json'].map(read));
  assert.deepEqual(directory.drivers,all.drivers.map(({k,n})=>({k,n})));
- assert.deepEqual(podium.raceResults,all.raceResults.filter(row=>all.raceById[row[0]]?.f && Number(row[2])>=1 && Number(row[2])<=3));
- assert.deepEqual(podium.raceById,Object.fromEntries(Object.entries(all.raceById).filter(([,race])=>race.f)));
- assert.deepEqual(podium.events,all.events);
+ const gpw = JSON.parse(await readFile(new URL('../data/gpw-2026-podiums.json', import.meta.url), 'utf8'));
+ const clubResults = all.raceResults.filter(row=>all.raceById[row[0]]?.f && Number(row[2])>=1 && Number(row[2])<=3);
+ const clubFinals = Object.fromEntries(Object.entries(all.raceById).filter(([,race])=>race.f));
+ assert.deepEqual(podium.raceResults,[...clubResults,...gpw.raceResults]);
+ assert.deepEqual(podium.raceById,{...clubFinals,...gpw.raceById});
+ assert.deepEqual(podium.events,[...all.events,...gpw.events]);
+ const driverKeys = new Set(podium.drivers.map(driver=>driver.k));
+ for(const [,driver] of gpw.raceResults) assert.ok(driverKeys.has(driver));
  assert.ok(JSON.stringify(directory).length < JSON.stringify(all).length/50);
  assert.ok(JSON.stringify(podium).length < JSON.stringify(all).length/5);
 });
