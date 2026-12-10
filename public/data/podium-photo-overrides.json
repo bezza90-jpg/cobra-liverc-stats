@@ -58,5 +58,164 @@
   },
   "7178076": {
     "image": "podium-photos/manager-7178076.jpeg"
+  },
+  "7269777": {
+    "portraits": {
+      "RICHARD-BODEL": "podium-portraits/7269777-c9ca1b1fd6428f89123b.webp"
+    }
+  },
+  "7269776": {
+    "portraits": {
+      "CHRIS-LAW": "podium-portraits/7269776-330c8dbff4e8b9712afb.webp",
+      "NATHAN-STANMORE": "podium-portraits/7269776-e65fbe0b2d59c10d9f39.webp",
+      "MIKE-DRISCOLL": "podium-portraits/7269776-aff06e46459ba6717b02.webp"
+    }
+  },
+  "7269775": {
+    "portraits": {
+      "CHRISTOPHER-LEONARD": "podium-portraits/7269775-bbbbda2a9a2f5930427f.webp",
+      "FINN-MULCAHY": "podium-portraits/7269775-21aa49c316574a1732b4.webp",
+      "RICHARD-MORSE": "podium-portraits/7269775-9813f464c86e4354ff3c.webp"
+    }
+  },
+  "7269774": {
+    "portraits": {
+      "DAVID-ELMES": "podium-portraits/7269774-6df0be059d3cc9d0f718.webp"
+    }
+  },
+  "7269773": {
+    "portraits": {
+      "RICKY-NEWCOMBE": "podium-portraits/7269773-82819dbb95790ac6b29d.webp",
+      "JOEY-HOLDEN": "podium-portraits/7269773-f537f92c0ee17337f5d7.webp"
+    }
+  },
+  "7269772": {
+    "portraits": {
+      "CAMERON-FELTON": "podium-portraits/7269772-cc54457e12e436e15208.webp",
+      "BOB-GELSTHARP": "podium-portraits/7269772-5d22da2ed5f5aab34755.webp",
+      "MIKLOS-SZABADOS": "podium-portraits/7269772-2856ab26a461f77da3de.webp"
+    }
+  },
+  "7269771": {
+    "portraits": {
+      "DAVID-BUENO": "podium-portraits/7269771-775fac9c6047d98301ec.webp",
+      "LEE-CHARNOCK": "podium-portraits/7269771-394973eef2c199ff5827.webp"
+    }
+  },
+  "7269770": {
+    "portraits": {
+      "DAVID-BURTON": "podium-portraits/7269770-b1deb9afd65127b4cc19.webp",
+      "MATTY-BOX": "podium-portraits/7269770-ea42e8c870714b20c097.webp",
+      "DAVE-BELSTEN": "podium-portraits/7269770-66064a04dcb183fdacd7.webp"
+    }
+  },
+  "7269769": {
+    "portraits": {
+      "BRETT-CASTLE": "podium-portraits/7269769-fa5182e0fcc2693d5110.webp",
+      "DAVID-GIBSON": "podium-portraits/7269769-d91bfa54eea1dd95274b.webp",
+      "EWAN-MULCAHY": "podium-portraits/7269769-018e17b19a825bd868f1.webp"
+    }
+  },
+  "7269768": {
+    "portraits": {
+      "KAI-RICHARDS": "podium-portraits/7269768-f139244b4fb9cb82c398.webp",
+      "JAYDEN-RICHARDS": "podium-portraits/7269768-50f346687a79d3a3d666.webp"
+    }
+  },
+  "7269767": {
+    "portraits": {
+      "CRAIG-DRESCHER": "podium-portraits/7269767-055f2169ed33d99f3616.webp",
+      "RHYS-TREWARTHA": "podium-portraits/7269767-b12f6b7bdb1675f201cf.webp",
+      "RHYS-WARD": "podium-portraits/7269767-9d4e0c5d15e60d71c01f.webp"
+    }
+  },
+  "7269766": {
+    "portraits": {
+      "OLIVER-FROST": "podium-portraits/7269766-9c0835006af6aaed45fc.webp",
+      "AARON-NASH": "podium-portraits/7269766-d72d84453d869acf792b.webp",
+      "DANIEL-POLE": "podium-portraits/7269766-da9242f557efbaf042e1.webp"
+    }
+  },
+  "7269778": {
+    "portraits": {
+      "GARETH-STANTON": "podium-portraits/7269778-41dbf4f35e3248689fba.webp",
+      "RHYS-WARD": "podium-portraits/7269778-76bbf40dac5b9ef1b36d.webp",
+      "CRAIG-DRESCHER": "podium-portraits/7269778-a53410df74168a5a37fe.webp"
+    },
+    "groupPortrait": "podium-portraits/7269778-8edaf05a55283858753c.webp"
+  },
+  "1065418": {
+    "portraits": {
+      "BEN-SMITH": "podium-portraits/1065418-b251f9685b3f18f63212.webp",
+      "TOMMY-HALL": "podium-portraits/1065418-42b1b280a4e9496c5d03.webp",
+      "BARTEK-ZALEWSKI": "podium-portraits/1065418-1638e33b4a447f745c21.webp"
+    },
+    "groupPortrait": "podium-portraits/1065418-756127f37300df914e57.webp"
+  },
+  "7277548": {
+    "portraits": {
+      "MATT-SUMPTER": "podium-portraits/7277548-e7d19b18f6525e81a86c.webp",
+      "JAMIE-DAVIES": "podium-portraits/7277548-969f48ed8a0fe06ec249.webp",
+      "RICHARD-GREEN": "podium-portraits/7277548-65aa7a3319c5d778fa44.webp"
+    }
+  },
+  "7277557": {
+    "portraits": {
+      "DAN-PULLEY": "podium-portraits/7277557-56f8aa99a765708222cb.webp"
+    }
+  },
+  "7277556": {
+    "portraits": {
+      "MATTHEW-HODGES": "podium-portraits/7277556-7975c952b6095a79b6b6.webp",
+      "CARL-O-CONNOR": "podium-portraits/7277556-23256e94a0f5a880ee97.webp"
+    }
+  },
+  "7277554": {
+    "portraits": {
+      "MARTIN-OWEN": "podium-portraits/7277554-0d4e336c6c9a51115e23.webp",
+      "RUBEN-RUSSELL": "podium-portraits/7277554-9861eedf3c351ef42bcd.webp"
+    }
+  },
+  "7277553": {
+    "portraits": {
+      "ALFIE-CASTLE": "podium-portraits/7277553-b1264136e94426ecc050.webp"
+    }
+  },
+  "7277552": {
+    "portraits": {
+      "CHARLIE-SAUNDERS": "podium-portraits/7277552-2bdccecbb33bccc6b4b6.webp",
+      "MATTHEW-THOMPSON": "podium-portraits/7277552-3675842258264917855d.webp"
+    }
+  },
+  "7277560": {
+    "portraits": {
+      "JON-PAISLEY": "podium-portraits/7277560-7ee6260e04d1f8c1b1f9.webp",
+      "JAMES-MAGGS": "podium-portraits/7277560-a795ad435871aedc542c.webp",
+      "RICHARD-WHITEFOOT": "podium-portraits/7277560-7bea767dfa61f92b297b.webp"
+    }
+  },
+  "7277559": {
+    "portraits": {
+      "CRAIG-DRESCHER": "podium-portraits/7277559-159c266e54a83b5a9eca.webp",
+      "MATT-DREWETT": "podium-portraits/7277559-94677926e728184215ae.webp",
+      "NICK-GOODALL": "podium-portraits/7277559-20131658668486da159a.webp"
+    },
+    "groupPortrait": "podium-portraits/7277559-482fc719a779cdc09de7.webp"
+  },
+  "7277547": {
+    "portraits": {
+      "EUGENE-GALLEY": "podium-portraits/7277547-6d205e2b87375ce3642d.webp",
+      "PAVEL-TRELLA": "podium-portraits/7277547-0c6b971759cbf315723a.webp",
+      "LEWIS-HOPKINS": "podium-portraits/7277547-0aa81d8d57173c35f888.webp"
+    },
+    "groupPortrait": "podium-portraits/7277547-c078d700cb9ea47b44bf.webp"
+  },
+  "1065983": {
+    "portraits": {
+      "BARTEK-ZALEWSKI": "podium-portraits/1065983-e4641504650ea77380e1.webp",
+      "MARCUS-KAERUP": "podium-portraits/1065983-8fb3e7b42cc63a208653.webp",
+      "DANIEL-KOBBEVIK": "podium-portraits/1065983-6b5af20b77d14a5877cb.webp"
+    },
+    "groupPortrait": "podium-portraits/1065983-66781307b5a711c6dd1a.webp"
   }
 }
