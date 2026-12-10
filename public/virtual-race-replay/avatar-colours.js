@@ -2,16 +2,19 @@ import {canonicalDriverKey} from '../assets/driver-identity.js';
 const clamp=value=>Math.max(0,Math.min(255,Math.round(value)));
 const hex=rgb=>`#${rgb.map(value=>clamp(value).toString(16).padStart(2,'0')).join('')}`;
 const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-const DRIVER_OVERRIDES={
+const GPW_LIVERIES={
  'BARTEK-ZALEWSKI':{color:'#fafafa',accentColor:'#fafafa',secondaryColor:'#fafafa',tertiaryColor:'#fafafa',colorLayout:'mixed'},
  'DANIEL-KOBBEVIK':{color:'#ffda13',accentColor:'#1557cb',secondaryColor:'#ffda13',tertiaryColor:'#ffda13',colorLayout:'rear-wing'},
  'TOMMY-HALL':{color:'#e32327',accentColor:'#18191b',secondaryColor:'#e32327',tertiaryColor:'#e32327',colorLayout:'rear-panel'},
  'MARCUS-KAERUP':{color:'#1565cb',accentColor:'#ff801a',secondaryColor:'#fafafa',tertiaryColor:'#1565cb',colorLayout:'top-accent'},
  'BEN-SMITH':{color:'#fafafa',accentColor:'#23ac40',secondaryColor:'#fafafa',tertiaryColor:'#23ac40',colorLayout:'mixed'},
- 'SENNE-PAUWELS':{color:'#fafafa',accentColor:'#1ba947',secondaryColor:'#fafafa',tertiaryColor:'#202124',colorLayout:'front-accent'},
+ 'SENNE-PAUWELS':{color:'#fafafa',accentColor:'#9aef24',secondaryColor:'#fafafa',tertiaryColor:'#323536',colorLayout:'flames'},
  'JAMIE-HALL':{color:'#ffdc22',accentColor:'#bfc5cc',secondaryColor:'#ffdc22',tertiaryColor:'#bfc5cc',colorLayout:'mixed'},
  'CHARLIE-SAUNDERS':{color:'#e32327',accentColor:'#e32327',secondaryColor:'#e32327',tertiaryColor:'#e32327',colorLayout:'mixed'},
  'JOSH-HOLDSWORTH':{color:'#792db1',accentColor:'#ffdc20',secondaryColor:'#792db1',tertiaryColor:'#ffdc20',colorLayout:'mixed'},
+};
+export function gpwLivery(key){return GPW_LIVERIES[key]||null;}
+const DRIVER_OVERRIDES={
  'CHRIS-GUNTER':{color:'#e6007e',accentColor:'#f1268f',secondaryColor:'#e6007e',tertiaryColor:'#ff70b7',wheelColor:'#f2f2ef',colorLayout:'mixed'},
  'RUSS-WILLIAMS':{color:'#e31886',accentColor:'#f4f5f2',secondaryColor:'#f4f5f2',tertiaryColor:'#969b9d',wheelColor:'#f1f2ed',colorLayout:'front-accent'},
  'LEWIS-HOPKINS':{color:'#20ef4f',accentColor:'#5b1298',secondaryColor:'#f3f1e8',tertiaryColor:'#174cb7',wheelColor:'#eeeae0',colorLayout:'mixed'},
@@ -26,7 +29,7 @@ const DRIVER_OVERRIDES={
  'STUART-IRONS':{color:'#18bd59',accentColor:'#1869b7',secondaryColor:'#e5ee16',tertiaryColor:'#17251f',wheelColor:'#e8ed18',colorLayout:'mixed'}
 };
 
-export function avatarColourOverride(key){return DRIVER_OVERRIDES[String(key||'')]||null;}
+export function avatarColourOverride(key){return gpwLivery(key)||DRIVER_OVERRIDES[String(key||'')]||null;}
 
 export function replayAvatarClass(name=''){
  if(/vintage/i.test(name))return 'Vintage';

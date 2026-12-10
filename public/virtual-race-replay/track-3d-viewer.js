@@ -434,6 +434,7 @@ class Viewer{
     const shellColours={
       'front-accent':[body,body,third,secondary,accent],
       'rear-accent':[accent,secondary,third,body,body],
+      flames:[accent,accent,body,body,body],
       'rear-wing':[body,body,body,body,body],
       'rear-panel':[accent,accent,body,body,body],
       'top-accent':[body,third,accent,secondary,body],
@@ -452,6 +453,14 @@ class Viewer{
     // cameras; only the exposed chassis beneath them remains dark.
     quad([[-.52,-.54,-.62],[.60,-.35,-.62],[.60,-.35,-.16],[-.52,-.54,.02]],colour(body,.86),'car-shell');
     quad([[-.52,.54,-.62],[-.52,.54,.02],[.60,.35,-.16],[.60,.35,-.62]],colour(secondary,.9),'car-shell');
+    if(layout==='flames'){
+      // Taper the lime and charcoal graphics towards the nose on each flank.
+      for(const side of [-1,1]){
+        const flank=(f,z)=>[f,side*(.56-(f+.52)*.17+.01),z];
+        quad([flank(-.50,-.53),flank(.55,-.48),flank(-.05,-.27),flank(-.50,-.05)],accent,'car-shell');
+        quad([flank(-.49,-.13),flank(.32,-.40),flank(-.18,-.20),flank(-.36,-.11)],third,'car-shell');
+      }
+    }
     // A buggy wing is carried behind the rear shock tower by two swept
     // braces, rather than sitting on upright single-seater style posts.
     box(-.70,-.57,-.76,.76,-.48,.44,dark,'car-shock-tower');

@@ -5,7 +5,7 @@ import {prepare,ordered,positionAt,visualFraction,finishFraction,timeAtProgress,
 import {paceMap,gpwRacePace} from './pace.js?v=gpw-shared-clock';
 import {jumpProfile} from './jumps.js?v=20261123-lander';
 import {trackPlanFromDesign,designFromTrackPlan} from './track-designs.js?v=20261123-edge-flight';
-import {avatarThumbnailPath,loadAvatarColours,avatarColourOverride} from './avatar-colours.js?v=20261210-liveries';
+import {avatarThumbnailPath,loadAvatarColours,avatarColourOverride} from './avatar-colours.js?v=gpw-shells';
 import {sharedRaceVideo} from '../assets/shared-race-video.js?v=20260929-shared-races';
 
 const $=id=>document.getElementById(id);
