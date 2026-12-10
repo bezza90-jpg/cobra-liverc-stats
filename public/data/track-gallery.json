@@ -959,6 +959,64 @@
       "designImage": "../track-photos/planned-9147a804-de9d-4d34-b73e-8138a2d3ab43/presentation.png",
       "flyoverUrl": "../virtual-race-replay/track-518557-flyover.html",
       "exploreUrl": "../virtual-race-replay/track-518557-explore.html"
+    },
+    "gpw-2026": {
+      "name": "Grand Prix of Wales - Race Star Edition",
+      "date": "2026-12-05",
+      "dateLabel": "5–6 December 2026",
+      "showInArchive": true,
+      "designImage": "./gpw-race-star.svg",
+      "actions": [
+        {
+          "label": "Saturday results",
+          "url": "https://worksoprcc.liverc.com/results/?p=view_event&id=526216",
+          "style": "results"
+        },
+        {
+          "label": "Saturday 2D replay",
+          "url": "../virtual-race-replay/?gpw=1&event=526216",
+          "style": "primary"
+        },
+        {
+          "label": "Saturday 3D replay",
+          "url": "../virtual-race-replay/gpw-3d.html?event=526216"
+        },
+        {
+          "label": "Saturday videos",
+          "url": "https://www.youtube.com/playlist?list=PLTurmBmy2u74",
+          "style": "youtube"
+        },
+        {
+          "label": "Sunday results",
+          "url": "https://worksoprcc.liverc.com/results/?p=view_event&id=526220",
+          "style": "results"
+        },
+        {
+          "label": "Sunday 2D replay",
+          "url": "../virtual-race-replay/?gpw=1&event=526220",
+          "style": "primary"
+        },
+        {
+          "label": "Sunday 3D replay",
+          "url": "../virtual-race-replay/gpw-3d.html?event=526220"
+        },
+        {
+          "label": "Sunday videos",
+          "url": "https://www.youtube.com/playlist?list=PLffFlgk0lAPA",
+          "style": "youtube"
+        },
+        {
+          "label": "Track flyover",
+          "url": "../virtual-race-replay/gpw-3d.html?event=526216&flyover=track",
+          "style": "flyover"
+        },
+        {
+          "label": "Explore track in 3D",
+          "url": "../virtual-race-replay/gpw-3d.html?event=526216&explore=track",
+          "style": "explore"
+        }
+      ],
+      "photos": []
     }
   }
 }

@@ -7,6 +7,7 @@ const orientedPlanImages=new Map();
 
 const planFor=event=>plans[event.id]||plans[`date:${event.date}`]||null;
 const designAvailable=event=>gallery.flyoverEvents.includes(String(event.id));
+const eventDate=event=>gallery.events?.[event.id]?.dateLabel||dateLabel(event.date);
 const threeDAvailable=event=>designAvailable(event);
 
 function actionLink(label,href,className=''){
@@ -32,8 +33,11 @@ async function renderEvent(id,updateAddress=true){
   const sequence=++renderSequence;
   const event=events.find(item=>String(item.id)===String(id))||events[0];if(!event)return;
   activeId=String(event.id);const plan=planFor(event),entry=gallery.events?.[activeId]||{},photos=Array.isArray(entry.photos)?entry.photos:[];
-  $('eventTitle').textContent=event.name;$('eventMeta').textContent=dateLabel(event.date);
+  $('eventTitle').textContent=event.name;$('eventMeta').textContent=eventDate(event);
   const race=encodeURIComponent(event.defaultRace||''),eventId=encodeURIComponent(event.id),links=[];
+  if(entry.actions){
+    for(const action of entry.actions)links.push(actionLink(action.label,action.url,action.style));
+  }else{
   if(/^\d+$/.test(String(event.id)))links.push(actionLink('Event results',`https://cobracardiff.liverc.com/results/?p=view_event&id=${eventId}`,'results'));
   for(const playlist of gallery.youtubePlaylists?.[activeId]||[])links.push(actionLink(`▶ YouTube ${playlist.label}`,playlist.url,'youtube'));
   if(event.defaultRace)links.push(actionLink('2D replay',`../virtual-race-replay/?event=${eventId}&race=${race}`,'primary'));
@@ -42,7 +46,9 @@ async function renderEvent(id,updateAddress=true){
     links.push(actionLink('Track flyover',entry.flyoverUrl||`../virtual-race-replay/3d.html?event=${eventId}&race=${race}&flyover=track`,'flyover'));
     links.push(actionLink('Explore track in 3D',entry.exploreUrl||`../virtual-race-replay/3d.html?event=${eventId}&race=${race}&explore=track`,'explore'));
   }
-  if(!event.defaultRace)links.push('<span class="availability">Race replays will appear after results are recorded.</span>');$('eventActions').innerHTML=links.join('');
+  if(!event.defaultRace)links.push('<span class="availability">Race replays will appear after results are recorded.</span>');
+  }
+  $('eventActions').innerHTML=links.join('');
   const originalImage=entry.designImage|| (plan?.image?`../virtual-race-replay/${plan.image}`:'');
   const image=originalImage?await orientedPlanImage(originalImage,entry.designImage?0:plan?.rotation):'';
   if(sequence!==renderSequence)return;
@@ -64,8 +70,8 @@ async function renderEvent(id,updateAddress=true){
 }
 function renderArchive(){
   const years=new Map();for(const event of events){const year=event.date.slice(0,4);if(!years.has(year))years.set(year,[]);years.get(year).push(event);}
-  $('trackArchive').innerHTML=[...years].map(([year,items],index)=>`<details ${index===0?'open':''}><summary>${year}<span>${items.length}</span></summary><div>${items.map(event=>`<button type="button" data-event-id="${event.id}"><strong>${escapeHtml(event.name)}</strong><small>${dateLabel(event.date)}${designAvailable(event)?' · 3D flyover':''}</small></button>`).join('')}</div></details>`).join('');
-  $('eventSelect').innerHTML=events.map(event=>`<option value="${event.id}">${dateLabel(event.date)} — ${escapeHtml(event.name)}</option>`).join('');
+  $('trackArchive').innerHTML=[...years].map(([year,items],index)=>`<details ${index===0?'open':''}><summary>${year}<span>${items.length}</span></summary><div>${items.map(event=>`<button type="button" data-event-id="${event.id}"><strong>${escapeHtml(event.name)}</strong><small>${eventDate(event)}${designAvailable(event)?' · 3D flyover':''}</small></button>`).join('')}</div></details>`).join('');
+  $('eventSelect').innerHTML=events.map(event=>`<option value="${event.id}">${eventDate(event)} — ${escapeHtml(event.name)}</option>`).join('');
   $('trackArchive').addEventListener('click',event=>{const button=event.target.closest('[data-event-id]');if(button)renderEvent(button.dataset.eventId);});
   $('eventSelect').addEventListener('change',event=>renderEvent(event.target.value));
 }
