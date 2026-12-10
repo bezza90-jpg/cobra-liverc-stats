@@ -54,3 +54,16 @@ html:has(.podium-main) { scrollbar-gutter: stable; }
 @media (min-width: 761px) and (max-width: 1399px) {
   .podium-event-heading h2 { min-height: 2lh; }
 }
+
+.podium-illustration-place > .presentation-portrait { display: none; }
+.showing-portraits .podium-illustration-place > .presentation-portrait {
+  display: block;
+  position: absolute;
+  inset: 32px 5% auto;
+  width: 90%;
+  height: calc(100% - 82px);
+  object-fit: contain;
+  background: #fbfaf9;
+}
+.portrait-toggle { align-self: start; cursor: pointer; padding: .45em .8em; }
+.portrait-toggle[aria-pressed="true"] { background: #19251d; color: white; }

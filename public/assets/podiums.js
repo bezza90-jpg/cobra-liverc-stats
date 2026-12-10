@@ -44,7 +44,14 @@ function podiumRow(result, className, isGpw) {
   return `<tr class="podium-place podium-place-${position}"><td><span aria-hidden="true">${medal}</span> ${position}</td><td>${escapeHtml(driverByKey.get(result[1]) || result[1])}</td>${isGpw ? `<td>${escapeHtml(gpwChassis[className]?.[result[1]] || "—")}</td>` : resultAvatarCell(result[1], className)}<td>${escapeHtml(result[3] || '—')}</td><td>${escapeHtml(result[5] || '—')}</td></tr>`;
 }
 
-function podiumIllustration(rows, photoName, className, isGpw) {
+const showCarsForRace = new Set();
+
+function presentationPhoto(portraits, key) {
+  const file = portraits?.[key];
+  return typeof file === 'string' && /^podium-portraits\/[a-zA-Z0-9_-]+\.webp$/.test(file) ? '../' + file : '';
+}
+
+function podiumIllustration(rows, portraits, className, isGpw) {
   const places = [2, 1, 3].map(place => {
     const row = rows.find(result => Number(result[2]) === place);
     const key = String(row?.[1] || '');
@@ -61,6 +68,7 @@ function podiumIllustration(rows, photoName, className, isGpw) {
     return `<div class="podium-illustration-place podium-illustration-${place}">
       <span class="podium-illustration-rank">${place}${place === 1 ? 'st' : place === 2 ? 'nd' : 'rd'}</span>
       <div class="podium-illustration-art">${illustrationsReady ? `<img src="${escapeHtml(source)}" alt="${escapeHtml(validAvatar ? `${name} car` : manufacturer ? `${manufacturer} chassis logo` : 'COBRA club logo')}" loading="lazy">` : ''}<span hidden>${escapeHtml(fallback)}</span></div>
+      ${presentationPhoto(portraits, key) ? `<img class="presentation-portrait" src="${escapeHtml(presentationPhoto(portraits,key))}" alt="${escapeHtml(name)} receiving their award board" loading="lazy">` : ''}
       <strong>${escapeHtml(name)}</strong>
     </div>`;
   }).join('');
@@ -92,14 +100,17 @@ function finalCard([raceId, race]) {
   const results = rows.length
     ? rows.map(result => podiumRow(result, race.c, isGpw)).join('')
     : '<tr><td colspan="5" class="podium-no-results">No classified top-three result is available.</td></tr>';
-  return `<article class="podium-card">
+  const hasPortraits = rows.some(row => presentationPhoto(override?.portraits, row[1]));
+  const showPortraits = hasPortraits && !showCarsForRace.has(String(raceId));
+  return `<article class="podium-card${showPortraits ? ' showing-portraits' : ''}">
     <div class="podium-photo" data-full-image="${escapeHtml(fullPhotoUrl)}" data-original-image="${escapeHtml(originalUrl)}" data-photo-title="${escapeHtml(photoTitle)}" data-photo-caption="${escapeHtml(caption)}">
       ${hidePhoto ? '' : `<img src="${escapeHtml(photoUrl)}"${replacement ? ` data-display-fallback="${escapeHtml(originalPhotoUrl)}"` : ''}${photoSrcset ? ` srcset="${escapeHtml(photoSrcset)}" sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) 50vw, 520px"` : ''} alt="${escapeHtml(photoTitle)}" loading="lazy" decoding="async"><button class="podium-photo-expand" type="button">Enlarge photo</button>`}
-      ${podiumIllustration(rows, photoName, race.c, isGpw)}
+      ${podiumIllustration(rows, override?.portraits, race.c, isGpw)}
     </div>
     <div class="podium-card-copy">
       <p class="podium-class">${escapeHtml(race.c)}</p>
       <h3>${escapeHtml(race.n)}</h3>
+      ${hasPortraits ? `<button type="button" class="portrait-toggle" data-race="${escapeHtml(raceId)}" aria-pressed="${showPortraits}">Presentation photos</button>` : ''}
       <div class="table-wrap podium-results"><table>
         <thead><tr><th>Pos</th><th>Driver</th><th class="result-avatar-heading">${isGpw ? "Chassis" : "Avatar"}</th><th>Result</th><th>Fastest</th></tr></thead>
         <tbody>${results}</tbody>
@@ -296,6 +307,14 @@ async function init() {
 }
 
 $('finalsGrid').addEventListener('click', event => {
+  const toggle = event.target.closest('.portrait-toggle');
+  if (toggle) {
+    const enabled = toggle.closest('.podium-card').classList.toggle('showing-portraits');
+    toggle.setAttribute('aria-pressed', String(enabled));
+    if (enabled) showCarsForRace.delete(toggle.dataset.race);
+    else showCarsForRace.add(toggle.dataset.race);
+    return;
+  }
   const photo = event.target.closest('.podium-photo.has-photo');
   if (!photo) return;
   if (event.target.closest('.podium-photo-expand')) { openPhoto(photo); return; }
