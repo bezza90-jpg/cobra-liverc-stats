@@ -109,7 +109,7 @@ function finalCard([raceId, race], index) {
   return `<article data-race="${escapeHtml(raceId)}" data-views="${views.join(',')}" class="podium-card">
     <div class="podium-photo" data-full-image="${escapeHtml(fullPhotoUrl)}" data-original-image="${escapeHtml(originalUrl)}" data-photo-title="${escapeHtml(photoTitle)}" data-photo-caption="${escapeHtml(caption)}">
       ${hidePhoto ? '' : `<img src="${escapeHtml(photoUrl)}"${replacement ? ` data-display-fallback="${escapeHtml(originalPhotoUrl)}"` : ''}${photoSrcset ? ` srcset="${escapeHtml(photoSrcset)}" sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) 50vw, 520px"` : ''} alt="${escapeHtml(photoTitle)}" loading="lazy" decoding="async"><button class="podium-photo-expand" type="button">Enlarge photo</button>`}
-      ${group ? `<div class="group-presentation"><img src="${escapeHtml(group)}" alt="${escapeHtml(photoTitle)} group photograph" loading="lazy"></div>` : ''}
+      ${group ? `<div class="group-presentation"><img src="${escapeHtml(group.replace("/podium-portraits/", "/podium-portrait-thumbnails/"))}" data-original="${escapeHtml(group)}" alt="${escapeHtml(photoTitle)} group photograph" loading="eager" fetchpriority="low" decoding="async"></div>` : ''}
       ${podiumIllustration(rows, override?.portraits, race.c, isGpw, index === 0)}
     </div>
     <div class="podium-card-copy">
@@ -135,13 +135,38 @@ function displayPodium(card, advance = false) {
     index = (index + 1) % views.length;
     podiumViews.set(card.dataset.race, views[index]);
   }
-  const current = views[index];
-  card.dataset.view = current;
-  card.classList.toggle('showing-portraits', current === 'portraits');
-  photo.classList.toggle('show-photo', current === 'rostrum');
+  let current = views[index];
   const button = card.querySelector('.podium-cycle');
   button.hidden = views.length < 2;
   button.textContent = 'Show ' + viewNames[views[(index + 1) % views.length]];
+  const group = card.querySelector('.group-presentation img');
+  if (current === 'group' && !group.dataset.ready) {
+    // Keep the existing podium painted until the group image can be drawn.
+    current = card.dataset.view || (views.includes('portraits') ? 'portraits' : 'cars');
+    button.textContent = 'Loading group photo…';
+    if (!group.dataset.pending) {
+      group.dataset.pending = 'true';
+      const showWhenReady = async () => {
+        try {
+          await group.decode();
+        } catch {
+          group.src = group.dataset.original;
+          await group.decode();
+        }
+        group.dataset.ready = 'true';
+      };
+      showWhenReady().catch(() => {
+        card.dataset.views = views.filter(view => view !== 'group' && view !== 'rostrum').join(',');
+        if (podiumViews.get(card.dataset.race) === 'group' && card.isConnected) podiumViews.delete(card.dataset.race);
+      }).finally(() => {
+        if (card.isConnected) displayPodium(card);
+      });
+    }
+  }
+  card.dataset.view = current;
+  card.classList.toggle('showing-portraits', current === 'portraits');
+  photo.classList.toggle('show-photo', current === 'rostrum');
+
 }
 
 function podiumUploadUrl(eventId = '') {
@@ -348,6 +373,13 @@ $('finalsGrid').addEventListener('click', event => {
       image.alt = source.alt;
       image.className = 'enlarged-podium-photo';
       content.replaceChildren(image);
+      if (view === 'group' && source.dataset.original !== image.src) {
+        const original = new Image();
+        original.src = source.dataset.original;
+        original.alt = image.alt;
+        original.className = image.className;
+        original.decode().then(() => image.replaceWith(original)).catch(() => {});
+      }
     } else {
       const places = [...card.querySelectorAll('.podium-illustration-place')].map(place => {
         const copy = place.cloneNode(true);
