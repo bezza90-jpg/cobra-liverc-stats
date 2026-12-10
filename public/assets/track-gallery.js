@@ -78,21 +78,42 @@ let opener, swipe;
 const lightbox=$('trackLightbox');
 const figure=lightbox.querySelector('figure');
 let album=[];
+let imageRequest=0;
+function displayImage(image,caption,thumbnail){
+  const current=$('lightboxImage');
+  const request=++imageRequest;
+  current.alt=caption;
+  $('lightboxCaption').textContent=caption;
+  if(!thumbnail?.complete || !thumbnail.naturalWidth || thumbnail.currentSrc===new URL(image,document.baseURI).href){
+    current.fetchPriority='high';
+    current.src=image;
+    return;
+  }
+  // The tapped thumbnail is already decoded. Keep it visible while the original loads.
+  current.src=thumbnail.currentSrc;
+  const full=new Image();
+  full.id='lightboxImage';
+  full.alt=caption;
+  full.fetchPriority='high';
+  full.src=image;
+  full.decode().then(()=>{
+    if(request===imageRequest)current.replaceWith(full);
+  }).catch(()=>{}); // Keep the available preview if the original fails to load.
+}
 function openLightbox(image,caption,button){
   opener=button;
   album=button===$('designImageButton') ? [{image,caption}] : gallery.events[activeId].photos;
   for(const id of ['lightboxPrevious','lightboxNext']) $(id).hidden=album.length<2;
   const found=album.findIndex(item=>item.image===image);lightboxIndex=found<0?0:found;
-  $('lightboxImage').src=image;$('lightboxImage').alt=caption;$('lightboxCaption').textContent=caption;$('trackLightbox').hidden=false;document.body.classList.add('track-lightbox-open');$('lightboxClose').focus();
+  displayImage(image,caption,button.querySelector('img'));$('trackLightbox').hidden=false;document.body.classList.add('track-lightbox-open');$('lightboxClose').focus();
   if(document.fullscreenEnabled&&$('trackLightbox').requestFullscreen)$('trackLightbox').requestFullscreen().catch(()=>{});
 }
 function showLightbox(offset){
   if(album.length<2)return;
   lightboxIndex=(lightboxIndex+offset+album.length)%album.length;
   const item=album[lightboxIndex];
-  $('lightboxImage').src=item.image;
-  $('lightboxImage').alt=item.caption||'';
-  $('lightboxCaption').textContent=item.caption||'';
+  const button=$('photoScroller').querySelector('[data-image="'+CSS.escape(item.image)+'"]');
+  displayImage(item.image,item.caption||'',button?.querySelector('img'));
 }
 function resetSwipe(){
   swipe=null;
@@ -101,6 +122,7 @@ function resetSwipe(){
 function closeLightbox(){
   if(lightbox.hidden)return;
   resetSwipe();
+  ++imageRequest;
   lightbox.hidden=true;
   $('lightboxImage').removeAttribute('src');
   document.body.classList.remove('track-lightbox-open');
