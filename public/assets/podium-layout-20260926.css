@@ -24,10 +24,28 @@
 
   & #eventSelect option { color: #161616; background: white; }
   & .podium-content { --green: var(--gpw-red); --green-dark: var(--gpw-dark-red); }
-  & .podium-event-heading, & .podium-card { border-top: 4px solid var(--gpw-red); }
-  & .podium-event-heading h2, & .podium-content .eyebrow, & .podium-class { color: var(--gpw-dark-red); }
+  & .podium-event-heading, & .podium-card { border-top-color: var(--gpw-red); box-shadow: inset 0 3px var(--gpw-red), 0 8px 24px rgba(35,15,17,.07); }
+  & .podium-event-heading h2 { color: #111; }
+  & .podium-sidebar > .eyebrow, & .podium-content .eyebrow, & .podium-class { color: var(--gpw-dark-red); }
   & .podium-photo { background: radial-gradient(circle at 70% 20%, #ad1220, #211014 65%); }
   & .podium-illustration-title { color: white; }
   & .podium-content .event-link { color: white; background: var(--gpw-dark-red); border-color: var(--gpw-dark-red); }
   & .podium-content .event-link:hover { background: #840c14; }
+}
+
+html:has(.podium-main) { scrollbar-gutter: stable; }
+.podium-hero .youtube-channel-link, .podium-hero .youtube-channel-link:hover { border: 1px solid white; }
+.podium-hero .gpw-podium-logo { display: none; }
+.gpw-podium-event .podium-hero {
+  background: linear-gradient(115deg,#150b0c 0 44%,#810e18 77%,#c41623);
+  border-bottom-color: #df1521;
+}
+.gpw-podium-event .podium-hero .eyebrow { color: #ff9aa0; }
+.gpw-podium-event .podium-hero .gpw-podium-logo {
+  display: block; position: absolute; z-index: 1; width: clamp(96px,15vw,240px); height: auto;
+  right: max(3vw,calc((100% - 1180px)/2)); top: 50%; transform: translateY(-50%); pointer-events: none;
+}
+@media (max-width: 1050px) {
+  .gpw-podium-event .podium-hero .gpw-podium-logo { width: 86px; right: 16px; top: 10px; transform: none; }
+  .gpw-podium-event .podium-hero h1 { padding-right: 82px; }
 }
