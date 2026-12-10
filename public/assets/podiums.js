@@ -16,6 +16,8 @@ let carAvatars = {};
 let illustrationsReady = false;
 let driverManufacturers = {};
 let livercChassis = {};
+let gpwChassis = {};
+const gpwAvatarClasses = {'2 Wheel Drive':'2-Wheel Drive Buggy','4 Wheel Drive':'4-Wheel Drive Buggy','Vintage 2wd':'Vintage','Vintage 4wd':'Vintage','Stadium Trucks':'Trucks'};
 
 function eventFinals(eventId) {
   return Object.entries(data.raceById)
@@ -36,23 +38,23 @@ function resizedDriveImage(url, width) {
   return imageUrl.href;
 }
 
-function podiumRow(result, className) {
+function podiumRow(result, className, isGpw) {
   const position = Number(result[2]);
   const medal = ['🥇', '🥈', '🥉'][position - 1];
-  return `<tr class="podium-place podium-place-${position}"><td><span aria-hidden="true">${medal}</span> ${position}</td><td>${escapeHtml(driverByKey.get(result[1]) || result[1])}</td>${resultAvatarCell(result[1], className)}<td>${escapeHtml(result[3] || '—')}</td><td>${escapeHtml(result[5] || '—')}</td></tr>`;
+  return `<tr class="podium-place podium-place-${position}"><td><span aria-hidden="true">${medal}</span> ${position}</td><td>${escapeHtml(driverByKey.get(result[1]) || result[1])}</td>${isGpw ? `<td>${escapeHtml(gpwChassis[className]?.[result[1]] || "—")}</td>` : resultAvatarCell(result[1], className)}<td>${escapeHtml(result[3] || '—')}</td><td>${escapeHtml(result[5] || '—')}</td></tr>`;
 }
 
-function podiumIllustration(rows, photoName, className) {
+function podiumIllustration(rows, photoName, className, isGpw) {
   const places = [2, 1, 3].map(place => {
     const row = rows.find(result => Number(result[2]) === place);
     const key = String(row?.[1] || '');
     const name = driverByKey.get(key) || key || 'Awaiting result';
     const entry = carAvatars[key];
     const avatar = typeof entry === 'string' ? entry : entry && typeof entry === 'object'
-      ? entry[className] || entry.default || (Object.values(entry).filter(Boolean).length === 1 ? Object.values(entry).find(Boolean) : '') : '';
+      ? entry[isGpw ? gpwAvatarClasses[className] : className] || entry.default || (!isGpw && Object.values(entry).filter(Boolean).length === 1 ? Object.values(entry).find(Boolean) : '') : '';
     const chassis = livercChassis[key];
-    const manufacturer = String(chassis?.name || driverManufacturers[key] || '').trim();
-    const slug = String(chassis?.slug || manufacturer.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+    const manufacturer = String(isGpw ? gpwChassis[className]?.[key] || '' : chassis?.name || driverManufacturers[key] || '').trim();
+    const slug = String((isGpw ? manufacturer === 'PR Racing' && 'pr' : chassis?.slug) || manufacturer.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
     const validAvatar = typeof avatar === 'string' && /^assets\/(?:car-avatars\/[A-Z0-9_-]+|matt-hodges-car)\.png$/.test(avatar);
     const source = validAvatar ? `../assets/car-avatar-thumbnails/${avatar.split('/').pop().replace(/\.png$/i,'.webp')}` : slug ? `../assets/manufacturers/${slug}.png` : '../assets/cobra-logo.png';
     const fallback = manufacturer || 'COBRA';
@@ -70,6 +72,7 @@ function podiumIllustration(rows, photoName, className) {
 }
 
 function finalCard([raceId, race]) {
+  const isGpw = ['526216','526220'].includes(String(race.e));
   const photoName = `${race.e}-${raceId}-podium.jpg`;
   const approvedPhoto = podiumPhotoByRaceId.get(String(raceId));
   const override = podiumPhotoOverrides.get(String(raceId));
@@ -87,18 +90,18 @@ function finalCard([raceId, race]) {
   const caption = approvedPhoto?.caption || '';
   const rows = raceTopThree(raceId);
   const results = rows.length
-    ? rows.map(result => podiumRow(result, race.c)).join('')
+    ? rows.map(result => podiumRow(result, race.c, isGpw)).join('')
     : '<tr><td colspan="5" class="podium-no-results">No classified top-three result is available.</td></tr>';
   return `<article class="podium-card">
     <div class="podium-photo" data-full-image="${escapeHtml(fullPhotoUrl)}" data-original-image="${escapeHtml(originalUrl)}" data-photo-title="${escapeHtml(photoTitle)}" data-photo-caption="${escapeHtml(caption)}">
       ${hidePhoto ? '' : `<img src="${escapeHtml(photoUrl)}"${replacement ? ` data-display-fallback="${escapeHtml(originalPhotoUrl)}"` : ''}${photoSrcset ? ` srcset="${escapeHtml(photoSrcset)}" sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) 50vw, 520px"` : ''} alt="${escapeHtml(photoTitle)}" loading="lazy" decoding="async"><button class="podium-photo-expand" type="button">Enlarge photo</button>`}
-      ${podiumIllustration(rows, photoName, race.c)}
+      ${podiumIllustration(rows, photoName, race.c, isGpw)}
     </div>
     <div class="podium-card-copy">
       <p class="podium-class">${escapeHtml(race.c)}</p>
       <h3>${escapeHtml(race.n)}</h3>
       <div class="table-wrap podium-results"><table>
-        <thead><tr><th>Pos</th><th>Driver</th><th class="result-avatar-heading">Avatar</th><th>Result</th><th>Fastest</th></tr></thead>
+        <thead><tr><th>Pos</th><th>Driver</th><th class="result-avatar-heading">${isGpw ? "Chassis" : "Avatar"}</th><th>Result</th><th>Fastest</th></tr></thead>
         <tbody>${results}</tbody>
       </table></div>
       <a class="event-link podium-race-link" href="${escapeHtml(race.u)}" target="_blank" rel="noopener">See all finishers on LiveRC</a>
@@ -118,6 +121,7 @@ function renderEvent(eventId, updateAddress = true) {
   const event = events.find(item => String(item.i) === String(eventId)) || events[0];
   if (!event) return;
   activeEventId = String(event.i);
+  document.body.classList.toggle('gpw-podium-event', event.t === 'gpw');
   const finals = eventFinals(event.i);
   $('eventTitle').textContent = event.n;
   $('eventMeta').textContent = `${formatDate(event.d)} · ${finals.length} ${finals.length === 1 ? 'final' : 'finals'}`;
@@ -203,7 +207,7 @@ async function loadPodiumOverrides() {
 }
 
 async function loadIllustrationData() {
-  const files = await Promise.all(['car-avatars.json', 'driver-manufacturers.json', 'liverc-chassis.json'].map(async name => {
+  const files = await Promise.all(['car-avatars.json', 'driver-manufacturers.json', 'liverc-chassis.json','gpw-2026-podium-chassis.json'].map(async name => {
     try {
       const response = await fetch(`../data/${name}`, { cache: 'no-cache' });
       return response.ok ? await response.json() : {};
@@ -212,6 +216,7 @@ async function loadIllustrationData() {
   carAvatars = files[0] && typeof files[0] === 'object' ? files[0] : {};
   driverManufacturers = files[1] && typeof files[1] === 'object' ? files[1] : {};
   livercChassis = files[2] && typeof files[2] === 'object' ? files[2] : {};
+  gpwChassis = files[3] || {};
   illustrationsReady = true;
 }
 
