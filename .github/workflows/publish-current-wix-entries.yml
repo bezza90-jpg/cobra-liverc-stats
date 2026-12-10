@@ -38,6 +38,10 @@ jobs:
           node --test scripts/sync-wix-event-entries.test.mjs scripts/transponder-history.test.mjs scripts/event-entry-merge.test.mjs scripts/event-capacity.test.mjs
           node scripts/check-booking-readiness.mjs
           node scripts/check-current-wix-entries.mjs
+      - name: Build current event sharing preview
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts @napi-rs/canvas@0.1.100
+          node scripts/build-event-preview.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Enforce reviewed avatar files before deployment

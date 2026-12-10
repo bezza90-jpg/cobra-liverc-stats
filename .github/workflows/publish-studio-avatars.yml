@@ -43,6 +43,15 @@ jobs:
           git add public/assets/car-avatars public/assets/car-avatar-thumbnails public/data/car-avatars.json public/data/car-avatar-source-revisions.json public/data/car-avatar-manual-revisions.json public/data/car-avatar-review-policy.json public/data/car-avatar-processing.json
           git diff --cached --quiet || git commit -m 'Publish checked Cutout Studio photos [skip ci]'
           git push
+      - uses: actions/setup-node@v4
+        if: steps.pending.outputs.pending == 'yes'
+        with:
+          node-version: "20"
+      - name: Build current event sharing preview
+        if: steps.pending.outputs.pending == 'yes'
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts @napi-rs/canvas@0.1.100
+          node scripts/build-event-preview.mjs
       - uses: actions/configure-pages@v5
         if: steps.pending.outputs.pending == 'yes'
       - uses: actions/upload-pages-artifact@v3
