@@ -1,3 +1,4 @@
+import {trunking, hoses} from './boundaries.js';
 import '../track-3d-viewer.js';
 import {routePoint} from '../track-layouts.js?v=20261017-finals-grid';
 
@@ -29,6 +30,12 @@ export function gpwBackdrop(plan) {
       return '<polygon points="'+outline+'" fill="#bb3936" stroke="#682a28" stroke-width="2"/>';
     });
   });
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1579 987"><rect width="1579" height="987" fill="#17231e"/><path d="'+ribbon+'" fill-rule="nonzero" stroke-linejoin="round" fill="#b5bcb7" stroke="#5c665f" stroke-width="2"/>'+boards.join('')+'</svg>';
+  function boundaryLayer(paths, colour, width) {
+    const lines = paths.map(path => '<polyline points="' +
+      path.map(([x,y]) => project(x,y)).join(' ') + '"/>');
+    return '<g fill="none" stroke="' + colour + '" stroke-width="' + width +
+      '" stroke-linecap="round" stroke-linejoin="round">' + lines.join('') + '</g>';
+  }
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1579 987"><rect width="1579" height="987" fill="#17231e"/><path d="'+ribbon+'" fill-rule="nonzero" stroke-linejoin="round" fill="#b5bcb7" stroke="#5c665f" stroke-width="2"/>'+boards.join('')+boundaryLayer(hoses,'#af6451',3.2)+boundaryLayer(trunking,'#f4f2e8',3.8)+'</svg>';
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
