@@ -4,7 +4,7 @@
   "date": "2026-12-13",
   "type": "sword",
   "sourceUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518558",
-  "updatedAt": "2026-12-10T17:55:46.383Z",
+  "updatedAt": "2026-12-10T23:51:24.826Z",
   "entries": [
     {
       "driverKey": "MATTHEW-HODGES",
@@ -19,6 +19,22 @@
       "className": "2-Wheel Drive Buggy",
       "countryCode": "GB",
       "chassis": "TLR",
+      "chassisSource": "wix"
+    },
+    {
+      "driverKey": "BRUCE",
+      "driverName": "Paul \"Bruce\" Curtis",
+      "bookingName": "PAUL CURTIS",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Team Associated"
+    },
+    {
+      "driverKey": "STEVE-CURTIS-RICH",
+      "driverName": "STEVE CURTIS-RICH",
+      "className": "2-Wheel Drive Buggy",
+      "countryCode": "GB",
+      "chassis": "Schumacher",
       "chassisSource": "wix"
     },
     {
