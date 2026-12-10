@@ -27,7 +27,18 @@ function caption(index){
 function view(n){
  const items=albums[active].items;
  if(!dlg.open){
-  slides.replaceChildren(...items.map((item,k)=>{const img=image(item,true);img.alt=albums[active].name+', photo '+(k+1);img.draggable=false;return img}));
+  const preview = $('.photos').children[n].querySelector('img').cloneNode(false);
+  preview.loading = 'eager';
+  const full = new Image();
+  full.fetchPriority = 'high';
+  full.src = items[n].src;
+  slides.replaceChildren(...items.map((item,k)=>{
+   const img = k === n ? preview : image(item,true);
+   img.alt = albums[active].name+', photo '+(k+1);
+   img.draggable = false;
+   return img;
+  }));
+  full.decode().then(()=>{preview.src = full.src}).catch(()=>{});
   dlg.showModal();
  }
  const index=(n+items.length)%items.length;
