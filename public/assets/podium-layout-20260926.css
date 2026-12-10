@@ -90,3 +90,18 @@ html:has(.podium-main) { scrollbar-gutter: stable; }
 .gpw-podium-event .podium-archive button:not([aria-current="true"]):hover { color: #840c14; background: #fff1f2; }
 .gpw-podium-event :is(button,a,select,summary):focus-visible { outline: 3px solid #e85a68; outline-offset: 2px; }
 .gpw-podium-event .cobra-site-header .cobra-mobile-replay-links a { color: #fff !important; }
+
+#presentationDialog { width:min(96vw,1360px); max-width:100%; max-height:96dvh; box-sizing:border-box; margin:auto; padding:clamp(10px,2vw,24px); border:0; border-radius:12px; background:#152219; color:white; overflow:auto; }
+#presentationDialog::backdrop { background:rgba(0,0,0,.88); }
+.gpw-podium-event #presentationDialog { background:#381218; }
+#presentationDialog header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+#presentationDialog h2 { margin:0; font-size:clamp(1.1rem,2.6vw,2rem); color:white; }
+#presentationDialog .podium-illustration-place { display:grid; grid-template-rows:auto auto auto; height:auto; min-height:0; gap:5px; padding:6px; }
+#presentationDialog .presentation-portrait, #presentationDialog .podium-illustration-art { display:block; position:static; transform:none; margin:0; width:100%; height:auto; aspect-ratio:6/5; max-width:none; max-height:65dvh; object-fit:contain; }
+#presentationDialog .podium-illustration-art img { max-width:100%; }
+#presentationDialog .podium-illustration-place strong { font-size:clamp(.75rem,1.8vw,1.3rem); }
+@media(max-width:600px) and (orientation:portrait) {
+  #enlargedPlaces { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #enlargedPlaces .podium-illustration-1 { grid-column:1/-1; grid-row:1; width:55%; justify-self:center; }
+}
+body:has(#presentationDialog[open]) { overflow:hidden; }
