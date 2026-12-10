@@ -105,5 +105,12 @@ await rename(directoryOutput + '.tmp', directoryOutput);
 
 const podiumOutput = path.join(root, 'public', 'data', 'podium-results.json');
 const podiumData = {meta:dashboard.meta, drivers:dashboard.drivers.map(({k,n})=>({k,n})), events:dashboard.events, raceById:Object.fromEntries(Object.entries(dashboard.raceById).filter(([,race])=>race.f)), raceResults:dashboard.raceResults.filter(row=>dashboard.raceById[row[0]]?.f && Number(row[2])>=1 && Number(row[2])<=3)};
+// GPW used Worksop's LiveRC feed for the weekend.
+const gpw = JSON.parse(await readFile(path.join(root, 'data', 'gpw-2026-podiums.json'), 'utf8'));
+const clubDriverKeys = new Set(podiumData.drivers.map(driver => driver.k));
+podiumData.drivers.push(...gpw.drivers.filter(driver => !clubDriverKeys.has(driver.k)));
+podiumData.events = [...podiumData.events, ...gpw.events];
+Object.assign(podiumData.raceById, gpw.raceById);
+podiumData.raceResults.push(...gpw.raceResults);
 await writeFile(podiumOutput + '.tmp', JSON.stringify(podiumData) + '\n');
 await rename(podiumOutput + '.tmp', podiumOutput);
