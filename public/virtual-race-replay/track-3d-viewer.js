@@ -421,7 +421,7 @@ class Viewer{
     // nose and a raised central cockpit rather than a full-width sedan body.
     box(-.78,.68,-.46,.46,-.78,-.56,dark,'car-chassis');
     box(-.72,.64,-.44,.44,-.62,-.20,body,'car-shell-base');
-    const noseColor=layout==='rear-accent'?body:secondary,wingColor=layout==='front-accent'?third:accent;
+    const noseColor=layout==='flames'?accent:layout==='rear-accent'?body:secondary,wingColor=layout==='flames'?body:layout==='front-accent'?third:accent;
     // The nose narrows and slopes towards the front instead of reading as a
     // rectangular block when the car is viewed from track level.
     quad([[.28,-.37,-.64],[.98,-.20,-.64],[.98,-.20,-.30],[.28,-.37,.02]],colour(noseColor,.82),'car-nose');
@@ -434,7 +434,7 @@ class Viewer{
     const shellColours={
       'front-accent':[body,body,third,secondary,accent],
       'rear-accent':[accent,secondary,third,body,body],
-      flames:[accent,accent,body,body,body],
+      flames:[body,body,body,accent,accent],
       'rear-wing':[body,body,body,body,body],
       'rear-panel':[accent,accent,body,body,body],
       'top-accent':[body,third,accent,secondary,body],
@@ -444,7 +444,7 @@ class Viewer{
     for(let i=0;i<sections.length-1;i++){
       let [fa,wa,ua]=sections[i],[fb,wb,ub]=sections[i+1];
       const shellColour=shellColours[i];quad([[fa,-wa,ua],[fb,-wb,ub],[fb,wb,ub],[fa,wa,ua]],shellColour,'car-shell');
-      const rearOnly=layout==='rear-wing'||layout==='rear-panel';
+      const rearOnly=layout==='rear-wing'||layout==='rear-panel'||layout==='flames';
       let leftPanel=i%2&&!rearOnly?third:shellColour,rightPanel=i%2&&!rearOnly?accent:shellColour;
       quad([[fa,-wa,-.58],[fb,-wb,-.58],[fb,-wb,ub],[fa,-wa,ua]],colour(leftPanel,.82),'car-shell');
       quad([[fa,wa,-.58],[fa,wa,ua],[fb,wb,ub],[fb,wb,-.58]],colour(rightPanel,.9),'car-shell');
@@ -454,11 +454,11 @@ class Viewer{
     quad([[-.52,-.54,-.62],[.60,-.35,-.62],[.60,-.35,-.16],[-.52,-.54,.02]],colour(body,.86),'car-shell');
     quad([[-.52,.54,-.62],[-.52,.54,.02],[.60,.35,-.16],[.60,.35,-.62]],colour(secondary,.9),'car-shell');
     if(layout==='flames'){
-      // Taper the lime and charcoal graphics towards the nose on each flank.
+      // Keep the tail white and sweep the nose graphics back along each flank.
       for(const side of [-1,1]){
         const flank=(f,z)=>[f,side*(.56-(f+.52)*.17+.01),z];
-        quad([flank(-.50,-.53),flank(.55,-.48),flank(-.05,-.27),flank(-.50,-.05)],accent,'car-shell');
-        quad([flank(-.49,-.13),flank(.32,-.40),flank(-.18,-.20),flank(-.36,-.11)],third,'car-shell');
+        quad([flank(.55,-.53),flank(-.30,-.48),flank(.05,-.27),flank(.55,-.05)],accent,'car-shell');
+        quad([flank(.54,-.13),flank(-.20,-.40),flank(.18,-.20),flank(.36,-.11)],third,'car-shell');
       }
     }
     // A buggy wing is carried behind the rear shock tower by two swept

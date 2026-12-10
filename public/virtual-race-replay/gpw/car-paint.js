@@ -45,12 +45,13 @@ export function paintGpwCar(image, paint, category) {
   }
   const {color,accentColor,secondaryColor,tertiaryColor,colorLayout} = paint;
   const shell = layer(svg,color,m.shell);
-  layer(svg,colorLayout==='front-accent'?tertiaryColor:accentColor,m.wing);
+  layer(svg,colorLayout==='flames'?color:colorLayout==='front-accent'?tertiaryColor:accentColor,m.wing);
   if (colorLayout==='rear-wing') return svg;
   // Normalise the graphics to each shell while clipping to its outline.
   const transform = m===masks.four?'translate(115 80) scale(2.01 1.05)':'translate(98 85) scale(1.92 .85)';
   function patch(colour,points) {
-    layer(shell,colour,points,transform);
+    const placement = colorLayout==='flames' ? transform+' translate(100 0) scale(-1 1)' : transform;
+    layer(shell,colour,points,placement);
   }
   if (colorLayout==='rear-panel') patch(accentColor,'0,0 34,0 21,100 0,100');
   else if (colorLayout==='flames') {

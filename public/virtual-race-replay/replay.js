@@ -1,5 +1,5 @@
 import {avatarThumbnailPath,replayAvatarClass,gpwLivery} from './avatar-colours.js?v=gpw-shells';
-import {paintGpwCar} from './gpw/car-paint.js';
+import {paintGpwCar} from './gpw/car-paint.js?v=white-tail';
 import {switchReplay,resumeReplay} from './view-switch.js';
 import {gpwBackdrop,gpwReplayRoute} from './gpw/backdrop.js?v=gpw-smooth';
 import {racestarMotion} from './gpw/ramp-motion.js?v=gpw-bounded-jumps';
