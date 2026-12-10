@@ -44,9 +44,9 @@ function podiumRow(result, className, isGpw) {
   return `<tr class="podium-place podium-place-${position}"><td><span aria-hidden="true">${medal}</span> ${position}</td><td>${escapeHtml(driverByKey.get(result[1]) || result[1])}</td>${isGpw ? `<td>${escapeHtml(gpwChassis[className]?.[result[1]] || "—")}</td>` : resultAvatarCell(result[1], className)}<td>${escapeHtml(result[3] || '—')}</td><td>${escapeHtml(result[5] || '—')}</td></tr>`;
 }
 
-const groupViews = new Map();
-const viewNames = {cars: "Chassis / avatar", portraits: "Individual presentations", group: "Group podium"};
-const showCarsForRace = new Set();
+const podiumViews = new Map();
+const viewNames = {cars: "Chassis / avatar", portraits: "Individual presentations", group: "Group podium", rostrum: "Rostrum photo"};
+
 
 function presentationPhoto(portraits, key) {
   const file = portraits?.[key];
@@ -104,11 +104,8 @@ function finalCard([raceId, race]) {
     ? rows.map(result => podiumRow(result, race.c, isGpw)).join('')
     : '<tr><td colspan="5" class="podium-no-results">No classified top-three result is available.</td></tr>';
   const hasPortraits = rows.some(row => presentationPhoto(override?.portraits, row[1]));
-  const showPortraits = hasPortraits && !showCarsForRace.has(String(raceId));
-  const views = hasPortraits ? ['cars','portraits','group'] : ['cars','group'];
-  const current = groupViews.get(String(raceId)) || 'cars';
-  const next = views[(views.indexOf(current)+1) % views.length];
-  return `<article data-view="${group ? current : ''}" class="podium-card${(group ? current === 'portraits' : showPortraits) ? ' showing-portraits' : ''}">
+  const views = [...(hasPortraits ? ['portraits'] : []), ...(group ? ['group'] : []), 'cars'];
+  return `<article data-race="${escapeHtml(raceId)}" data-views="${views.join(',')}" class="podium-card">
     <div class="podium-photo" data-full-image="${escapeHtml(fullPhotoUrl)}" data-original-image="${escapeHtml(originalUrl)}" data-photo-title="${escapeHtml(photoTitle)}" data-photo-caption="${escapeHtml(caption)}">
       ${hidePhoto ? '' : `<img src="${escapeHtml(photoUrl)}"${replacement ? ` data-display-fallback="${escapeHtml(originalPhotoUrl)}"` : ''}${photoSrcset ? ` srcset="${escapeHtml(photoSrcset)}" sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) 50vw, 520px"` : ''} alt="${escapeHtml(photoTitle)}" loading="lazy" decoding="async"><button class="podium-photo-expand" type="button">Enlarge photo</button>`}
       ${group ? `<div class="group-presentation"><img src="${escapeHtml(group)}" alt="${escapeHtml(photoTitle)} group photograph" loading="lazy"></div>` : ''}
@@ -117,7 +114,7 @@ function finalCard([raceId, race]) {
     <div class="podium-card-copy">
       <p class="podium-class">${escapeHtml(race.c)}</p>
       <h3>${escapeHtml(race.n)}</h3>
-      ${group ? `<button type="button" class="podium-cycle" data-race="${escapeHtml(raceId)}" data-views="${views.join(',')}">Show ${viewNames[next]}</button>` : hasPortraits ? `<button type="button" class="portrait-toggle" data-race="${escapeHtml(raceId)}" aria-pressed="${showPortraits}">Presentation photos</button>` : ''}
+      <button type="button" class="podium-cycle" hidden></button>
       <div class="table-wrap podium-results"><table>
         <thead><tr><th>Pos</th><th>Driver</th><th class="result-avatar-heading">${isGpw ? "Chassis" : "Avatar"}</th><th>Result</th><th>Fastest</th></tr></thead>
         <tbody>${results}</tbody>
@@ -125,6 +122,24 @@ function finalCard([raceId, race]) {
       <a class="event-link podium-race-link" href="${escapeHtml(race.u)}" target="_blank" rel="noopener">See all finishers on LiveRC</a>
     </div>
   </article>`;
+}
+
+function displayPodium(card, advance = false) {
+  const photo = card.querySelector('.podium-photo');
+  const views = card.dataset.views.split(',');
+  if (photo.classList.contains('has-photo')) views.splice(views.length - 1, 0, 'rostrum');
+  let index = Math.max(0, views.indexOf(podiumViews.get(card.dataset.race)));
+  if (advance) {
+    index = (index + 1) % views.length;
+    podiumViews.set(card.dataset.race, views[index]);
+  }
+  const current = views[index];
+  card.dataset.view = current;
+  card.classList.toggle('showing-portraits', current === 'portraits');
+  photo.classList.toggle('show-photo', current === 'rostrum');
+  const button = card.querySelector('.podium-cycle');
+  button.hidden = views.length < 2;
+  button.textContent = 'Show ' + viewNames[views[(index + 1) % views.length]];
 }
 
 function podiumUploadUrl(eventId = '') {
@@ -147,16 +162,13 @@ function renderEvent(eventId, updateAddress = true) {
   if (podiumWebAppUrl) $('podiumUploadLink').href = podiumUploadUrl(activeEventId);
   $('eventSelect').value = activeEventId;
   $('finalsGrid').innerHTML = finals.length ? finals.map(finalCard).join('') : '<div class="panel empty-state">No finals were found for this event.</div>';
+  $('finalsGrid').querySelectorAll('.podium-card').forEach(card => displayPodium(card));
   hydrateResultAvatars($('finalsGrid'));
   document.querySelectorAll('.podium-photo > img').forEach(image => {
     const markLoaded = () => {
       const photo = image.closest('.podium-photo');
       photo.classList.add('has-photo');
-      photo.querySelector('.podium-illustration > small').textContent = 'Hover or tap to see rostrum photo';
-      photo.tabIndex = 0;
-      photo.setAttribute('role', 'button');
-      photo.setAttribute('aria-label', 'Show rostrum photo: ' + photo.dataset.photoTitle);
-      photo.setAttribute('aria-pressed', 'false');
+      displayPodium(photo.closest('.podium-card'));
     };
     const markFailed = () => {
       if(image.dataset.displayFallback){image.src=image.dataset.displayFallback;delete image.dataset.displayFallback;return;}const photo = image.closest('.podium-photo');
@@ -315,34 +327,11 @@ async function init() {
 
 $('finalsGrid').addEventListener('click', event => {
   const card = event.target.closest('.podium-card');
-  const cycle = card?.querySelector('.podium-cycle');
-  if (cycle && event.target.closest('.podium-cycle, .podium-photo')) {
-    const views = cycle.dataset.views.split(',');
-    const index = (views.indexOf(card.dataset.view) + 1) % views.length;
-    card.dataset.view = views[index];
-    groupViews.set(cycle.dataset.race, views[index]);
-    card.classList.toggle('showing-portraits', views[index] === 'portraits');
-    cycle.textContent = 'Show ' + viewNames[views[(index + 1) % views.length]];
-    return;
-  }
-  const toggle = event.target.closest('.portrait-toggle');
-  if (toggle) {
-    const enabled = toggle.closest('.podium-card').classList.toggle('showing-portraits');
-    toggle.setAttribute('aria-pressed', String(enabled));
-    if (enabled) showCarsForRace.delete(toggle.dataset.race);
-    else showCarsForRace.add(toggle.dataset.race);
-    return;
-  }
-  const photo = event.target.closest('.podium-photo.has-photo');
-  if (!photo) return;
-  if (event.target.closest('.podium-photo-expand')) { openPhoto(photo); return; }
-  const shown = photo.classList.toggle('show-photo');
-  photo.setAttribute('aria-pressed', String(shown));
-});
-$('finalsGrid').addEventListener('keydown', event => {
-  if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('.podium-photo.has-photo')) {
-    event.preventDefault();
-    event.target.click();
+  if (!card) return;
+  if (event.target.closest('.podium-photo-expand')) {
+    openPhoto(card.querySelector('.podium-photo'));
+  } else if (event.target.closest('.podium-photo, .podium-cycle') && !card.querySelector('.podium-cycle').hidden) {
+    displayPodium(card, true);
   }
 });
 $('podiumLightboxClose').addEventListener('click', closePhoto);

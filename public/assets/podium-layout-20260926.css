@@ -72,4 +72,7 @@ html:has(.podium-main) { scrollbar-gutter: stable; }
 .group-presentation img {width:100%;height:100%;object-fit:contain}
 .podium-card[data-view="group"] .group-presentation {display:block}
 .podium-card[data-view="group"] .podium-illustration {visibility:hidden}
-.podium-card[data-view]:not([data-view=""]) .podium-photo {cursor:pointer}
+.podium-card:has(.podium-cycle:not([hidden])) .podium-photo {cursor:pointer}
+
+.podium-card:not([data-view="rostrum"]) .podium-photo.has-photo > img,
+.podium-card:not([data-view="rostrum"]) .podium-photo.has-photo .podium-photo-expand {opacity:0;visibility:hidden;pointer-events:none}
