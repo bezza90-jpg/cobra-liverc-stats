@@ -250,6 +250,27 @@ function buildScene(design){
     }
     if(spec.heightEstimated)scene.warnings.push(`${spec.name} height is provisional`);
   }
+  if(design.boundaries){
+    for(const [[x,y],[endX,endY]] of design.boundaries.trunking){
+      const dx=endX-x,dy=endY-y;
+      addTrunking(scene,{x,y,angle:Math.atan2(dy,dx)*180/Math.PI},
+        {...CATALOG.trunk_2,length:Math.hypot(dx,dy)});
+    }
+    for(const path of design.boundaries.hoses){
+      // Keep the hose flat against the carpet, with a raised seam along its centre.
+      const rows=path.map(([x,y],i)=>{
+        const previous=path[Math.max(0,i-1)],next=path[Math.min(path.length-1,i+1)];
+        const dx=next[0]-previous[0],dy=next[1]-previous[1];
+        const halfWidth=.05/(Math.hypot(dx,dy)||1);
+        return [vec(x-dy*halfWidth,y+dx*halfWidth,.033),vec(x,y,.069),
+                vec(x+dy*halfWidth,y-dx*halfWidth,.033)];
+      });
+      // Draw each continuous side as one face to avoid seams between samples.
+      for(const [left,right,fill] of [[0,1,'#af6451'],[1,2,'#97513f']]){
+        scene.polygons.push(polygon([...rows.map(r=>r[left]),...rows.map(r=>r[right]).reverse()],fill,null,'boundary'));
+      }
+    }
+  }
   if(design.loop){
     let loop=design.loop,angle=(Number(loop.angle)||0)*Math.PI/180,length=Number(loop.length||2.4),dx=Math.cos(angle)*length/2,dy=Math.sin(angle)*length/2;
     scene.lines.push({points:[vec(loop.x-dx,loop.y-dy,.065),vec(loop.x+dx,loop.y+dy,.065)],stroke:'#ffffff',width:5,dash:[5,4],kind:'loop'});
