@@ -49,3 +49,8 @@ html:has(.podium-main) { scrollbar-gutter: stable; }
   .gpw-podium-event .podium-hero .gpw-podium-logo { width: 86px; right: 16px; top: 10px; transform: none; }
   .gpw-podium-event .podium-hero h1 { padding-right: 82px; }
 }
+
+/* Reserve two title lines when the event name and actions share a narrow row. */
+@media (min-width: 761px) and (max-width: 1399px) {
+  .podium-event-heading h2 { min-height: 2lh; }
+}
