@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {nextMeeting} from '../public/assets/event-calendar.js';
-const {createCanvas}=await import(process.env.COBRA_CANVAS_MODULE || '@napi-rs/canvas');
+const {createCanvas,GlobalFonts}=await import(process.env.COBRA_CANVAS_MODULE || '@napi-rs/canvas');
 const root=fileURLToPath(new URL('../public/',import.meta.url));
 const calendar=JSON.parse(fs.readFileSync(path.join(root,'data/event-calendar.json'),'utf8'));
 const settings=JSON.parse(fs.readFileSync(path.join(root,'data/current-event.json'),'utf8'));
@@ -12,12 +12,21 @@ const title=meeting?.title || 'Next meeting to be announced';
 const kind=meeting?.type==='sword'?'SWORD CHAMPIONSHIP':meeting?.type==='club'?'COBRA CLUB SERIES':'COBRA RACE MEETINGS';
 const date=meeting?.date?new Date(meeting.date+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'Check RaceHub for the latest event information';
 const venue=meeting?.venue || settings.venue || 'Cardiff City House of Sport, Cardiff CF11 8AW';
+const fontPaths = [
+  '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+  '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
+  path.join(process.env.WINDIR || 'C:/Windows', 'Fonts', 'arialbd.ttf')
+];
+const fontPath = fontPaths.find(candidate => fs.existsSync(candidate));
+if (!fontPath || !GlobalFonts.registerFromPath(fontPath, 'RaceHub Event')) {
+  throw new Error('A full Latin bold font is required to publish the event preview.');
+}
 const canvas=createCanvas(1200,630),ctx=canvas.getContext('2d');
 ctx.fillStyle='#06150c';ctx.fillRect(0,0,1200,630);
 ctx.fillStyle='#0c7e24';ctx.fillRect(0,0,1200,12);
-function text(value,x,y,size,color){ctx.font=`bold ${size}px sans-serif`;ctx.fillStyle=color;ctx.fillText(value,x,y);}
+function text(value,x,y,size,color){ctx.font=`bold ${size}px "RaceHub Event"`;ctx.fillStyle=color;ctx.fillText(value,x,y);}
 function wrapped(value,x,y,size,width,lineHeight,maxLines){
- ctx.font=`bold ${size}px sans-serif`;const lines=[];let line='';
+ ctx.font=`bold ${size}px "RaceHub Event"`;const lines=[];let line='';
  for(const word of value.split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>width){lines.push(line);line=word;}else line=next;}if(line)lines.push(line);
  if(lines.length>maxLines&&size>18)return wrapped(value,x,y,size-2,width,lineHeight,maxLines);
  for(const [i,line] of lines.entries())text(line,x,y+i*lineHeight,size,ctx.fillStyle);
