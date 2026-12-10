@@ -9,3 +9,25 @@
 
 /* A 240px minimum height must not make the 16:10 grid wider than a phone card. */
 .podium-photo { width:100%; min-width:0; grid-template-columns:minmax(0,1fr); }
+
+/* The archive buttons and phone picker both reflect the active event. */
+.podium-main:has(#eventSelect :is(option[value="526216"], option[value="526220"]):checked) {
+  --gpw-red: #df1521;
+  --gpw-dark-red: #ac101b;
+
+  & .podium-archive button[aria-current="true"],
+  & #eventSelect {
+    color: white;
+    background-color: var(--gpw-dark-red);
+    border-color: var(--gpw-dark-red);
+  }
+
+  & #eventSelect option { color: #161616; background: white; }
+  & .podium-content { --green: var(--gpw-red); --green-dark: var(--gpw-dark-red); }
+  & .podium-event-heading, & .podium-card { border-top: 4px solid var(--gpw-red); }
+  & .podium-event-heading h2, & .podium-content .eyebrow, & .podium-class { color: var(--gpw-dark-red); }
+  & .podium-photo { background: radial-gradient(circle at 70% 20%, #ad1220, #211014 65%); }
+  & .podium-illustration-title { color: white; }
+  & .podium-content .event-link { color: white; background: var(--gpw-dark-red); border-color: var(--gpw-dark-red); }
+  & .podium-content .event-link:hover { background: #840c14; }
+}
