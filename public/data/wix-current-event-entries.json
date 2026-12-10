@@ -3,7 +3,7 @@
   "wixEventId": "eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba",
   "eventTitle": "SWORD Round 3 EOS 2026/7",
   "eventDate": "2026-12-13",
-  "updatedAt": "2026-12-01T04:54:28.719Z",
+  "updatedAt": "2026-12-10T00:22:41.747Z",
   "ticketLimits": {
     "Junior Racers": 10,
     "2-Wheel Drive Buggy": 66,
@@ -20,5 +20,14 @@
       "f6023158-3bdc-4b71-8ad9-1bbefc5d0ecd"
     ]
   },
-  "entries": []
+  "entries": [
+    {
+      "driverName": "MATTHEW HODGES",
+      "className": "2-Wheel Drive Buggy"
+    },
+    {
+      "driverName": "MATTHEW HODGES",
+      "className": "4-Wheel Drive Buggy"
+    }
+  ]
 }
