@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Podium photo editor | COBRA RaceHub</title><link rel="icon" href="../../assets/cobra.ico"><link rel="stylesheet" href="editor.css"></head>
+<body><header><a href="../">Podium Gallery</a><img src="../../assets/cobra-header-logo.png" alt="COBRA"></header>
+<main><h1>Podium photo editor</h1>
+<label id="drop">Drop presentation photos here <span>or choose files from your computer or synced Google Drive folder</span><input id="files" type="file" multiple accept="image/*"></label>
+<p id="status" role="status"></p>
+<section id="editor" hidden><nav><label>Photo <select id="queue"></select></label><button id="export">Download aligned photos</button></nav>
+<div class="views"><section><h2>Original photo</h2><p id="hint"></p><div id="source"><img id="original" alt="Original presentation photograph"><span id="point" hidden></span><span id="bounds" hidden></span></div>
+<div class="tools"><button id="head">Mark driver’s head</button><button id="group">Mark what to keep</button></div></section>
+<section><h2>Podium crop</h2><p>The driver’s eyes align with the guide. The guide is hidden in the download.</p><div class="preview"><canvas id="crop" width="1200" height="1000" aria-label="Aligned podium crop"></canvas><i></i></div>
+<label>Framing <input id="zoom" type="range" min="25" max="100" value="94"> <output id="amount"></output></label>
+</section></div></section></main><script type="module" src="editor.js"></script></body></html>
