@@ -4,6 +4,11 @@
 <main><h1>Podium photo editor</h1>
 <label id="drop">Drop presentation photos here <span>or choose files from your computer or synced Google Drive folder</span><input id="files" type="file" multiple accept="image/*"></label>
 <p id="status" role="status"></p>
+<section id="review" hidden><h2>Choose a presentation photo</h2><p>Compare two shots, then drag the better one onto the driver’s position or select it and press the driver’s button.</p>
+<div class="compare"><figure><select id="candidateA" aria-label="First photo"></select><img id="imageA" draggable="true" alt="First candidate"><button id="pickA">Select first photo</button><button id="largeA">Enlarge</button></figure>
+<figure><select id="candidateB" aria-label="Second photo"></select><img id="imageB" draggable="true" alt="Second candidate"><button id="pickB">Select second photo</button><button id="largeB">Enlarge</button></figure></div>
+<div class="tools"><button id="prevPair">Previous pair</button><button id="nextPair">Next pair</button><label>Final <select id="final"></select></label></div><div id="slots"></div></section>
+<dialog id="large"><button id="closeLarge">Close</button><img alt="Enlarged presentation candidate"></dialog>
 <section id="editor" hidden><nav><label>Photo <select id="queue"></select></label><button id="export">Download aligned photos</button></nav>
 <div class="views"><section><h2>Original photo</h2><p id="hint"></p><div id="source"><img id="original" alt="Original presentation photograph"><span id="point" hidden></span><span id="bounds" hidden></span></div>
 <div class="tools"><button id="head">Mark driver’s head</button><button id="group">Mark what to keep</button></div></section>
