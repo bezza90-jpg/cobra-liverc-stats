@@ -188,7 +188,7 @@ function render(root, data, capacity = {}, calendar = {}, avatars = {}, revision
     const stamp = Number.isNaN(checked.getTime()) ? '' : ` Last refreshed ${checked.toLocaleString('en-GB',{timeZone:'Europe/London'})} (UK time).`;
     panel.append(element('p','',`Based on successful checkouts and race-control published entries.${stamp} New paid bookings appear automatically. Unpublished manual reservations remain private. Check availability when booking. Under-16s racing with seniors count in their car class.`));
     if (!currentEventPage && meeting.bookingEventId && /^[a-f0-9-]{36}$/i.test(meeting.bookingEventId)) {
-      const booking=element('a','event-entry-source','Book this event ↗');
+      const booking=element('a','event-entry-source','Book this event');
       booking.href='https://headless-bkqwbmqsasx-bezza90-1407.wix-site-host.com/booking-preview?event='+encodeURIComponent(meeting.bookingEventId); booking.target='_blank'; booking.rel='noopener'; panel.append(booking);
     }
     const eventSummary = currentEventPage ? document.getElementById('eventTitle')?.closest('.panel') : null;
@@ -204,7 +204,7 @@ function render(root, data, capacity = {}, calendar = {}, avatars = {}, revision
   search.type = 'search';
   search.placeholder = 'Find a driver, class or chassis';
   search.setAttribute('aria-label', 'Filter event entries');
-  const source = element('a', 'event-entry-source', 'View in LiveRC ↗');
+  const source = element('a', 'event-entry-source', 'View in LiveRC');
   source.href = data.sourceUrl;
   source.target = '_blank';
   source.rel = 'noopener';
