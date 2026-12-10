@@ -169,3 +169,11 @@ test('club-day ticket titles use the selections on the ticket holder form',()=>{
   assert.throws(()=>run('Adult \u2014 One Class',['2WD','Vintage']),/incomplete/);
   assert.deepEqual(run('Junior Driver',[]),['Junior Racers']);
 });
+
+test('a complimentary team ticket expands only its confirmed Wix class choices',()=>{
+  const mapping=formMapping({form:{controls:[{inputs:[{label:'Classes Entered',name:'selected'}]}]}});
+  const entries=choices=>entriesFromOrders([{status:'FREE',tickets:[{...ticket,name:'Club team invitation',guestDetails:{firstName:'Alex',lastName:'Driver',form:{inputValues:[{inputName:'selected',values:choices}]}}}]}],[],mapping);
+  assert.deepEqual(entries(['2WD','4WD']).map(row=>row.className),['2-Wheel Drive Buggy','4-Wheel Drive Buggy']);
+  assert.deepEqual(entries(['4WD']).map(row=>row.className),['4-Wheel Drive Buggy']);
+  for(const choices of [[],['2WD','Unknown'],['2WD','2WD']]) assert.throws(()=>entries(choices),/incomplete or unrecognised/);
+});

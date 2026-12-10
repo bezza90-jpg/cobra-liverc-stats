@@ -25,7 +25,7 @@ export function londonDate(now=new Date()) {
 }
 export function formMapping(event) {
   const result={};
-  const wanted=new Set(['Classes to enter',...Object.values(TICKETS).flatMap(([,number,chassis])=>[number,chassis]).filter(Boolean)]);
+  const wanted=new Set(['Classes to enter','Classes Entered',...Object.values(TICKETS).flatMap(([,number,chassis])=>[number,chassis]).filter(Boolean)]);
   for (const control of event?.form?.controls || []) for (const input of control.inputs || []) {
     const match=[...wanted].find(label=>label.toLowerCase()===String(input.label || '').trim().toLowerCase());
     if (match && input.name) result[match]=input.name;
@@ -67,12 +67,16 @@ export function publicEntries(guest,order,mapping) {
   let definitions=definition ? [definition] : [];
   const driverName=publicDriverName(details.firstName,details.lastName);
   const single=ticketName==='Adult \u2014 One Class';
-  if (single || ticketName==='Adult Double Class' || ticketName==='Adult \u2014 Two Classes') {
-    const selected=String(values[mapping['Classes to enter'] || 'Classes to enter'] || '').split(/[,;\n]+/).map(value=>value.trim()).filter(Boolean);
+  const invitation=ticketName==='Club team invitation' && (order.status==='FREE' || ticket.free===true);
+  if (invitation || single || ticketName==='Adult Double Class' || ticketName==='Adult \u2014 Two Classes') {
+    const fields=invitation?['Classes Entered','Classes to enter']:['Classes to enter','Classes Entered'];
+    const selection=fields.map(label=>values[mapping[label] || label]).find(Boolean);
+    const selected=String(selection || '').split(/[,;\n]+/).map(value=>value.trim()).filter(Boolean);
     const classDefinitions={'2WD':TICKETS['2WD Entry'],'4WD':TICKETS['4WD Entry'],'VINTAGE':TICKETS['Vintage Entry'],'TRUCKS':TICKETS['Mother Trucker Entry']};
     definitions=selected.map(value=>{
       const name=value.toUpperCase().replace(/\s+/g,' ');
       const aliases={'2-WHEEL DRIVE BUGGY':'2WD','4-WHEEL DRIVE BUGGY':'4WD','2WD ENTRY':'2WD','4WD ENTRY':'4WD','VINTAGE ENTRY':'VINTAGE','TRUCK':'TRUCKS','MOTHER TRUCKER ENTRY':'TRUCKS','MOTHER TRUCKERS ENTRY':'TRUCKS'};
+      if (invitation && ['JUNIOR','JUNIOR RACERS'].includes(name)) return TICKETS['Junior Entry'];
       return classDefinitions[aliases[name] || name];
     });
     const names=definitions.map(item=>item?.[0]);
@@ -82,7 +86,7 @@ export function publicEntries(guest,order,mapping) {
       ((driverName==='JAMIE DAVIES' && names.includes('Vintage')) ||
        (driverName==='MARTYN HADLEY' && names.includes('Trucks'))) && names.includes('2-Wheel Drive Buggy');
     const expectedCount=single && !legacyPair ? 1 : 2;
-    if (names.length!==expectedCount || names.includes(undefined) || new Set(names).size!==expectedCount) {
+    if (!names.length || (!invitation && names.length!==expectedCount) || names.includes(undefined) || new Set(names).size!==names.length) {
       throw Error('A paid class ticket has incomplete or unrecognised class selections; retaining the published roster.');
     }
   }
