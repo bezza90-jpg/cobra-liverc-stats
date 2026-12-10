@@ -34,7 +34,7 @@ async function renderEvent(id,updateAddress=true){
   activeId=String(event.id);const plan=planFor(event),entry=gallery.events?.[activeId]||{},photos=Array.isArray(entry.photos)?entry.photos:[];
   $('eventTitle').textContent=event.name;$('eventMeta').textContent=dateLabel(event.date);
   const race=encodeURIComponent(event.defaultRace||''),eventId=encodeURIComponent(event.id),links=[];
-  if(/^\d+$/.test(String(event.id)))links.push(actionLink('Event results ↗',`https://cobracardiff.liverc.com/results/?p=view_event&id=${eventId}`,'results'));
+  if(/^\d+$/.test(String(event.id)))links.push(actionLink('Event results',`https://cobracardiff.liverc.com/results/?p=view_event&id=${eventId}`,'results'));
   for(const playlist of gallery.youtubePlaylists?.[activeId]||[])links.push(actionLink(`▶ YouTube ${playlist.label}`,playlist.url,'youtube'));
   if(event.defaultRace)links.push(actionLink('2D replay',`../virtual-race-replay/?event=${eventId}&race=${race}`,'primary'));
   if(event.defaultRace&&threeDAvailable(event))links.push(actionLink('3D replay',`../virtual-race-replay/3d.html?event=${eventId}&race=${race}&flyover=race&autoplay=1`));

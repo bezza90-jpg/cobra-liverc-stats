@@ -101,7 +101,7 @@ function finalCard([raceId, race]) {
         <thead><tr><th>Pos</th><th>Driver</th><th class="result-avatar-heading">Avatar</th><th>Result</th><th>Fastest</th></tr></thead>
         <tbody>${results}</tbody>
       </table></div>
-      <a class="event-link podium-race-link" href="${escapeHtml(race.u)}" target="_blank" rel="noopener">See all finishers on LiveRC ↗</a>
+      <a class="event-link podium-race-link" href="${escapeHtml(race.u)}" target="_blank" rel="noopener">See all finishers on LiveRC</a>
     </div>
   </article>`;
 }

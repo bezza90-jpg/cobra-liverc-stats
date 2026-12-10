@@ -194,7 +194,7 @@ export function normaliseOpenClubBookingCards(root = document) {
       const direct = root.createElement('a');
       direct.className = 'button';
       direct.href = OPEN_CLUB_BOOKING_URL;
-      direct.textContent = 'Book this event →';
+      direct.textContent = 'Book this event';
       details.replaceWith(direct);
     } else {
       link.href = OPEN_CLUB_BOOKING_URL;
@@ -232,7 +232,7 @@ export function normaliseGpwBookingCards(root = document) {
     for (const link of card.querySelectorAll('a')) {
       if (/book gpw/i.test(link.textContent) || link.href.includes('50b9c26d-f5c3-4b52-892e-f04509eb9730')) {
         link.href = '/grand-prix-wales/event-guide/';
-        link.textContent = 'Event guide →';
+        link.textContent = 'Event guide';
       }
     }
   }

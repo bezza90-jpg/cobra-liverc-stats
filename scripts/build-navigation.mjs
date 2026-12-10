@@ -24,7 +24,7 @@ for (const page of pages) {
   let updated = shellOnlyPages.includes(page) ? html : existing.test(html) ? html.replace(existing, nav) : html.replace('<div class="hero-copy">', nav + '\n    <div class="hero-copy">');
   // Wix hides duplicate header navigation. Keep the guide reachable in its visible footer.
   if (page !== 'website-guides/' && updated.includes('</footer>') && !updated.includes('class="website-guides-link"')) {
-    updated = updated.replace('</footer>', '<a class="website-guides-link" href="' + base + 'website-guides/" target="_top">Website guides &amp; videos ↗</a></footer>');
+    updated = updated.replace('</footer>', '<a class="website-guides-link" href="' + base + 'website-guides/" target="_top">Website guides &amp; videos</a></footer>');
   }
   updated = addSiteShell(updated, base);
   if (shellOnlyPages.includes(page)) updated = updated.replace('class="cobra-gpw-logo" href="https://www.cobracardiff.co.uk/grand-prix-wales"', 'class="cobra-gpw-logo" href="/grand-prix-wales/"');

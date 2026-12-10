@@ -40,9 +40,9 @@ function setupCard(setup) {
   const model = setup.model ? `<span>${escapeHtml(setup.model)}</span>` : '';
   const eventLabel = event ? `${formatDate(event.d)} — ${event.n}` : (setup.eventName || 'General setup');
   const notes = setup.notes ? `<p class="setup-notes">${escapeHtml(setup.notes).replace(/\n/g, '<br>')}</p>` : '<p class="setup-notes setup-no-notes">No additional setup notes were supplied.</p>';
-  const eventLink = eventUrl ? `<a class="event-link" href="${escapeHtml(eventUrl)}" target="_blank" rel="noopener">Event results ↗</a>` : '';
+  const eventLink = eventUrl ? `<a class="event-link" href="${escapeHtml(eventUrl)}" target="_blank" rel="noopener">Event results</a>` : '';
   const podium = podiumUrl ? `<a class="event-link setup-podium-link" href="${escapeHtml(podiumUrl)}">View event podiums 🏆</a>` : '';
-  const download = setup.viewUrl ? `<a class="event-link" href="${escapeHtml(setup.viewUrl)}" target="_blank" rel="noopener">Open setup sheet ↗</a>` : '';
+  const download = setup.viewUrl ? `<a class="event-link" href="${escapeHtml(setup.viewUrl)}" target="_blank" rel="noopener">Open setup sheet</a>` : '';
   return `<article class="setup-card">
     <div class="setup-preview">
       ${previewUrl ? `<iframe src="${escapeHtml(previewUrl)}" title="${escapeHtml(setup.driverName)} ${escapeHtml(setup.className)} setup preview" loading="lazy" allow="autoplay"></iframe>` : '<div class="setup-file-placeholder"><strong>Setup sheet</strong><span>Preview unavailable</span></div>'}

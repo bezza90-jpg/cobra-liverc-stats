@@ -30,7 +30,7 @@ function card(event, now) {
   row.querySelector('.pill').textContent = closed ? 'Booking closed' : opens > now ? 'Entries open ' + openingFormat.format(opens) : open ? 'Booking is open' : 'Scheduled';
   const link = row.querySelector('a');
   link.href = gpw2026 ? '/grand-prix-wales/event-guide/' : open ? url : '/events/';
-  link.textContent = gpw2026 ? 'Event guide →' : open ? 'Book this event →' : 'Event details →';
+  link.textContent = gpw2026 ? 'Event guide' : open ? 'Book this event' : 'Event details';
   if (allMeetings && !gpw2026 && !open) row.querySelector('.event-cta').remove();
   return row;
 }
