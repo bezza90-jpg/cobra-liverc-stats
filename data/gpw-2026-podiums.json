@@ -1,0 +1,1184 @@
+{
+  "events": [
+    {
+      "i": "526216",
+      "n": "Grand Prix of Wales 2026 · Saturday",
+      "d": "2026-12-05",
+      "t": "gpw",
+      "u": "https://worksoprcc.liverc.com/results/?p=view_event&id=526216"
+    },
+    {
+      "i": "526220",
+      "n": "Grand Prix of Wales 2026 · Sunday",
+      "d": "2026-12-06",
+      "t": "gpw",
+      "u": "https://worksoprcc.liverc.com/results/?p=view_event&id=526220"
+    }
+  ],
+  "drivers": [
+    {
+      "k": "DANIEL-POLE",
+      "n": "DANIEL POLE"
+    },
+    {
+      "k": "AARON-NASH",
+      "n": "AARON NASH"
+    },
+    {
+      "k": "OLIVER-FROST",
+      "n": "OLIVER FROST"
+    },
+    {
+      "k": "CRAIG-DRESCHER",
+      "n": "CRAIG DRESCHER"
+    },
+    {
+      "k": "RHYS-WARD",
+      "n": "RHYS WARD"
+    },
+    {
+      "k": "GARETH-STANTON",
+      "n": "GARETH STANTON"
+    },
+    {
+      "k": "RHYS-TREWARTHA",
+      "n": "RHYS TREWARTHA"
+    },
+    {
+      "k": "JAYDEN-RICHARDS",
+      "n": "JAYDEN RICHARDS"
+    },
+    {
+      "k": "CHRIS-GUNTER",
+      "n": "CHRIS GUNTER"
+    },
+    {
+      "k": "KAI-RICHARDS",
+      "n": "KAI RICHARDS"
+    },
+    {
+      "k": "EWAN-MULCAHY",
+      "n": "EWAN MULCAHY"
+    },
+    {
+      "k": "DAVID-GIBSON",
+      "n": "DAVID GIBSON"
+    },
+    {
+      "k": "BRETT-CASTLE",
+      "n": "BRETT CASTLE"
+    },
+    {
+      "k": "DAVE-BELSTEN",
+      "n": "DAVE BELSTEN"
+    },
+    {
+      "k": "MATTY-BOX",
+      "n": "MATTY BOX"
+    },
+    {
+      "k": "DAVID-BURTON",
+      "n": "DAVID BURTON"
+    },
+    {
+      "k": "LEE-CHARNOCK",
+      "n": "LEE CHARNOCK"
+    },
+    {
+      "k": "JASON-GREEN",
+      "n": "JASON GREEN"
+    },
+    {
+      "k": "DAVID-BUENO",
+      "n": "DAVID BUENO"
+    },
+    {
+      "k": "MIKLOS-SZABADOS",
+      "n": "MIKLOS SZABADOS"
+    },
+    {
+      "k": "BOB-GELSTHARP",
+      "n": "BOB GELSTHARP"
+    },
+    {
+      "k": "CAMERON-FELTON",
+      "n": "CAMERON FELTON"
+    },
+    {
+      "k": "JOEY-HOLDEN",
+      "n": "JOEY HOLDEN"
+    },
+    {
+      "k": "MATT-ALCOCK",
+      "n": "MATT ALCOCK"
+    },
+    {
+      "k": "RICKY-NEWCOMBE",
+      "n": "RICKY NEWCOMBE"
+    },
+    {
+      "k": "DAVID-ELMES",
+      "n": "DAVID ELMES"
+    },
+    {
+      "k": "ALEX-MACDONALD",
+      "n": "ALEX MACDONALD"
+    },
+    {
+      "k": "STEVE-CHAPMAN",
+      "n": "STEVE CHAPMAN"
+    },
+    {
+      "k": "BARTEK-ZALEWSKI",
+      "n": "BARTEK ZALEWSKI"
+    },
+    {
+      "k": "TOMMY-HALL",
+      "n": "TOMMY HALL"
+    },
+    {
+      "k": "BEN-SMITH",
+      "n": "BEN SMITH"
+    },
+    {
+      "k": "FINN-MULCAHY",
+      "n": "FINN MULCAHY"
+    },
+    {
+      "k": "CHRISTOPHER-LEONARD",
+      "n": "CHRISTOPHER LEONARD"
+    },
+    {
+      "k": "RICHARD-MORSE",
+      "n": "RICHARD MORSE"
+    },
+    {
+      "k": "MIKE-DRISCOLL",
+      "n": "MIKE DRISCOLL"
+    },
+    {
+      "k": "NATHAN-STANMORE",
+      "n": "NATHAN STANMORE"
+    },
+    {
+      "k": "CHRIS-LAW",
+      "n": "CHRIS LAW"
+    },
+    {
+      "k": "CARSON-GUPPY",
+      "n": "CARSON GUPPY"
+    },
+    {
+      "k": "RICHARD-BODEL",
+      "n": "RICHARD BODEL"
+    },
+    {
+      "k": "NOAH-MCBRIDE",
+      "n": "NOAH MCBRIDE"
+    },
+    {
+      "k": "NICK-GOODALL",
+      "n": "NICK GOODALL"
+    },
+    {
+      "k": "MATT-DREWETT",
+      "n": "MATT DREWETT"
+    },
+    {
+      "k": "LEWIS-HOPKINS",
+      "n": "LEWIS HOPKINS"
+    },
+    {
+      "k": "PAVEL-TRELLA",
+      "n": "PAVEL TRELLA"
+    },
+    {
+      "k": "EUGENE-GALLEY",
+      "n": "EUGENE GALLEY"
+    },
+    {
+      "k": "RICHARD-WHITEFOOT",
+      "n": "RICHARD WHITEFOOT"
+    },
+    {
+      "k": "JAMES-MAGGS",
+      "n": "JAMES MAGGS"
+    },
+    {
+      "k": "JON-PAISLEY",
+      "n": "JON PAISLEY"
+    },
+    {
+      "k": "CHARLIE-SAUNDERS",
+      "n": "CHARLIE SAUNDERS"
+    },
+    {
+      "k": "MATTHEW-THOMPSON",
+      "n": "MATTHEW THOMPSON"
+    },
+    {
+      "k": "SENNE-PAUWELS",
+      "n": "SENNE PAUWELS"
+    },
+    {
+      "k": "ZAK-EDWARDS",
+      "n": "ZAK EDWARDS"
+    },
+    {
+      "k": "ALFIE-CASTLE",
+      "n": "ALFIE CASTLE"
+    },
+    {
+      "k": "MARK-GIAQUINTO",
+      "n": "MARK GIAQUINTO"
+    },
+    {
+      "k": "RUBEN-RUSSELL",
+      "n": "RUBEN RUSSELL"
+    },
+    {
+      "k": "MARTIN-OWEN",
+      "n": "MARTIN OWEN"
+    },
+    {
+      "k": "FINLEY-OLDFIELD",
+      "n": "FINLEY OLDFIELD"
+    },
+    {
+      "k": "CARL-O-CONNOR",
+      "n": "CARL O'CONNOR"
+    },
+    {
+      "k": "MATTHEW-HODGES",
+      "n": "MATTHEW HODGES"
+    },
+    {
+      "k": "DAN-PULLEY",
+      "n": "DAN PULLEY"
+    },
+    {
+      "k": "DARREN-TRELFA",
+      "n": "DARREN TRELFA"
+    },
+    {
+      "k": "RICHARD-HARRISON",
+      "n": "RICHARD HARRISON"
+    },
+    {
+      "k": "DANIEL-KOBBEVIK",
+      "n": "DANIEL KOBBEVIK"
+    },
+    {
+      "k": "MARCUS-KAERUP",
+      "n": "MARCUS KAERUP"
+    },
+    {
+      "k": "STEFAN-LIPPIATT",
+      "n": "STEFAN LIPPIATT"
+    },
+    {
+      "k": "MATT-MARTIN",
+      "n": "MATT MARTIN"
+    },
+    {
+      "k": "RICHARD-GREEN",
+      "n": "RICHARD GREEN"
+    },
+    {
+      "k": "JAMIE-DAVIES",
+      "n": "JAMIE DAVIES"
+    },
+    {
+      "k": "MATT-SUMPTER",
+      "n": "MATT SUMPTER"
+    }
+  ],
+  "raceById": {
+    "1065418": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive A-Main overall",
+      "r": "Main Events",
+      "m": "A",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_multi_main_result&id=1065418"
+    },
+    "1065983": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "4 Wheel Drive",
+      "n": "4 Wheel Drive A-Main overall",
+      "r": "Main Events",
+      "m": "A",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_multi_main_result&id=1065983"
+    },
+    "7269766": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive B-Main",
+      "r": "Main Events",
+      "m": "B",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269766"
+    },
+    "7269767": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive C-Main",
+      "r": "Main Events",
+      "m": "C",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269767"
+    },
+    "7269768": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive D-Main",
+      "r": "Main Events",
+      "m": "D",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269768"
+    },
+    "7269769": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive E-Main",
+      "r": "Main Events",
+      "m": "E",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269769"
+    },
+    "7269770": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive F-Main",
+      "r": "Main Events",
+      "m": "F",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269770"
+    },
+    "7269771": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive G-Main",
+      "r": "Main Events",
+      "m": "G",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269771"
+    },
+    "7269772": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive H-Main",
+      "r": "Main Events",
+      "m": "H",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269772"
+    },
+    "7269773": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive I-Main",
+      "r": "Main Events",
+      "m": "I",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269773"
+    },
+    "7269774": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive J-Main",
+      "r": "Main Events",
+      "m": "J",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269774"
+    },
+    "7269775": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive K-Main",
+      "r": "Main Events",
+      "m": "K",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269775"
+    },
+    "7269776": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive L-Main",
+      "r": "Main Events",
+      "m": "L",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269776"
+    },
+    "7269777": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "2 Wheel Drive",
+      "n": "2 Wheel Drive M-Main",
+      "r": "Main Events",
+      "m": "M",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269777"
+    },
+    "7269778": {
+      "e": "526216",
+      "d": "2026-12-05",
+      "c": "Vintage 2wd",
+      "n": "Vintage 2wd A-Main",
+      "r": "Main Events",
+      "m": "A",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7269778"
+    },
+    "7277547": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "Stadium Trucks",
+      "n": "Stadium Trucks A-Main",
+      "r": "Main Events",
+      "m": "A",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277547"
+    },
+    "7277548": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "Stadium Trucks",
+      "n": "Stadium Trucks B-Main",
+      "r": "Main Events",
+      "m": "B",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277548"
+    },
+    "7277552": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "4 Wheel Drive",
+      "n": "4 Wheel Drive B-Main",
+      "r": "Main Events",
+      "m": "B",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277552"
+    },
+    "7277553": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "4 Wheel Drive",
+      "n": "4 Wheel Drive C-Main",
+      "r": "Main Events",
+      "m": "C",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277553"
+    },
+    "7277554": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "4 Wheel Drive",
+      "n": "4 Wheel Drive D-Main",
+      "r": "Main Events",
+      "m": "D",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277554"
+    },
+    "7277555": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "4 Wheel Drive",
+      "n": "4 Wheel Drive E-Main",
+      "r": "Main Events",
+      "m": "E",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277555"
+    },
+    "7277556": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "4 Wheel Drive",
+      "n": "4 Wheel Drive F-Main",
+      "r": "Main Events",
+      "m": "F",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277556"
+    },
+    "7277557": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "4 Wheel Drive",
+      "n": "4 Wheel Drive G-Main",
+      "r": "Main Events",
+      "m": "G",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277557"
+    },
+    "7277558": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "4 Wheel Drive",
+      "n": "4 Wheel Drive H-Main",
+      "r": "Main Events",
+      "m": "H",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277558"
+    },
+    "7277559": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "Vintage 4wd",
+      "n": "Vintage 4wd A-Main",
+      "r": "Main Events",
+      "m": "A",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277559"
+    },
+    "7277560": {
+      "e": "526220",
+      "d": "2026-12-06",
+      "c": "Vintage 4wd",
+      "n": "Vintage 4wd B-Main",
+      "r": "Main Events",
+      "m": "B",
+      "f": true,
+      "u": "https://worksoprcc.liverc.com/results/?p=view_race_result&id=7277560"
+    }
+  },
+  "raceResults": [
+    [
+      "7269766",
+      "DANIEL-POLE",
+      1,
+      "16/5:08.549",
+      "",
+      "18.835"
+    ],
+    [
+      "7269766",
+      "AARON-NASH",
+      2,
+      "16/5:18.095",
+      "",
+      "19.821"
+    ],
+    [
+      "7269766",
+      "OLIVER-FROST",
+      3,
+      "15/5:01.087",
+      "",
+      "19.576"
+    ],
+    [
+      "7269778",
+      "CRAIG-DRESCHER",
+      1,
+      "14/5:17.353",
+      "",
+      "22.472"
+    ],
+    [
+      "7269778",
+      "RHYS-WARD",
+      2,
+      "13/5:14.799",
+      "",
+      "22.997"
+    ],
+    [
+      "7269778",
+      "GARETH-STANTON",
+      3,
+      "12/5:02.264",
+      "",
+      "23.682"
+    ],
+    [
+      "7269767",
+      "RHYS-WARD",
+      1,
+      "15/5:05.889",
+      "",
+      "19.975"
+    ],
+    [
+      "7269767",
+      "RHYS-TREWARTHA",
+      2,
+      "15/5:06.949",
+      "",
+      "19.698"
+    ],
+    [
+      "7269767",
+      "CRAIG-DRESCHER",
+      3,
+      "15/5:09.696",
+      "",
+      "20.085"
+    ],
+    [
+      "7269768",
+      "JAYDEN-RICHARDS",
+      1,
+      "15/5:04.213",
+      "",
+      "20.205"
+    ],
+    [
+      "7269768",
+      "CHRIS-GUNTER",
+      2,
+      "15/5:11.876",
+      "",
+      "20.200"
+    ],
+    [
+      "7269768",
+      "KAI-RICHARDS",
+      3,
+      "15/5:14.594",
+      "",
+      "20.053"
+    ],
+    [
+      "7269769",
+      "EWAN-MULCAHY",
+      1,
+      "15/5:10.927",
+      "",
+      "20.389"
+    ],
+    [
+      "7269769",
+      "DAVID-GIBSON",
+      2,
+      "15/5:20.838",
+      "",
+      "20.776"
+    ],
+    [
+      "7269769",
+      "BRETT-CASTLE",
+      3,
+      "14/5:03.421",
+      "",
+      "20.716"
+    ],
+    [
+      "7269770",
+      "DAVE-BELSTEN",
+      1,
+      "15/5:20.069",
+      "",
+      "20.581"
+    ],
+    [
+      "7269770",
+      "MATTY-BOX",
+      2,
+      "15/5:28.009",
+      "",
+      "20.915"
+    ],
+    [
+      "7269770",
+      "DAVID-BURTON",
+      3,
+      "14/5:05.740",
+      "",
+      "20.434"
+    ],
+    [
+      "7269771",
+      "LEE-CHARNOCK",
+      1,
+      "14/5:01.854",
+      "",
+      "21.439"
+    ],
+    [
+      "7269771",
+      "JASON-GREEN",
+      2,
+      "14/5:10.612",
+      "",
+      "21.729"
+    ],
+    [
+      "7269771",
+      "DAVID-BUENO",
+      3,
+      "14/5:12.212",
+      "",
+      "21.557"
+    ],
+    [
+      "7269772",
+      "MIKLOS-SZABADOS",
+      1,
+      "14/5:09.411",
+      "",
+      "21.860"
+    ],
+    [
+      "7269772",
+      "BOB-GELSTHARP",
+      2,
+      "14/5:12.657",
+      "",
+      "21.913"
+    ],
+    [
+      "7269772",
+      "CAMERON-FELTON",
+      3,
+      "14/5:14.189",
+      "",
+      "20.994"
+    ],
+    [
+      "7269773",
+      "JOEY-HOLDEN",
+      1,
+      "14/5:12.909",
+      "",
+      "21.899"
+    ],
+    [
+      "7269773",
+      "MATT-ALCOCK",
+      2,
+      "14/5:14.206",
+      "",
+      "21.503"
+    ],
+    [
+      "7269773",
+      "RICKY-NEWCOMBE",
+      3,
+      "14/5:22.484",
+      "",
+      "21.936"
+    ],
+    [
+      "7269774",
+      "DAVID-ELMES",
+      1,
+      "13/5:07.359",
+      "",
+      "22.306"
+    ],
+    [
+      "7269774",
+      "ALEX-MACDONALD",
+      2,
+      "13/5:10.506",
+      "",
+      "22.560"
+    ],
+    [
+      "7269774",
+      "STEVE-CHAPMAN",
+      3,
+      "13/5:11.001",
+      "",
+      "22.167"
+    ],
+    [
+      "1065418",
+      "BARTEK-ZALEWSKI",
+      1,
+      "2 pts",
+      "",
+      ""
+    ],
+    [
+      "1065418",
+      "TOMMY-HALL",
+      2,
+      "4 pts",
+      "",
+      ""
+    ],
+    [
+      "1065418",
+      "BEN-SMITH",
+      3,
+      "6 pts",
+      "",
+      ""
+    ],
+    [
+      "7269775",
+      "FINN-MULCAHY",
+      1,
+      "13/5:01.285",
+      "",
+      "21.654"
+    ],
+    [
+      "7269775",
+      "CHRISTOPHER-LEONARD",
+      2,
+      "13/5:08.488",
+      "",
+      "22.266"
+    ],
+    [
+      "7269775",
+      "RICHARD-MORSE",
+      3,
+      "13/5:09.795",
+      "",
+      "21.587"
+    ],
+    [
+      "7269776",
+      "MIKE-DRISCOLL",
+      1,
+      "13/5:10.271",
+      "",
+      "23.401"
+    ],
+    [
+      "7269776",
+      "NATHAN-STANMORE",
+      2,
+      "13/5:24.149",
+      "",
+      "18.867"
+    ],
+    [
+      "7269776",
+      "CHRIS-LAW",
+      3,
+      "12/5:00.304",
+      "",
+      "22.791"
+    ],
+    [
+      "7269777",
+      "CARSON-GUPPY",
+      1,
+      "13/5:28.011",
+      "",
+      "23.366"
+    ],
+    [
+      "7269777",
+      "RICHARD-BODEL",
+      2,
+      "11/5:10.764",
+      "",
+      "25.466"
+    ],
+    [
+      "7269777",
+      "NOAH-MCBRIDE",
+      3,
+      "10/5:20.271",
+      "",
+      "27.829"
+    ],
+    [
+      "7277559",
+      "NICK-GOODALL",
+      1,
+      "14/5:10.753",
+      "",
+      "22.282"
+    ],
+    [
+      "7277559",
+      "MATT-DREWETT",
+      2,
+      "14/5:16.998",
+      "",
+      "22.018"
+    ],
+    [
+      "7277559",
+      "CRAIG-DRESCHER",
+      3,
+      "13/5:02.799",
+      "",
+      "22.608"
+    ],
+    [
+      "7277547",
+      "LEWIS-HOPKINS",
+      1,
+      "15/5:11.247",
+      "",
+      "20.471"
+    ],
+    [
+      "7277547",
+      "PAVEL-TRELLA",
+      2,
+      "15/5:17.856",
+      "",
+      "20.956"
+    ],
+    [
+      "7277547",
+      "EUGENE-GALLEY",
+      3,
+      "15/5:19.796",
+      "",
+      "21.170"
+    ],
+    [
+      "7277560",
+      "RICHARD-WHITEFOOT",
+      1,
+      "12/5:17.704",
+      "",
+      "26.217"
+    ],
+    [
+      "7277560",
+      "JAMES-MAGGS",
+      2,
+      "11/5:10.261",
+      "",
+      "26.766"
+    ],
+    [
+      "7277560",
+      "JON-PAISLEY",
+      3,
+      "9/5:19.713",
+      "",
+      "31.206"
+    ],
+    [
+      "7277552",
+      "CHARLIE-SAUNDERS",
+      1,
+      "16/5:04.100",
+      "",
+      "18.660"
+    ],
+    [
+      "7277552",
+      "MATTHEW-THOMPSON",
+      2,
+      "16/5:09.499",
+      "",
+      "19.176"
+    ],
+    [
+      "7277552",
+      "SENNE-PAUWELS",
+      3,
+      "16/5:12.399",
+      "",
+      "18.494"
+    ],
+    [
+      "7277553",
+      "ZAK-EDWARDS",
+      1,
+      "16/5:17.294",
+      "",
+      "19.665"
+    ],
+    [
+      "7277553",
+      "ALFIE-CASTLE",
+      2,
+      "15/5:01.643",
+      "",
+      "19.663"
+    ],
+    [
+      "7277553",
+      "MARK-GIAQUINTO",
+      3,
+      "15/5:03.365",
+      "",
+      "20.077"
+    ],
+    [
+      "7277554",
+      "CHRIS-GUNTER",
+      1,
+      "15/5:08.025",
+      "",
+      "20.141"
+    ],
+    [
+      "7277554",
+      "RUBEN-RUSSELL",
+      2,
+      "15/5:10.192",
+      "",
+      "20.432"
+    ],
+    [
+      "7277554",
+      "MARTIN-OWEN",
+      3,
+      "14/5:01.364",
+      "",
+      "20.822"
+    ],
+    [
+      "7277555",
+      "LEE-CHARNOCK",
+      1,
+      "14/5:01.690",
+      "",
+      "21.014"
+    ],
+    [
+      "7277555",
+      "JASON-GREEN",
+      2,
+      "14/5:04.001",
+      "",
+      "20.821"
+    ],
+    [
+      "7277555",
+      "EWAN-MULCAHY",
+      3,
+      "14/5:05.354",
+      "",
+      "20.728"
+    ],
+    [
+      "7277556",
+      "FINLEY-OLDFIELD",
+      1,
+      "14/5:02.910",
+      "",
+      "21.382"
+    ],
+    [
+      "7277556",
+      "CARL-O-CONNOR",
+      2,
+      "14/5:06.003",
+      "",
+      "21.628"
+    ],
+    [
+      "7277556",
+      "MATTHEW-HODGES",
+      3,
+      "14/5:10.750",
+      "",
+      "21.047"
+    ],
+    [
+      "7277557",
+      "DAN-PULLEY",
+      1,
+      "14/5:07.097",
+      "",
+      "21.113"
+    ],
+    [
+      "7277557",
+      "DARREN-TRELFA",
+      2,
+      "14/5:13.165",
+      "",
+      "21.293"
+    ],
+    [
+      "7277557",
+      "RICHARD-HARRISON",
+      3,
+      "13/5:01.534",
+      "",
+      "22.493"
+    ],
+    [
+      "1065983",
+      "BARTEK-ZALEWSKI",
+      1,
+      "2 pts",
+      "",
+      ""
+    ],
+    [
+      "1065983",
+      "DANIEL-KOBBEVIK",
+      2,
+      "3 pts",
+      "",
+      ""
+    ],
+    [
+      "1065983",
+      "MARCUS-KAERUP",
+      3,
+      "5 pts",
+      "",
+      ""
+    ],
+    [
+      "7277558",
+      "STEFAN-LIPPIATT",
+      1,
+      "13/5:00.228",
+      "",
+      "22.036"
+    ],
+    [
+      "7277558",
+      "JON-PAISLEY",
+      2,
+      "13/5:11.828",
+      "",
+      "22.851"
+    ],
+    [
+      "7277558",
+      "MATT-MARTIN",
+      3,
+      "13/5:24.690",
+      "",
+      "22.805"
+    ],
+    [
+      "7277548",
+      "RICHARD-GREEN",
+      1,
+      "13/5:19.225",
+      "",
+      "23.294"
+    ],
+    [
+      "7277548",
+      "JAMIE-DAVIES",
+      2,
+      "13/5:23.025",
+      "",
+      "23.199"
+    ],
+    [
+      "7277548",
+      "MATT-SUMPTER",
+      3,
+      "12/5:00.577",
+      "",
+      "24.094"
+    ]
+  ]
+}
