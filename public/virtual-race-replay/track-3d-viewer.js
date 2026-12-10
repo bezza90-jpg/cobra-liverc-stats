@@ -434,6 +434,8 @@ class Viewer{
     const shellColours={
       'front-accent':[body,body,third,secondary,accent],
       'rear-accent':[accent,secondary,third,body,body],
+      'rear-wing':[body,body,body,body,body],
+      'rear-panel':[accent,accent,body,body,body],
       'top-accent':[body,third,accent,secondary,body],
       'lower-accent':[third,body,body,secondary,accent],
       mixed:[body,accent,secondary,third,body]
@@ -441,7 +443,8 @@ class Viewer{
     for(let i=0;i<sections.length-1;i++){
       let [fa,wa,ua]=sections[i],[fb,wb,ub]=sections[i+1];
       const shellColour=shellColours[i];quad([[fa,-wa,ua],[fb,-wb,ub],[fb,wb,ub],[fa,wa,ua]],shellColour,'car-shell');
-      let leftPanel=i%2?third:shellColours[i],rightPanel=i%2?accent:shellColours[i];
+      const rearOnly=layout==='rear-wing'||layout==='rear-panel';
+      let leftPanel=i%2&&!rearOnly?third:shellColour,rightPanel=i%2&&!rearOnly?accent:shellColour;
       quad([[fa,-wa,-.58],[fb,-wb,-.58],[fb,-wb,ub],[fa,-wa,ua]],colour(leftPanel,.82),'car-shell');
       quad([[fa,wa,-.58],[fa,wa,ua],[fb,wb,ub],[fb,wb,-.58]],colour(rightPanel,.9),'car-shell');
     }
