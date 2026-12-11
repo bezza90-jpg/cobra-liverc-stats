@@ -1,4 +1,4 @@
-import './car-image-zoom.js';
+import {openZoom as showPreview} from './car-image-zoom.js';
 const allowedAvatar = /^assets\/(?:car-avatars\/[A-Z0-9_-]+|matt-hodges-car)\.png$/;
 let catalogue;
 
@@ -64,6 +64,13 @@ export async function hydrateResultAvatars(root = document) {
     image.setAttribute('role', 'button');
     image.setAttribute('aria-label', 'Enlarge car avatar');
     image.title = 'Enlarge car avatar';
+    image.addEventListener('click', event => { event.stopPropagation(); showPreview(image); });
+    image.addEventListener('keydown', event => {
+      if (!['Enter', ' '].includes(event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      showPreview(image);
+    });
     image.addEventListener('error', () => {
       if (image.dataset.fallback) { image.src = image.dataset.fallback; delete image.dataset.fallback; }
       else image.remove();

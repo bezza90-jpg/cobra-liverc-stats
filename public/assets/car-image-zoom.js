@@ -14,7 +14,7 @@ function closeZoom() {
   enlarged = owner = undefined;
 }
 
-function openZoom(image) {
+export function openZoom(image) {
   if (!image || image === owner) return;
   closeZoom();
   const box = image.getBoundingClientRect();
