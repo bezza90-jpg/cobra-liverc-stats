@@ -1,6 +1,5 @@
 const PUBLIC_ENTRIES_URL='https://grand-prix-wales-entries.bezza90.chatgpt.site/api/public-entries';
 const GPW_HEAT_LIMITS=Object.freeze({'2WD':144,'4WD':96,'2WD Vintage':12,'4WD Vintage':24,'Stadium Trucks':24});
-let entryAvatarPreview;
 let confirmedEntries=[];
 
 let confirmedAvatarManifest={};
@@ -25,10 +24,6 @@ const driverAvatarKey=name=>{const key=String(name||'').normalize('NFKD').replac
 const avatarClassName=className=>({'2WD':'2-Wheel Drive Buggy','4WD':'4-Wheel Drive Buggy','2WD Vintage':'Vintage','4WD Vintage':'Vintage','Stadium Trucks':'Trucks'}[className]||'default');
 const avatarThumbnailPath=path=>String(path||'').replace(/^assets\/car-avatars\//,'assets/car-avatar-thumbnails/').replace(/\.[^.]+$/,'.webp');
 const avatarHtml=(entry,manifest)=>{const avatar=manifest?.[driverAvatarKey(entry.name)],path=typeof avatar==='string'?avatar:avatar?.[avatarClassName(entry.className)]||avatar?.default;if(typeof path!=='string'||!path.startsWith('assets/'))return'<span class="entry-avatar-cell" aria-hidden="true"></span>';const thumbnail=avatarThumbnailPath(path);return '<span class="entry-avatar-cell"><img class="entry-avatar" src="../'+escapeHtml(thumbnail)+'" data-full-src="../'+escapeHtml(path)+'" alt="'+escapeHtml(entry.name)+' car avatar" loading="lazy" decoding="async" tabindex="0" role="button" aria-label="Enlarge '+escapeHtml(entry.name)+' car avatar" title="Enlarge car avatar"></span>'};
-const ensureEntryAvatarPreview=()=>{if(entryAvatarPreview)return entryAvatarPreview;entryAvatarPreview=document.createElement('img');entryAvatarPreview.className='entry-avatar-preview';entryAvatarPreview.alt='';entryAvatarPreview.hidden=true;document.body.append(entryAvatarPreview);return entryAvatarPreview};
-const showEntryAvatarPreview=image=>{const preview=ensureEntryAvatarPreview(),rect=image.getBoundingClientRect(),width=Math.min(260,window.innerWidth-24),height=window.innerWidth<=680?140:170,fullSrc=image.dataset.fullSrc||image.currentSrc||image.src;if(preview.src!==new URL(fullSrc,location.href).href)preview.src=fullSrc;preview.style.width=`${width}px`;preview.style.height=`${height}px`;preview.style.left=`${Math.max(12,Math.min(window.innerWidth-width-12,rect.left+rect.width/2-width/2))}px`;preview.style.top=`${rect.bottom+height+12<window.innerHeight?rect.bottom+8:Math.max(12,rect.top-height-8)}px`;preview.hidden=false};
-const hideEntryAvatarPreview=()=>{if(entryAvatarPreview)entryAvatarPreview.hidden=true};
-const hydrateEntryAvatarPreviews=root=>root.querySelectorAll('.entry-avatar').forEach(image=>{image.addEventListener('pointerenter',()=>showEntryAvatarPreview(image));image.addEventListener('pointerleave',hideEntryAvatarPreview);image.addEventListener('focus',()=>showEntryAvatarPreview(image));image.addEventListener('blur',hideEntryAvatarPreview);image.addEventListener('click',event=>{event.stopPropagation();showEntryAvatarPreview(image)});image.addEventListener('keydown',event=>{if(!['Enter',' '].includes(event.key))return;event.preventDefault();event.stopPropagation();showEntryAvatarPreview(image)})});
 const orderPosts=(posts,preferredOrder)=>{const priorities=new Map((Array.isArray(preferredOrder)?preferredOrder:[]).map((name,index)=>[String(name).trim().toLocaleLowerCase(),index]));return posts.map((post,index)=>({post,index,priority:priorities.get(String(post?.driverName||'').trim().toLocaleLowerCase())})).sort((a,b)=>{const aRank=a.priority??Number.MAX_SAFE_INTEGER,bRank=b.priority??Number.MAX_SAFE_INTEGER;return aRank-bRank||a.index-b.index}).map(item=>item.post)};
 const capacityPosition=(entries,remaining)=>Number.isFinite(remaining)&&remaining>=0&&entries+remaining>0?Math.max(0,Math.min(100,Math.round(entries/(entries+remaining)*100))):null;
 const capacityColour=position=>{const stops=position<=70?[[115,215,45],[240,199,53],position/70]:[[240,199,53],[223,21,33],(position-70)/30];const colour=stops[0].map((value,index)=>Math.round(value+(stops[1][index]-value)*stops[2]));return 'rgb('+colour.join(',')+')'};
@@ -61,7 +56,11 @@ function renderConfirmedEntries(){
   if(status)status.textContent=filtering?(entries.length?entries.length+' matching class '+(entries.length===1?'entry':'entries')+'.':'No confirmed entries match these filters.'):'';
   const cards=[...classes.querySelectorAll('details.entry-class-card')];
   cards.forEach(card=>card.querySelector('summary')?.addEventListener('click',event=>{event.preventDefault();const nextOpen=!card.open;if(window.matchMedia('(max-width:760px)').matches){cards.forEach(item=>{item.open=item===card?nextOpen:false});return}cards.forEach(item=>{item.open=nextOpen})}));
-  hydrateEntryAvatarPreviews(classes);
+  classes.onkeydown = event => {
+    if (!event.target.matches('.entry-avatar') || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    event.target.click();
+  };
 }
 
 function populateConfirmedEntryFilters(){
