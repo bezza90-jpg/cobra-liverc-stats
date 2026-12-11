@@ -1,4 +1,12 @@
-import { resultAvatarPath } from '/assets/result-avatars.js';
+import { enableAvatarPreview, resultAvatarPath } from '/assets/result-avatars.js?v=series-preview';
+
+function preparePreview(image) {
+  const filename = image.getAttribute('src').split('/').pop().replace(/\.webp$/, '.png');
+  image.dataset.previewSrc = filename === 'matt-hodges-car.png' ? '/assets/' + filename : '/assets/car-avatars/' + filename;
+  enableAvatarPreview(image);
+}
+
+document.querySelectorAll('td[data-driver] img').forEach(preparePreview);
 
 async function refreshAvatars() {
   const response = await fetch('/data/car-avatars.json', { cache: 'no-cache' });
@@ -20,6 +28,7 @@ async function refreshAvatars() {
     image.alt = 'Car avatar';
     image.onerror = () => { image.onerror = null; image.src = '/' + path; };
     image.src = thumb;
+    preparePreview(image);
     cell.replaceChildren(image);
   }
 }
