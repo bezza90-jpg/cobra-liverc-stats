@@ -1,3 +1,4 @@
+import './car-image-zoom.js';
 if (window.self !== window.top) document.documentElement.classList.add('cobra-embedded');
 export function initSiteHeader(shell = document.querySelector('.cobra-site-header')) {
 if (!shell || shell.dataset.initialized) return;

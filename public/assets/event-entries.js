@@ -1,3 +1,4 @@
+import './car-image-zoom.js';
 import {addReserveActions} from './event-reserves.js';
 import {entriesForMeeting,applyConfirmedChassis} from './event-entry-merge.js?v=20261019-capacity-live';
 import {eventSpaces} from './event-capacity.js?v=20261029-filled-reserves';
@@ -230,21 +231,7 @@ function render(root, data, capacity = {}, calendar = {}, avatars = {}, revision
   label.append(picker);savedControls.append(label,remember,mine,all,forget,message);content.append(savedControls);
 
   const classes = element('div', 'event-entry-classes');
-  const avatarPreview = element('img', 'event-entry-avatar-preview');
-  avatarPreview.alt = '';
-  avatarPreview.hidden = true;
-  content.append(avatarPreview);
-  const showAvatarPreview = image => {
-    const rect = image.getBoundingClientRect();
-    const width = Math.min(260, window.innerWidth - 24);
-    const height = 170;
-    avatarPreview.src = image.currentSrc || image.src;
-    avatarPreview.style.width = `${width}px`;
-    avatarPreview.style.left = `${Math.max(12, Math.min(window.innerWidth - width - 12, rect.left + rect.width / 2 - width / 2))}px`;
-    avatarPreview.style.top = `${rect.bottom + height + 12 < window.innerHeight ? rect.bottom + 8 : Math.max(12, rect.top - height - 8)}px`;
-    avatarPreview.hidden = false;
-  };
-  const hideAvatarPreview = () => { avatarPreview.hidden = true; };
+
   const groups = new Map();
   for (const entry of data.entries) {
     const name = currentEventPage && /^(junior|juniors|junior racers)$/i.test(entry.className) ? 'Junior Racers' : entry.className;
@@ -343,15 +330,10 @@ function render(root, data, capacity = {}, calendar = {}, avatars = {}, revision
         image.height = 32;
         image.tabIndex = 0;
         image.title = `Enlarge ${entry.driverName}'s car avatar`;
-        image.addEventListener('pointerenter', () => showAvatarPreview(image));
-        image.addEventListener('pointerleave', hideAvatarPreview);
-        image.addEventListener('focus', () => showAvatarPreview(image));
-        image.addEventListener('blur', hideAvatarPreview);
         image.addEventListener('error', () => {
           if (image.dataset.fallback) {
             image.src = image.dataset.fallback;
             delete image.dataset.fallback;
-            if (!avatarPreview.hidden) avatarPreview.src = image.src;
           } else image.remove();
         });
         avatarCell.append(image);

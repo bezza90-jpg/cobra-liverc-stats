@@ -1,3 +1,4 @@
+import './car-image-zoom.js';
 import {fitAvatarImage} from './avatar-loader.js';
 const classOrder = ['2-Wheel Drive Buggy', '4-Wheel Drive Buggy', 'Trucks', 'Vintage', 'Junior Racers', 'default'];
 function imagesFor(entry) {
@@ -24,52 +25,6 @@ function fitDisplayedCar(image) {
   const fitted = fitAvatarImage(image);
   if (fitted !== image.src) image.src = fitted;
 }
-// One shared preview avoids clipping by gallery cards or the viewport edges.
-const preview = element('div', 'car-avatar-preview');
-preview.hidden = true;
-preview.setAttribute('role', 'tooltip');
-preview.id = 'carAvatarPreview';
-const previewClose = element('button', 'car-avatar-preview-close', 'Close');
-previewClose.type = 'button';
-previewClose.setAttribute('aria-label', 'Close enlarged car image');
-const previewImage = element('img');
-previewImage.addEventListener('load', () => fitDisplayedCar(previewImage));
-const previewCaption = element('p');
-preview.append(previewClose, previewImage, previewCaption);
-document.body.append(preview);
-let previewOwner = null;
-function hidePreview() {
-  if (previewOwner) previewOwner.removeAttribute('aria-describedby');
-  previewOwner = null;
-  preview.hidden = true;
-}
-function showPreview(button, image) {
-  hidePreview();
-  previewOwner = button;
-  button.setAttribute('aria-describedby', preview.id);
-  previewImage.src = image.dataset.fullSrc || image.src;
-  previewImage.alt = image.alt;
-  previewCaption.textContent = image.alt;
-  preview.hidden = false;
-  const rect = button.getBoundingClientRect();
-  const box = preview.getBoundingClientRect();
-  const margin = 12;
-  const left = Math.max(margin, Math.min(innerWidth - box.width - margin, rect.left + rect.width / 2 - box.width / 2));
-  const below = rect.bottom + margin;
-  const top = below + box.height <= innerHeight - margin ? below : Math.max(margin, rect.top - box.height - margin);
-  preview.style.left = left + 'px';
-  preview.style.top = top + 'px';
-}
-document.addEventListener('keydown', event => { if (event.key === 'Escape') hidePreview(); });
-document.addEventListener('pointerdown', event => { if (previewOwner && !previewOwner.contains(event.target)) hidePreview(); });
-previewClose.addEventListener('click', hidePreview);
-// Embedded mobile pages can scroll an ancestor rather than the window itself.
-// Capture every scroll/touch gesture so an old preview cannot remain over later rows.
-document.addEventListener('scroll', hidePreview, {capture:true, passive:true});
-document.addEventListener('touchmove', hidePreview, {passive:true});
-window.addEventListener('scroll', hidePreview, {capture:true, passive:true});
-window.addEventListener('resize', hidePreview);
-window.addEventListener('pagehide', hidePreview);
 async function initialise() {
   const status = document.getElementById('galleryStatus');
   try {
@@ -110,7 +65,6 @@ async function initialise() {
       .sort((a,b) => Number(Boolean(b.images.length)) - Number(Boolean(a.images.length)) || a.n.localeCompare(b.n, 'en-GB'));
     const search = document.getElementById('driverSearch');
     const render = () => {
-    hidePreview();
     const query = search.value.trim().toLocaleLowerCase('en-GB');
     const matches = query ? drivers.filter(driver => driver.n.toLocaleLowerCase('en-GB').includes(query)) : drivers.filter(driver => driver.images.length);
     const fragment = document.createDocumentFragment();
@@ -146,7 +100,6 @@ async function initialise() {
                 image.src = image.dataset.fullSrc;
                 return;
               }
-              if (previewOwner === zoomButton) hidePreview();
               zoomButton.disabled = true;
               image.replaceWith(element('p', 'car-image-unavailable', 'Image unavailable'));
             }, { once: true });
@@ -154,11 +107,6 @@ async function initialise() {
             zoomButton.type = 'button';
             zoomButton.setAttribute('aria-label', 'Enlarge ' + image.alt);
             zoomButton.append(image);
-            zoomButton.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') showPreview(zoomButton, image); });
-            zoomButton.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && document.activeElement !== zoomButton) hidePreview(); });
-            zoomButton.addEventListener('focus', () => showPreview(zoomButton, image));
-            zoomButton.addEventListener('blur', hidePreview);
-            zoomButton.addEventListener('click', () => showPreview(zoomButton, image));
             figure.append(zoomButton, element('figcaption', '', label));
             cars.append(figure);
           }

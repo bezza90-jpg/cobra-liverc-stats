@@ -6,7 +6,7 @@
 }
 .gpw-hero-logos img { display: block; height: auto; object-fit: contain; margin: 0; }
 .gpw-hero-logos .gpw-hero-mark { width: min(250px, 47vw); }
-.gpw-hero-logos .mk-hero-mark { width: min(132px, 23vw); border-radius: 50%; }
+.gpw-hero-logos .mk-hero-mark { width: min(160px, 28vw); border-radius: 50%; }
 .series-landscape {
   position: relative;
   overflow: hidden;

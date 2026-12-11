@@ -88,6 +88,7 @@ async function renderProfileAvatar(driverKey) {
     const figure = document.createElement('figure');
     const label = classLabels[className] || (className === 'default' ? 'Car avatar' : className);
     const photo = document.createElement('img');
+    photo.dataset.carZoom = ''; photo.tabIndex = 0;
     photo.src = displaySrc || image.src; photo.decoding = 'async';
     photo.alt = `${state.data?.driverByKey?.[driverKey] || 'Driver'} — ${label}`;
     const caption = document.createElement('figcaption'); caption.textContent = label;
