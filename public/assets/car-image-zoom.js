@@ -4,7 +4,7 @@ let owner;
 let enlarged;
 
 function carAt(target) {
-  if (!(target instanceof Element)) return;
+  if (!(target instanceof Element) || target.closest('.car-avatar-zoom, .car-avatar-preview')) return;
   const image = target.matches(carSelector) ? target : target.closest('.car-avatar-zoom')?.querySelector('img');
   if (image && image !== enlarged && !(location.pathname.includes('/mkgpw-series/') && image.closest('td[data-driver]'))) return image;
 }
