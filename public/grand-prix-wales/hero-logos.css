@@ -1,0 +1,27 @@
+.gpw-hero-logos {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 72px);
+  margin-bottom: 16px;
+}
+.gpw-hero-logos img { display: block; height: auto; object-fit: contain; margin: 0; }
+.gpw-hero-logos .gpw-hero-mark { width: min(250px, 47vw); }
+.gpw-hero-logos .mk-hero-mark { width: min(132px, 23vw); border-radius: 50%; }
+.series-landscape {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(32px, 4vw, 54px) clamp(20px, 7vw, 110px);
+  background: linear-gradient(90deg,rgba(7,19,13,.93),rgba(7,19,13,.84)), url("assets/welsh-valley-background.webp") center / cover;
+  color: #fff;
+  border-bottom: 3px solid #008700;
+}
+.series-landscape-inner { position: relative; z-index: 1; max-width: 1120px; margin: auto; }
+.series-landscape h1 { max-width: 900px; font-size: clamp(42px,6vw,74px); line-height: .95; letter-spacing: -.05em; }
+.series-landscape p { color: #e0e6e2; }
+.series-landscape .series-kicker { color: #ff5363; font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; margin: 18px 0; }
+.series-sheep { position: absolute; right: 3vw; bottom: 10px; width: clamp(78px,10vw,150px); pointer-events: none; }
+.series-scoring .series-badge { float: right; margin: 0 0 4px 18px; }
+@media (max-width: 640px) {
+  .series-landscape { background-position: 40% center; }
+  .series-landscape-inner > p:last-child { padding-right: 65px; }
+}
