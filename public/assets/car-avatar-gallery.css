@@ -25,3 +25,4 @@
 .car-avatar-preview p { margin:10px 0 0; font-size:.9rem; font-weight:700; text-align:center; color:#173b23; }
 .car-avatar-preview-close { position:absolute; top:8px; right:8px; min-height:30px; padding:4px 10px; border:1px solid #067b14; border-radius:999px; background:#fff; color:#067b14; font:700 .78rem/1 sans-serif; cursor:pointer; }
 .car-avatar-preview-close:hover,.car-avatar-preview-close:focus-visible { background:#067b14; color:#fff; }
+@media (hover:hover) { .car-avatar-preview { pointer-events:none; } .car-avatar-preview-close { pointer-events:auto; } }
