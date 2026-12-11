@@ -19,7 +19,7 @@ export function openZoom(image) {
   closeZoom();
   const box = image.getBoundingClientRect();
   if (!box.width || !box.height) return;
-  const scale = Math.min(3.85, (innerWidth - 16) / box.width, (innerHeight - 16) / box.height);
+  const scale = Math.min(4.62, (innerWidth - 16) / box.width, (innerHeight - 16) / box.height);
   const width = box.width * scale, height = box.height * scale;
   const left = Math.max(8, Math.min(innerWidth - width - 8, box.left + (box.width - width) / 2));
   const top = Math.max(8, Math.min(innerHeight - height - 8, box.top + (box.height - height) / 2));
