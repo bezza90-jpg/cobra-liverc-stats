@@ -1,12 +1,21 @@
-import { enableAvatarPreview, resultAvatarPath } from '/assets/result-avatars.js?v=series-preview';
+import { resultAvatarPath } from '/assets/result-avatars.js';
 
-function preparePreview(image) {
-  const filename = image.getAttribute('src').split('/').pop().replace(/\.webp$/, '.png');
-  image.dataset.previewSrc = filename === 'matt-hodges-car.png' ? '/assets/' + filename : '/assets/car-avatars/' + filename;
-  enableAvatarPreview(image);
+function prepareZoom(image) {
+  image.tabIndex = 0;
+  const original = image.getAttribute('src').replace('/car-avatar-thumbnails/', '/car-avatars/').replace(/\.webp$/, '.png').replace('/car-avatars/matt-hodges-car.png', '/matt-hodges-car.png');
+  function sharpen() {
+    if (image.src !== new URL(original, document.baseURI).href) {
+      const full = new Image();
+      full.onload = () => { image.src = original; };
+      full.src = original;
+    }
+    image.removeEventListener('pointerenter', sharpen);
+    image.removeEventListener('focus', sharpen);
+  }
+  image.addEventListener('pointerenter', sharpen);
+  image.addEventListener('focus', sharpen);
 }
-
-document.querySelectorAll('td[data-driver] img').forEach(preparePreview);
+document.querySelectorAll('td[data-driver] img').forEach(prepareZoom);
 
 async function refreshAvatars() {
   const response = await fetch('/data/car-avatars.json', { cache: 'no-cache' });
@@ -28,7 +37,7 @@ async function refreshAvatars() {
     image.alt = 'Car avatar';
     image.onerror = () => { image.onerror = null; image.src = '/' + path; };
     image.src = thumb;
-    preparePreview(image);
+    prepareZoom(image);
     cell.replaceChildren(image);
   }
 }
