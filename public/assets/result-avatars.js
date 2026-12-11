@@ -63,7 +63,6 @@ export async function hydrateResultAvatars(root = document) {
     image.tabIndex = 0;
     image.setAttribute('role', 'button');
     image.setAttribute('aria-label', 'Enlarge car avatar');
-    image.title = 'Enlarge car avatar';
     image.addEventListener('click', event => { event.stopPropagation(); showPreview(image); });
     image.addEventListener('keydown', event => {
       if (!['Enter', ' '].includes(event.key)) return;

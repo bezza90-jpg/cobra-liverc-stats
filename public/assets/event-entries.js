@@ -329,7 +329,7 @@ function render(root, data, capacity = {}, calendar = {}, avatars = {}, revision
         image.width = 52;
         image.height = 32;
         image.tabIndex = 0;
-        image.title = `Enlarge ${entry.driverName}'s car avatar`;
+        image.setAttribute('aria-label', `Enlarge ${entry.driverName}'s car avatar`);
         image.addEventListener('error', () => {
           if (image.dataset.fallback) {
             image.src = image.dataset.fallback;
