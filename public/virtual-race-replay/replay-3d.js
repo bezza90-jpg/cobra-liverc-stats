@@ -30,7 +30,7 @@ if(galleryFlyoverMode){
 let eventId=params.get('event')||'',catalogEvents=[],eventData,design,avatarManifest={},raceVideos=[],viewer,race,drivers=[],pace,lift,lifts={},surfaceLifts={},retiredSlots=new Map(),time=0,duration=0,playing=false,last=0,frame=0;
 const avatarColourCache=new Map();
 
-async function json(url){const response=await fetch(url);if(!response.ok)throw Error(`Could not load ${url}`);return response.json();}
+async function json(url){const response=await fetch(url,{cache:'no-cache'});if(!response.ok)throw Error(`Could not load ${url}`);return response.json();}
 async function loadDesign(){
   if(gpw){
     const [layout, {trunking, hoses}] = await Promise.all([
@@ -374,6 +374,11 @@ async function loadRace(id){
 async function start(){
   try{
     const [catalog,manifest,trackGallery]=await Promise.all([json(gpw?`gpw/catalog.json?refresh=${Math.floor(Date.now()/300000)}`:'catalog.json'),json('../data/car-avatars.json').catch(()=>({})),json('../data/track-gallery.json').catch(()=>({events:{}}))]);avatarManifest=manifest;catalogEvents=Array.isArray(catalog.events)?catalog.events:[];
+    // Printed and emailed preview URLs outlive the planned gallery entry.
+    if(trackOnlyMode && eventId.startsWith('planned-')){
+      const mapped=trackGallery.plannedAliases?.[eventId];
+      if(mapped && catalogEvents.some(item=>String(item.id)===mapped))eventId=mapped;
+    }
     if(trackOnlyMode&&!catalogEvents.some(item=>String(item.id)===String(eventId))){const pending=trackGallery.events?.[eventId];if(pending?.showInArchive&&trackGallery.flyoverEvents?.includes(String(eventId)))catalogEvents.unshift({id:eventId,name:pending.name,date:pending.date,planned:true});}
     if(eventId&&!catalogEvents.some(item=>String(item.id)===String(eventId)))throw Error('No recorded races are available for this event yet. Open its Track Gallery layout instead.');
     const requestedRace=params.get('race'),selectedEvent=catalogEvents.find(item=>String(item.id)===String(eventId))||catalogEvents.find(item=>String(item.id)===String(catalog.raceEvents?.[requestedRace]))||catalogEvents[0];if(!selectedEvent)throw Error('No 3D replay events are available.');eventId=String(selectedEvent.id);

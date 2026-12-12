@@ -4,7 +4,7 @@ const html=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 export async function syncApprovedTracks(root=defaultRoot){
  const pub=path.join(root,'public'),base=path.join(pub,'virtual-race-replay'),file=path.join(pub,'data/approved-track-assignments.json');let approved;try{approved=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code==='ENOENT')return 0;throw e;}
  const [catalog,plans,gallery,template]=await Promise.all([fs.readFile(path.join(base,'catalog.json'),'utf8').then(JSON.parse),fs.readFile(path.join(base,'track-plans.json'),'utf8').then(JSON.parse),fs.readFile(path.join(pub,'data/track-gallery.json'),'utf8').then(JSON.parse),fs.readFile(path.join(base,'sword-round-2-2026-11-01-flyover.html'),'utf8')]);
- gallery.events||={};gallery.flyoverEvents||=[];let count=0;
+ gallery.events||={};gallery.plannedAliases={};gallery.flyoverEvents||=[];let count=0;
  for(const record of approved.assignments||[]){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(record.eventDate)||!/^planned-[a-f0-9-]{36}$/i.test(record.trackId)||record.designPath!=='virtual-race-replay/designs/'+record.trackId+'.json'||record.imagePath!=='track-photos/'+record.trackId+'/presentation.png')throw Error('Approved track assignment contains invalid paths or date.');
   const design=JSON.parse(await fs.readFile(path.join(pub,record.designPath),'utf8'));await fs.access(path.join(pub,record.imagePath));if(!record.approvedAt||!design.points?.length||!record.plan?.presentation||record.plan.date!==record.eventDate)throw Error('Approved track package is incomplete.');
@@ -16,6 +16,7 @@ export async function syncApprovedTracks(root=defaultRoot){
    await fs.writeFile(path.join(base,flyover),page);await fs.writeFile(path.join(base,explore),page.replace('data-track-mode="flyover"','data-track-mode="explore"'));
    gallery.events[id]={...(gallery.events[id]||{}),name:event.name,date:record.eventDate,showInArchive:true,designImage:'../'+record.imagePath,flyoverUrl:'../virtual-race-replay/'+flyover,exploreUrl:'../virtual-race-replay/'+explore};if(!gallery.flyoverEvents.includes(id))gallery.flyoverEvents.push(id);count++;
   }
+  if(matches.length===1)gallery.plannedAliases[record.trackId]=String(matches[0].id);
   if(matches.length){delete gallery.events[record.trackId];gallery.flyoverEvents=gallery.flyoverEvents.filter(id=>id!==record.trackId);}
  }
  await fs.writeFile(path.join(base,'track-plans.json'),JSON.stringify(plans,null,2)+'\n');await fs.writeFile(path.join(pub,'data/track-gallery.json'),JSON.stringify(gallery,null,2)+'\n');return count;
