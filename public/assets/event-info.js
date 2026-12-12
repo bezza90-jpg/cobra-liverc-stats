@@ -1,6 +1,33 @@
 import {installCalendarButton} from './calendar-download.js';
 import { nextMeeting, londonDate, getEventCalendar } from './event-calendar.js?v=20261122-shared-calendar';
-import {bookingUrlForEvent} from './booking-events.js';
+import {bookingEvent, bookingUrlForEvent} from './booking-events.js';
+async function installTrackPreview(event, booking) {
+  const id = bookingEvent(event)?.id;
+  if (!booking || !id) return;
+  try {
+    const response = await fetch('../data/approved-track-assignments.json', {cache:'no-cache'});
+    if (!response.ok) return;
+    const {assignments} = await response.json();
+    const track = assignments.find(item => item.eventId === id && item.eventDate === event.date && item.approvedAt);
+    if (!track || !/^[a-z0-9-]+$/i.test(track.trackId)) return;
+    const href = '../virtual-race-replay/track-' + track.trackId + '-flyover.html';
+    // A new assignment may be visible before its generated flyover is deployed.
+    const page = await fetch(href, {cache:'no-cache'});
+    if (!page.ok) return;
+    const html = await page.text();
+    if (!html.includes('data-track-event="' + track.trackId + '"') || !html.includes('data-track-mode="flyover"')) return;
+    const link = document.createElement('a');
+    link.id = 'eventTrackPreview';
+    link.className = 'info-action';
+    link.href = href;
+    link.target = '_top';
+    link.textContent = 'Track preview';
+    booking.after(link);
+  } catch {
+    // Keep booking and meeting details available if the optional preview is offline.
+  }
+}
+
 (async () => {
   'use strict';
   const element = id => document.getElementById(id);
@@ -35,6 +62,7 @@ import {bookingUrlForEvent} from './booking-events.js';
       if (event.resultsUrl && /^https:\/\//.test(event.resultsUrl)) element('eventResults').href = event.resultsUrl;
       if (event.eventId) element('eventPodium').href = '../podiums/?event=' + encodeURIComponent(event.eventId);
       const booking = element('eventBooking');
+      void installTrackPreview(event, booking);
       const bookingUrl = bookingUrlForEvent(event);
       if (booking && bookingUrl) {
         booking.href = bookingUrl;
