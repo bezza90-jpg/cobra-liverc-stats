@@ -209,26 +209,23 @@ function render(root, data, capacity = {}, calendar = {}, avatars = {}, revision
   source.href = data.sourceUrl;
   source.target = '_blank';
   source.rel = 'noopener';
-  controls.append(search, element('span', 'event-entry-order', 'Drivers A–Z by surname'), source);
+  const chassisFilter = element('select', 'event-entry-search');
+  chassisFilter.setAttribute('aria-label', 'Filter by chassis');
+  chassisFilter.title = 'Filter by chassis';
+  const chassisKey = value => String(value || '').trim().toLowerCase();
+  const chassisOptions = new Map();
+  for (const entry of data.entries) {
+    const key = chassisKey(entry.chassis);
+    if (!chassisOptions.has(key)) chassisOptions.set(key, key ? entry.chassis.trim() : 'Not listed');
+  }
+  chassisFilter.append(new Option('All chassis', ''));
+  for (const [key, label] of [...chassisOptions].sort((a,b) => a[1].localeCompare(b[1]))) {
+    chassisFilter.append(new Option(label, key || 'not listed'));
+  }
+  const matches = element('span', 'event-entry-order', 'Drivers A–Z by surname');
+  matches.setAttribute('role', 'status');
+  controls.append(search, chassisFilter, matches, source);
   content.append(controls);
-  const savedControls=element('div','remember-driver');
-  const label=element('label','','My driver (on this device)');
-  const picker=element('select');picker.setAttribute('aria-label','Choose my driver');
-  picker.append(new Option('Choose your name',''));
-  const drivers=[...new Map(data.entries.filter(e=>e.driverKey).map(e=>[e.driverKey,e.driverName])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
-  for(const [key,name] of drivers) picker.append(new Option(name,key));
-  let remembered='';try{remembered=localStorage.getItem('cobra-my-driver')||'';}catch{}
-  if(drivers.some(([key])=>key===remembered)) picker.value=remembered;
-  const remember=element('button','','Remember me'),mine=element('button','','Show my entries'),all=element('button','','Show all'),forget=element('button','','Forget me');
-  for(const b of [remember,mine,all,forget]) b.type='button';
-  const message=element('span');message.setAttribute('role','status');
-  mine.disabled=!picker.value;
-  picker.addEventListener('change',()=>{mine.disabled=!picker.value;});
-  remember.addEventListener('click',()=>{if(!picker.value){message.textContent='Choose your name first.';return;}try{localStorage.setItem('cobra-my-driver',picker.value);message.textContent='Saved on this device.';}catch{message.textContent='This browser cannot save your choice; Show my entries still works.';}});
-  mine.addEventListener('click',()=>{search.value=drivers.find(([key])=>key===picker.value)?.[1]||'';search.dispatchEvent(new Event('input'));});
-  all.addEventListener('click',()=>{search.value='';search.dispatchEvent(new Event('input'));});
-  forget.addEventListener('click',()=>{try{localStorage.removeItem('cobra-my-driver');picker.value='';mine.disabled=true;search.value='';search.dispatchEvent(new Event('input'));message.textContent='Saved choice removed.';}catch{message.textContent='Could not remove the saved choice in this browser.';}});
-  label.append(picker);savedControls.append(label,remember,mine,all,forget,message);content.append(savedControls);
 
   const classes = element('div', 'event-entry-classes');
 
@@ -306,6 +303,7 @@ function render(root, data, capacity = {}, calendar = {}, avatars = {}, revision
     const body = document.createElement('tbody');
     for (const [index, entry] of entries.entries()) {
       const row = document.createElement('tr');
+      row.dataset.chassis = chassisKey(entry.chassis) || 'not listed';
       row.dataset.search = `${entry.driverName} ${entry.bookingName || ''} ${entry.className} ${entry.chassis}`.toLowerCase();
       const country = document.createElement('td');
       const flag = String(entry.countryCode).toUpperCase() === 'GB' ? element('img', 'event-entry-flag-image') : element('span', 'event-entry-flag', countryFlag(entry.countryCode));
@@ -390,15 +388,28 @@ function render(root, data, capacity = {}, calendar = {}, avatars = {}, revision
     classes.append(rendered.group);
   }
   content.append(classes);
-  search.addEventListener('input', () => {
+  function filterEntries() {
     const query = search.value.trim().toLowerCase();
-    for (const row of classes.querySelectorAll('tbody tr')) row.hidden = !!query && !row.dataset.search.includes(query);
-    for (const group of classes.querySelectorAll('details')) {
-      const visible = [...group.querySelectorAll('tbody tr')].some(row => !row.hidden);
-      group.hidden = !!query && !visible;
-      if (query && visible) group.open = true;
+    const selected = chassisFilter.value;
+    const active = Boolean(query || selected);
+    let count = 0;
+    for (const row of classes.querySelectorAll('tbody tr')) {
+      row.hidden = !row.dataset.search.includes(query) || Boolean(selected && selected !== row.dataset.chassis);
+      if (!row.hidden) count++;
     }
-  });
+    for (const {group} of renderedGroups) {
+      const visible = [...group.querySelectorAll('tbody tr')].some(row => !row.hidden);
+      group.hidden = active && !visible;
+      if (active && visible) group.open = true;
+    }
+    for (const stack of classes.querySelectorAll('.event-entry-class-stack')) {
+      stack.style.display = active && [...stack.children].every(group => group.hidden) ? 'none' : '';
+    }
+    matches.textContent = !active ? 'Drivers A–Z by surname' : count === 0 ? 'No matching entries' :
+      count + (count === 1 ? ' matching entry' : ' matching entries');
+  }
+  search.addEventListener('input', filterEntries);
+  chassisFilter.addEventListener('change', filterEntries);
 }
 
 function showEntriesUnavailable(root) {
