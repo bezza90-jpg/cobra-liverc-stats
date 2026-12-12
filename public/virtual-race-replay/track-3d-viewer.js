@@ -62,7 +62,7 @@ function normalizeDesign(input){
   if(points.some(point=>![point.x,point.y,point.w].every(Number.isFinite)))throw Error('The track route contains invalid coordinates.');
   let maxX=Math.max(...points.map(point=>point.x+point.w)),maxY=Math.max(...points.map(point=>point.y+point.w));
   let carpet=input.carpet||{width:Math.max(30,Math.ceil(maxX)),height:Math.max(18,Math.ceil(maxY)),ribbon:2.4};
-  carpet={width:Number(carpet.width||30),height:Number(carpet.height||18),ribbon:Number(carpet.ribbon||2.4)};
+  carpet={narrowRollStart:carpet.narrowRollStart,width:Number(carpet.width||30),height:Number(carpet.height||18),ribbon:Number(carpet.ribbon||2.4)};
   return {...input,name:String(input.name||'COBRA track'),points,items:Array.isArray(input.items)?input.items:[],carpet};
 }
 
@@ -443,13 +443,15 @@ class Viewer{
     const {height}=this.scene.design.carpet;
     const toolbar=this.container.querySelector('.c3-toolbar');
     toolbar.querySelector('[data-roll-guide]')?.remove();
-    this.rollStart=null;
+    this.rollStart=null;this.plannedRoll=null;
     if(!this.options.trackOnly || height%4!==2 || height<6)return;
+    const planned=this.scene.design.carpet.narrowRollStart;
+    this.plannedRoll=Number.isInteger(planned)&&planned>=4&&planned%4===0&&planned<=height-2?planned:null;
     const label=document.createElement('label'),select=document.createElement('select');
     label.dataset.rollGuide='';
     label.textContent='2 m roll ';
     select.title='Measured from the outside edge of the main straight';
-    select.add(new Option('4 m joins',''));
+    select.add(new Option(this.plannedRoll?'Plan · '+this.plannedRoll+'–'+(this.plannedRoll+2)+' m':'4 m joins',''));
     for(let d=4;d<=height-2;d+=4)select.add(new Option(d+'–'+(d+2)+' m from straight',String(d)));
     label.append(select);
     toolbar.insertBefore(label,toolbar.querySelector('.c3-grow'));
@@ -665,8 +667,8 @@ class Viewer{
     const paintFaces=faces=>{let projected=faces.map(projectFace).filter(Boolean).sort((a,b)=>b.depth-a.depth);ctx.lineJoin='round';for(let item of projected){ctx.globalAlpha=item.face.opacity??1;ctx.beginPath();ctx.moveTo(item.points[0].x,item.points[0].y);for(let point of item.points.slice(1))ctx.lineTo(point.x,point.y);ctx.closePath();ctx.fillStyle=item.fill;ctx.fill();if(item.face.stroke){ctx.strokeStyle=item.face.stroke;ctx.lineWidth=item.face.kind==='ramp'?.7:item.face.kind==='track'?.35:1;ctx.stroke();}}ctx.globalAlpha=1;};
     const paintLines=lines=>{for(let line of lines){let points=line.points.map(point=>this.project(point,camera)),started=false;ctx.beginPath();for(let point of points){if(!point){started=false;continue;}if(!started){ctx.moveTo(point.x,point.y);started=true;}else ctx.lineTo(point.x,point.y);}if(!started)continue;ctx.strokeStyle=line.stroke;ctx.lineWidth=line.width*(devicePixelRatio||1);ctx.setLineDash((line.dash||[]).map(value=>value*(devicePixelRatio||1)));ctx.stroke();}ctx.setLineDash([]);};
     paintFaces(this.scene.polygons.filter(face=>face.kind==='carpet'));
-    const strip=this.rollStart;
-    paintLines(this.scene.lines.filter(line=>line.kind==='grid' && (!strip || line.width<1)));
+    const strip=this.rollStart,joinStart=strip||this.plannedRoll;
+    paintLines(this.scene.lines.filter(line=>line.kind==='grid' && (!joinStart || line.width<1)));
     paintFaces(this.scene.polygons.filter(face=>this.flyover?face.kind==='track':face.kind.startsWith('track')));
     paintLines(this.scene.lines.filter(line=>line.kind==='centre'));
     if(this.options.trackOnly){
@@ -676,7 +678,7 @@ class Viewer{
         const y=height-strip;
         paintFaces([polygon([vec(0,y,.04),vec(width,y,.04),vec(width,y-2,.04),vec(0,y-2,.04)],'#ffb51c',null,'roll',.34)]);
       }
-      for(let d=4;d<height;d+=d===strip?2:4){
+      for(let d=4;d<height;d+=d===joinStart?2:4){
         const edge=strip && (d===strip || d===strip+2);
         const points=[vec(0,height-d,.042),vec(width,height-d,.042)];
         if(strip)paintLines([{points,stroke:'#172218',width:edge?3.5:2.6}]);

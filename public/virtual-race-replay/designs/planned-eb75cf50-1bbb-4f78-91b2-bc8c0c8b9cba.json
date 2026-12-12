@@ -2265,6 +2265,7 @@
   ],
   "lock": true,
   "carpet": {
+    "narrowRollStart": 12,
     "width": 30,
     "height": 18,
     "ribbon": 2.4
