@@ -1073,5 +1073,8 @@
       "flyoverUrl": "../virtual-race-replay/track-planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba-flyover.html",
       "exploreUrl": "../virtual-race-replay/track-planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba-explore.html"
     }
+  },
+  "plannedAliases": {
+    "planned-9147a804-de9d-4d34-b73e-8138a2d3ab43": "518557"
   }
 }
