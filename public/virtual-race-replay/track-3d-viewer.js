@@ -33,6 +33,7 @@ const CATALOG={
   cnc_k_egg:{name:'Kicker and egg lander',length:4.484,width:2.44,parts:[[0,.667,'K'],[2.167,2.317,'EGG LAND']],partHeights:[.217,.323]},
   cnc_k_wedge:{name:'Kicker and wedge lander',length:4.505,width:2.44,parts:[[0,.667,'K'],[2.167,2.338,'WEDGE LAND']],partHeights:[.217,.276]},
   trestle_12:{name:'Trestle · 1.2 m top',length:4.8,width:2.4,parts:[[0,1.2,'LINEAR UP'],[1.2,1.2,'TOP'],[2.4,2.4,'LINEAR DOWN']],height:.396,boardThickness:.012},
+  trestle_24_long_up:{name:'Trestle 7.2 m',length:7.2,width:2.4,parts:[[0,2.4,'LINEAR UP'],[2.4,2.4,'TOP'],[4.8,2.4,'LINEAR DOWN']],height:.396,boardThickness:.012},
   trestle_24:{name:'Trestle · 2.4 m top',length:6,width:2.4,parts:[[0,1.2,'LINEAR UP'],[1.2,2.4,'TOP'],[3.6,2.4,'LINEAR DOWN']],height:.396,boardThickness:.012},
   trestle_36:{name:'Trestle · 3.6 m top',length:7.2,width:2.4,parts:[[0,1.2,'LINEAR UP'],[1.2,3.6,'TOP'],[4.8,2.4,'LINEAR DOWN']],height:.396,boardThickness:.012},
   trestle_48:{name:'Trestle · 4.8 m top',length:8.4,width:2.4,parts:[[0,1.2,'LINEAR UP'],[1.2,4.8,'TOP'],[6,2.4,'LINEAR DOWN']],height:.396,boardThickness:.012},
@@ -514,7 +515,7 @@ class Viewer{
     this.flyoverStart=best/route.length;this.flyoverProgress=this.flyoverStart;
   }
   stopMotion(){
-    this.autoRotate=false;this.flyover=false;this.flyoverPaused=false;cancelAnimationFrame(this.frame);this.frame=0;this.container.querySelector('[data-action="rotate"]')?.classList.remove('active');this.container.querySelector('[data-action="flyover"]')?.classList.remove('active');this.flightControls?.classList.remove('active');if(this.flightPauseButton){this.flightPauseButton.textContent='Ⅱ Pause';this.flightPauseButton.classList.remove('active');}if(this.help)this.help.textContent='Drag to orbit · right-drag to pan · scroll to zoom under pointer';
+    this.orbitAngle=null;this.autoRotate=false;this.flyover=false;this.flyoverPaused=false;cancelAnimationFrame(this.frame);this.frame=0;this.container.querySelector('[data-action="rotate"]')?.classList.remove('active');this.container.querySelector('[data-action="flyover"]')?.classList.remove('active');this.flightControls?.classList.remove('active');if(this.flightPauseButton){this.flightPauseButton.textContent='Ⅱ Pause';this.flightPauseButton.classList.remove('active');}if(this.help)this.help.textContent='Drag to orbit · right-drag to pan · scroll to zoom under pointer';
   }
   startAnimation(){cancelAnimationFrame(this.frame);this.lastTime=performance.now();this.lastPaintTime=this.lastTime;if(this.autoRotate||this.flyover)this.frame=requestAnimationFrame(time=>this.animate(time));}
   toggleAutoRotate(){let enable=!this.autoRotate;this.stopMotion();this.autoRotate=enable;this.container.querySelector('[data-action="rotate"]').classList.toggle('active',enable);if(enable){this.help.textContent='Automatic orbit running · drag the track to stop';this.startAnimation();}this.draw();}
@@ -524,7 +525,7 @@ class Viewer{
   }
   toggleFlyover(){let enable=!this.flyover;this.stopMotion();this.flyover=enable;this.flyoverPaused=false;this.flyoverProgress=this.flyoverStart;this.flyoverZoom=1;this.container.querySelector('[data-action="flyover"]').classList.toggle('active',enable);this.flightControls.classList.toggle('active',enable);if(enable){this.help.textContent=this.followCarId?'Following selected driver · use the race controls to pause · scroll to zoom':`${this.options.trackOnly?'Track':'Lap'} flyover running · pause, change speed, height or tilt · scroll to zoom`;this.draw();setTimeout(()=>{if(this.flyover)this.startAnimation();},250);return;}this.draw();}
   toggleFlyoverPause(){if(!this.flyover)return;this.flyoverPaused=!this.flyoverPaused;this.flightPauseButton.textContent=this.flyoverPaused?'▶ Continue':'Ⅱ Pause';this.flightPauseButton.classList.toggle('active',this.flyoverPaused);const label=this.options.trackOnly?'Track':'Lap';this.help.textContent=this.flyoverPaused?`${label} flyover paused · camera controls remain available`:`${label} flyover running · pause, change speed, height or tilt · scroll to zoom`;this.lastTime=performance.now();this.draw();}
-  setView(view){if(this.flyover)this.stopMotion();let preferred=Number(this.options.zoom)||1;if(view==='overhead'){this.yaw=-Math.PI/2;this.elevation=1.52;this.zoom=Math.max(.95,preferred*.82);}else if(view==='low'){this.yaw=-.8;this.elevation=.3;this.zoom=Math.max(.95,preferred*.72);}else{this.yaw=-.8;this.elevation=.72;this.zoom=preferred;}if(this.design)this.target=vec(this.design.carpet.width/2,this.design.carpet.height/2,0);this.container.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view));this.draw();}
+  setView(view){this.orbitAngle=null;if(this.flyover)this.stopMotion();let preferred=Number(this.options.zoom)||1;if(view==='overhead'){this.yaw=-Math.PI/2;this.elevation=1.52;this.zoom=Math.max(.95,preferred*.82);}else if(view==='low'){this.yaw=-.8;this.elevation=.3;this.zoom=Math.max(.95,preferred*.72);}else{this.yaw=-.8;this.elevation=.72;this.zoom=preferred;}if(this.design)this.target=vec(this.design.carpet.width/2,this.design.carpet.height/2,0);this.container.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view));this.draw();}
   resize(){let ratio=Math.min(2,devicePixelRatio||1),rect=this.wrap.getBoundingClientRect();this.canvas.width=Math.max(1,Math.round(rect.width*ratio));this.canvas.height=Math.max(1,Math.round(rect.height*ratio));this.draw();}
   camera(){
     let width=this.canvas.width,height=this.canvas.height;
@@ -581,7 +582,17 @@ class Viewer{
       for(let label of this.scene.labels){let point=this.project(label.point,camera);if(!point)continue;let padding=7*(devicePixelRatio||1),metrics=ctx.measureText(label.text),boxWidth=metrics.width+padding*2,boxHeight=25*(devicePixelRatio||1);ctx.fillStyle='#07110be6';ctx.strokeStyle='#9bec39';ctx.lineWidth=1.2*(devicePixelRatio||1);ctx.beginPath();ctx.roundRect(point.x-boxWidth/2,point.y-boxHeight/2,boxWidth,boxHeight,boxHeight/2);ctx.fill();ctx.stroke();ctx.fillStyle='#f5fff8';ctx.fillText(label.text,point.x,point.y);}
     }
   }
-  animate(time=performance.now()){if(!this.autoRotate&&!this.flyover)return;if(time-this.lastPaintTime<40){this.frame=requestAnimationFrame(next=>this.animate(next));return;}let delta=Math.min(.08,(time-this.lastTime)/1000||0);this.lastTime=time;this.lastPaintTime=time;if(this.autoRotate)this.yaw-=delta*.18;if(this.flyover&&!this.flyoverPaused&&!this.followCarId)this.flyoverProgress=(this.flyoverProgress+delta*this.flyoverSpeed/Math.max(1,this.scene.routeLength))%1;this.draw();this.frame=requestAnimationFrame(next=>this.animate(next));}
+  animate(time=performance.now()){if(!this.autoRotate&&!this.flyover)return;if(time-this.lastPaintTime<40){this.frame=requestAnimationFrame(next=>this.animate(next));return;}let delta=Math.min(.08,(time-this.lastTime)/1000||0);this.lastTime=time;this.lastPaintTime=time;if(this.autoRotate){
+      const turn=delta*.18;
+      this.yaw-=turn;
+      if(this.options.trackOnly){
+        // One gentle rise and fall over two full revolutions.
+        if(this.orbitAngle==null){this.orbitAngle=0;this.orbitBase=this.elevation;}
+        this.orbitAngle=(this.orbitAngle+turn)%(4*Math.PI);
+        const amplitude=Math.max(0,Math.min(.21,this.orbitBase-.2,1.45-this.orbitBase));
+        this.elevation=this.orbitBase+amplitude*Math.sin(this.orbitAngle/2);
+      }
+    }if(this.flyover&&!this.flyoverPaused&&!this.followCarId)this.flyoverProgress=(this.flyoverProgress+delta*this.flyoverSpeed/Math.max(1,this.scene.routeLength))%1;this.draw();this.frame=requestAnimationFrame(next=>this.animate(next));}
   adjustZoom(factor){if(this.flyover)this.flyoverZoom=clamp(this.flyoverZoom*factor,.6,2.2);else{this.stopMotion();this.zoom=clamp(this.zoom*factor,.45,4);}this.draw();}
   exportImage(){this.draw(true);let link=document.createElement('a');link.download=(this.design?.name||'COBRA-track').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+'-3D.png';link.href=this.canvas.toDataURL('image/png');link.click();this.draw();}
   setMobileControls(open=false){this.container.classList.toggle('c3-mobile-controls-open',open);let button=this.container.querySelector('[data-action="mobile-controls"]');if(button){button.textContent=open?'✕ Hide additional controls':'☰ Tap for additional controls';button.setAttribute('aria-expanded',String(open));}if(open){let toolbar=this.container.querySelector('.c3-toolbar');if(toolbar)toolbar.scrollTop=0;}}

@@ -4,7 +4,7 @@ import {passingOffsets} from './passing-lanes.js?v=20261102';
 import {prepare,ordered,positionAt,visualFraction,finishFraction,timeAtProgress,raceTimingAtPosition,lapPerformanceAtPosition} from './engine.js?v=20261102-grid-order';
 import {paceMap,gpwRacePace} from './pace.js?v=gpw-shared-clock';
 import {jumpProfile} from './jumps.js?v=20261212-paired-landings';
-import {trackPlanFromDesign,designFromTrackPlan} from './track-designs.js?v=20261123-edge-flight';
+import {trackPlanFromDesign,designFromTrackPlan} from './track-designs.js?v=20261212-trestle';
 import {avatarThumbnailPath,loadAvatarColours,avatarColourOverride} from './avatar-colours.js?v=gpw-shells';
 import {sharedRaceVideo} from '../assets/shared-race-video.js?v=20260929-shared-races';
 
