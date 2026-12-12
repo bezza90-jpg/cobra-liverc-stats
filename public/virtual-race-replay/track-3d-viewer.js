@@ -525,7 +525,7 @@ class Viewer{
   }
   toggleFlyover(){let enable=!this.flyover;this.stopMotion();this.flyover=enable;this.flyoverPaused=false;this.flyoverProgress=this.flyoverStart;this.flyoverZoom=1;this.container.querySelector('[data-action="flyover"]').classList.toggle('active',enable);this.flightControls.classList.toggle('active',enable);if(enable){this.help.textContent=this.followCarId?'Following selected driver · use the race controls to pause · scroll to zoom':`${this.options.trackOnly?'Track':'Lap'} flyover running · pause, change speed, height or tilt · scroll to zoom`;this.draw();setTimeout(()=>{if(this.flyover)this.startAnimation();},250);return;}this.draw();}
   toggleFlyoverPause(){if(!this.flyover)return;this.flyoverPaused=!this.flyoverPaused;this.flightPauseButton.textContent=this.flyoverPaused?'▶ Continue':'Ⅱ Pause';this.flightPauseButton.classList.toggle('active',this.flyoverPaused);const label=this.options.trackOnly?'Track':'Lap';this.help.textContent=this.flyoverPaused?`${label} flyover paused · camera controls remain available`:`${label} flyover running · pause, change speed, height or tilt · scroll to zoom`;this.lastTime=performance.now();this.draw();}
-  setView(view){this.orbitAngle=null;if(this.flyover)this.stopMotion();let preferred=Number(this.options.zoom)||1;if(view==='overhead'){this.yaw=-Math.PI/2;this.elevation=1.52;this.zoom=Math.max(.95,preferred*.82);}else if(view==='low'){this.yaw=-.8;this.elevation=.3;this.zoom=Math.max(.95,preferred*.72);}else{this.yaw=-.8;this.elevation=.72;this.zoom=preferred;}if(this.design)this.target=vec(this.design.carpet.width/2,this.design.carpet.height/2,0);this.container.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view));this.draw();}
+  setView(view){this.orbitAngle=null;if(this.flyover)this.stopMotion();let preferred=Number(this.options.zoom)||1;if(view==='overhead'){this.yaw=-Math.PI/2;this.elevation=1.52;this.zoom=Math.max(.95,preferred*.82);}else if(view==='low'){this.yaw=-.8;this.elevation=.3;this.zoom=Math.max(.95,preferred*.72);}else{this.yaw=-.8;this.elevation=this.options.trackOnly ? .56 : .72;this.zoom=preferred;}if(this.design)this.target=vec(this.design.carpet.width/2,this.design.carpet.height/2,0);this.container.querySelectorAll('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view));this.draw();}
   resize(){let ratio=Math.min(2,devicePixelRatio||1),rect=this.wrap.getBoundingClientRect();this.canvas.width=Math.max(1,Math.round(rect.width*ratio));this.canvas.height=Math.max(1,Math.round(rect.height*ratio));this.draw();}
   camera(){
     let width=this.canvas.width,height=this.canvas.height;
@@ -536,6 +536,10 @@ class Viewer{
       return {width,height,position,forward,right,up,focal};
     }
     let maxSize=Math.max(this.design?.carpet.width||30,this.design?.carpet.height||18),distance=maxSize*1.3/this.zoom;
+    if(this.options.trackOnly && this.options.autoRotate){
+      // Keep the near corners in frame through both the high and low passes.
+      distance*=Math.max(1.16,1.30*Math.min(width,height)/width);
+    }
     let flat=Math.cos(this.elevation),position=add(this.target,vec(Math.cos(this.yaw)*flat*distance,Math.sin(this.yaw)*flat*distance,Math.sin(this.elevation)*distance));
     let forward=norm(sub(this.target,position)),right=norm(cross(forward,vec(0,0,1))),up=norm(cross(right,forward)),focal=Math.min(width,height)/(2*Math.tan(42*Math.PI/360));
     return {width,height,position,forward,right,up,focal};
@@ -589,7 +593,7 @@ class Viewer{
         // Dip first, completing a height cycle every one and a half revolutions.
         if(this.orbitAngle==null){this.orbitAngle=0;this.orbitBase=this.elevation;}
         this.orbitAngle=(this.orbitAngle+turn)%(3*Math.PI);
-        const amplitude=Math.max(0,Math.min(.21,this.orbitBase-.2,1.45-this.orbitBase));
+        const amplitude=Math.max(0,Math.min(.20,this.orbitBase-.2,1.45-this.orbitBase));
         this.elevation=this.orbitBase-amplitude*Math.sin(this.orbitAngle*2/3);
       }
     }if(this.flyover&&!this.flyoverPaused&&!this.followCarId)this.flyoverProgress=(this.flyoverProgress+delta*this.flyoverSpeed/Math.max(1,this.scene.routeLength))%1;this.draw();this.frame=requestAnimationFrame(next=>this.animate(next));}
