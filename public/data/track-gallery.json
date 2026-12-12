@@ -5,7 +5,8 @@
     "518556",
     "518554",
     "518555",
-    "518557"
+    "518557",
+    "planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba"
   ],
   "youtubePlaylists": {
     "427338": [
@@ -1063,6 +1064,14 @@
           "location": "House of Sport"
         }
       ]
+    },
+    "planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba": {
+      "name": "COBRA SWORD Round 3",
+      "date": "2026-12-13",
+      "showInArchive": true,
+      "designImage": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/presentation.png",
+      "flyoverUrl": "../virtual-race-replay/track-planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba-flyover.html",
+      "exploreUrl": "../virtual-race-replay/track-planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba-explore.html"
     }
   }
 }
