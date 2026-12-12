@@ -264,8 +264,8 @@ function addHose(scene,path,half,light,dark){
 }
 
 function buildScene(design,{greenInlay=false,previewGrid=false}={}){
-  const gridStyle=metres=>{
-    const major=metres%(previewGrid?4:5)===0;
+  const gridStyle=(metres,along=false)=>{
+    const major=previewGrid ? !along && metres%4===0 : metres%5===0;
     const stroke=greenInlay?(major?'#72b384':'#448455'):(major?'#284033':'#1b2e23');
     return {stroke,width:major?(previewGrid?1.35:1.1):.55,kind:'grid'};
   };
@@ -273,8 +273,8 @@ function buildScene(design,{greenInlay=false,previewGrid=false}={}){
   let scene={design,route:[],routeLength:0,polygons:[],lines:[],labels:[],warnings:[],stats:{ramps:0,dots:0}};
   let {width,height}=design.carpet;
   scene.polygons.push(polygon([vec(0,0,0),vec(width,0,0),vec(width,height,0),vec(0,height,0)],greenInlay?'#2d7944':'#0d1a13','#6e8a76','carpet'));
-  for(let x=0;x<=width;x++)scene.lines.push({points:[vec(x,0,.004),vec(x,height,.004)],...gridStyle(x)});
-  for(let y=0;y<=height;y++)scene.lines.push({points:[vec(0,y,.004),vec(width,y,.004)],...gridStyle(y)});
+  for(let x=0;x<=width;x++)scene.lines.push({points:[vec(x,0,.004),vec(x,height,.004)],...gridStyle(x,true)});
+  for(let y=0;y<=height;y++)scene.lines.push({points:[vec(0,y,.004),vec(width,y,.004)],...gridStyle(previewGrid?height-y:y)});
   let route=sampleRoute(design.points,.19,design.motionProfile==='legacy-smooth');
   if(design.items.some(item=>item.racestar)&&design.loop){
     const distance=p=>Math.hypot(p.x-design.loop.x,p.y-design.loop.y);
@@ -439,12 +439,37 @@ class Viewer{
     window.addEventListener('message',this.messageHandler);if(window.opener)setTimeout(()=>window.opener.postMessage({type:'cobra-3d-ready'},'*'),0);
   }
   async loadFromQuery(){let url=new URL(location.href),designUrl=url.searchParams.get('design');if(!designUrl)return;try{let response=await fetch(designUrl);if(!response.ok)throw Error(`Could not load design (${response.status})`);this.setDesign(await response.json());}catch(error){this.showError(error.message);}}
+  setupRolls(){
+    const {height}=this.scene.design.carpet;
+    const toolbar=this.container.querySelector('.c3-toolbar');
+    toolbar.querySelector('[data-roll-guide]')?.remove();
+    this.rollStart=null;
+    if(!this.options.trackOnly || height%4!==2 || height<6)return;
+    const label=document.createElement('label'),select=document.createElement('select');
+    label.dataset.rollGuide='';
+    label.textContent='2 m roll ';
+    select.title='Measured from the outside edge of the main straight';
+    select.add(new Option('4 m joins',''));
+    for(let d=4;d<=height-2;d+=4)select.add(new Option(d+'–'+(d+2)+' m from straight',String(d)));
+    label.append(select);
+    toolbar.insertBefore(label,toolbar.querySelector('.c3-grow'));
+    const apply=()=>{
+      this.rollStart=Number(select.value)||null;
+      if(this.rollStart){this.stopMotion();this.setView('overhead');}
+      else this.draw();
+    };
+    select.addEventListener('change',apply);
+    const value=new URLSearchParams(root.location?.search||'').get('roll');
+    if(value && Array.from(select.options).some(o=>o.value===value)){
+      select.value=value;apply();
+    }
+  }
   setDesign(input){
     try{
       const previewGrid=!!this.options.trackOnly;
       const greenInlay=previewGrid && new URLSearchParams(root.location?.search||'').get('inlay')!=='classic';
       this.scene=buildScene(input,{previewGrid,greenInlay});
-      this.design=this.scene.design;this.target=vec(this.design.carpet.width/2,this.design.carpet.height/2,0);this.findFlyoverStart();this.title.textContent=this.design.name;let measured=this.design.flatReplay?'Flat replay · original jump positions were not measured':this.scene.warnings.length?'Some heights are provisional':'All placed heights are measured';this.meta.textContent=`${this.design.carpet.width} × ${this.design.carpet.height} m carpet · ${measured}`;this.updateStats();this.setView(['3d','overhead','low'].includes(this.options.view)?this.options.view:'3d');if(this.options.autoRotate&&!this.autoRotate){this.autoRotate=true;this.container.querySelector('[data-action="rotate"]').classList.add('active');this.startAnimation();}if(this.options.flyover&&!this.flyover)this.toggleFlyover();return this;}catch(error){this.showError(error.message);throw error;}
+      this.design=this.scene.design;this.target=vec(this.design.carpet.width/2,this.design.carpet.height/2,0);this.findFlyoverStart();this.title.textContent=this.design.name;let measured=this.design.flatReplay?'Flat replay · original jump positions were not measured':this.scene.warnings.length?'Some heights are provisional':'All placed heights are measured';this.meta.textContent=`${this.design.carpet.width} × ${this.design.carpet.height} m carpet · ${measured}`;this.updateStats();this.setView(['3d','overhead','low'].includes(this.options.view)?this.options.view:'3d');if(this.options.autoRotate&&!this.autoRotate){this.autoRotate=true;this.container.querySelector('[data-action="rotate"]').classList.add('active');this.startAnimation();}if(this.options.flyover&&!this.flyover)this.toggleFlyover();this.setupRolls();return this;}catch(error){this.showError(error.message);throw error;}
   }
   routeAt(fraction){
     let route=this.scene?.route||[],n=route.length;if(!n)return null;let value=((Number(fraction)||0)%1+1)%1,index=Math.floor(value*n),t=value*n-index,a=route[index],b=route[(index+1)%n];return{x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),tx:mix(a.tx,b.tx,t),ty:mix(a.ty,b.ty,t)};
@@ -640,12 +665,34 @@ class Viewer{
     const paintFaces=faces=>{let projected=faces.map(projectFace).filter(Boolean).sort((a,b)=>b.depth-a.depth);ctx.lineJoin='round';for(let item of projected){ctx.globalAlpha=item.face.opacity??1;ctx.beginPath();ctx.moveTo(item.points[0].x,item.points[0].y);for(let point of item.points.slice(1))ctx.lineTo(point.x,point.y);ctx.closePath();ctx.fillStyle=item.fill;ctx.fill();if(item.face.stroke){ctx.strokeStyle=item.face.stroke;ctx.lineWidth=item.face.kind==='ramp'?.7:item.face.kind==='track'?.35:1;ctx.stroke();}}ctx.globalAlpha=1;};
     const paintLines=lines=>{for(let line of lines){let points=line.points.map(point=>this.project(point,camera)),started=false;ctx.beginPath();for(let point of points){if(!point){started=false;continue;}if(!started){ctx.moveTo(point.x,point.y);started=true;}else ctx.lineTo(point.x,point.y);}if(!started)continue;ctx.strokeStyle=line.stroke;ctx.lineWidth=line.width*(devicePixelRatio||1);ctx.setLineDash((line.dash||[]).map(value=>value*(devicePixelRatio||1)));ctx.stroke();}ctx.setLineDash([]);};
     paintFaces(this.scene.polygons.filter(face=>face.kind==='carpet'));
-    paintLines(this.scene.lines.filter(line=>line.kind==='grid'));
+    const strip=this.rollStart;
+    paintLines(this.scene.lines.filter(line=>line.kind==='grid' && (!strip || line.width<1)));
     paintFaces(this.scene.polygons.filter(face=>this.flyover?face.kind==='track':face.kind.startsWith('track')));
     paintLines(this.scene.lines.filter(line=>line.kind==='centre'));
+    if(this.options.trackOnly){
+      const {width,height}=this.scene.design.carpet;
+      // y=height is the straight wall. After the narrow roll the joins move by 2 m.
+      if(strip){
+        const y=height-strip;
+        paintFaces([polygon([vec(0,y,.04),vec(width,y,.04),vec(width,y-2,.04),vec(0,y-2,.04)],'#ffb51c',null,'roll',.34)]);
+      }
+      for(let d=4;d<height;d+=d===strip?2:4){
+        const edge=strip && (d===strip || d===strip+2);
+        const points=[vec(0,height-d,.042),vec(width,height-d,.042)];
+        if(strip)paintLines([{points,stroke:'#172218',width:edge?3.5:2.6}]);
+        paintLines([{points,stroke:strip?(edge?'#ffca42':'#fffef0'):'#244d4780',width:strip?(edge?2:1.35):1.15}]);
+      }
+    }
     paintFaces(this.scene.polygons.filter(face=>face.kind==='shadow'));
     paintFaces(this.scene.polygons.filter(face=>!face.kind.startsWith('track')&&!['carpet','shadow'].includes(face.kind)));
     paintLines(this.scene.lines.filter(line=>!['grid','centre'].includes(line.kind)));
+    if(strip && !this.flyover && this.elevation>1.4){
+      // Keep the seam trace visible where a ramp hides the carpet.
+      const {width,height}=this.scene.design.carpet;
+      for(let d=4;d<height;d+=d===strip?2:4){
+        paintLines([{points:[vec(0,height-d,.042),vec(width,height-d,.042)],stroke:d===strip||d===strip+2?'#ffca42':'#fffef0',width:1.3,dash:[4,4]}]);
+      }
+    }
     if(this.cars.length)paintFaces(this.cars.flatMap(car=>this.carFaces(car)));
     if(this.showCarLabels&&this.cars.length){
       let ratio=devicePixelRatio||1,labelScale=this.canvas.clientWidth<=720?.72:1,followId=this.followCarId,cars=this.flyover&&followId?this.cars.filter(car=>String(car.id)===followId):this.cars;
