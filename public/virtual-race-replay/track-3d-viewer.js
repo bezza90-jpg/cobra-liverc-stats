@@ -467,7 +467,7 @@ class Viewer{
   setDesign(input){
     try{
       const previewGrid=!!this.options.trackOnly;
-      const greenInlay=previewGrid && new URLSearchParams(root.location?.search||'').get('inlay')!=='classic';
+      const greenInlay=previewGrid && new URLSearchParams(root.location?.search||'').get('inlay')==='green';
       this.scene=buildScene(input,{previewGrid,greenInlay});
       this.design=this.scene.design;this.target=vec(this.design.carpet.width/2,this.design.carpet.height/2,0);this.findFlyoverStart();this.title.textContent=this.design.name;let measured=this.design.flatReplay?'Flat replay · original jump positions were not measured':this.scene.warnings.length?'Some heights are provisional':'All placed heights are measured';this.meta.textContent=`${this.design.carpet.width} × ${this.design.carpet.height} m carpet · ${measured}`;this.updateStats();this.setView(['3d','overhead','low'].includes(this.options.view)?this.options.view:'3d');if(this.options.autoRotate&&!this.autoRotate){this.autoRotate=true;this.container.querySelector('[data-action="rotate"]').classList.add('active');this.startAnimation();}if(this.options.flyover&&!this.flyover)this.toggleFlyover();this.setupRolls();return this;}catch(error){this.showError(error.message);throw error;}
   }
