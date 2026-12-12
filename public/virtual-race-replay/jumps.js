@@ -111,13 +111,13 @@ export function jumpProfile(samples,polygons=[],height=6,features=[],options={})
   }
   return{from:edge(first,first-1)/(samples.length-1),to:edge(last,last+1)/(samples.length-1),reverse};
  };
- const shaped=surfaces.map(surface=>{const interval=region(surface.polygon,surface.direction);return interval?{...surface,interval}:null;}).filter(Boolean);
+ const shaped=surfaces.map(surface=>{const interval=region(surface.polygon,surface.direction,!!options.previewPairs);return interval?{...surface,interval}:null;}).filter(Boolean);
  const rollerFlights=shaped.filter(surface=>surface.launchCars).map(surface=>{
   const crest=(surface.interval.from+surface.interval.to)/2,maxDistance=Math.max(.1,Number(surface.maximumFlightDistanceMetres)||2.4),landingFrom=crest+maxDistance/(Number(options.routeLengthMetres)||1),landingTo=Math.max(landingFrom+.0001,surface.interval.to);
   return{name:`${surface.name||'roller'}-flight`,takeoffRange:[surface.interval.from,crest],landingRange:[landingFrom,landingTo],takeoffProfile:'roller-launch',landingProfile:'ground',takeoffHeightMm:surface.heightMm,landingHeightMm:0,gravity:Number(surface.gravity)||9.81,speedFlightRatio:Number(surface.speedFlightRatio)||.08,minimumFlightDistanceMetres:Number(surface.minimumFlightDistanceMetres)||.72,maximumFlightDistanceMetres:maxDistance};
  });
  const elevated=[...features,...rollerFlights].map(feature=>{
-  const takeoff=Array.isArray(feature.takeoffRange)?{from:Number(feature.takeoffRange[0]),to:Number(feature.takeoffRange[1]),reverse:false}:region(feature.takeoff),landing=Array.isArray(feature.landingRange)?{from:Number(feature.landingRange[0]),to:Number(feature.landingRange[1]),reverse:false}:region(feature.landing);
+  const takeoff=Array.isArray(feature.takeoffRange)?{from:Number(feature.takeoffRange[0]),to:Number(feature.takeoffRange[1]),reverse:false}:region(feature.takeoff,null,!!options.previewPairs),landing=Array.isArray(feature.landingRange)?{from:Number(feature.landingRange[0]),to:Number(feature.landingRange[1]),reverse:false}:region(feature.landing,null,!!options.previewPairs);
   if(!takeoff||!landing)return null;
   const kicker=feature.landAtFarEdge===true;
   if(kicker&&landing.to<takeoff.from)landing={...landing,from:landing.from+1,to:landing.to+1};
@@ -140,8 +140,37 @@ export function jumpProfile(samples,polygons=[],height=6,features=[],options={})
   return {...feature,takeoff,landing,arc,end};
  }).filter(Boolean);
  const routeLengthMetres=Number(options.routeLengthMetres)||1,referenceHeightMetres=(Number(options.referenceHeightMm)||323)/1000,pixelsPerMetre=height/referenceHeightMetres;
+ // One trajectory owns the entire combination, including any intermediate boards.
+ const flights=[];
+ const rounded=(options.previewPairs?shaped:[]).filter(s=>/egg|wedge/.test(s.profile)).sort((a,b)=>a.interval.from-b.interval.from);
+ const crest=s=>s.profile.includes('egg')?.2:.15;
+ const at=(s,u)=>s.interval.from+(s.interval.to-s.interval.from)*u;
+ for(let i=1;i<rounded.length;i++){
+  const a=rounded[i-1],b=rounded[i],gap=(b.interval.from-a.interval.to)*routeLengthMetres;
+  if(!a.interval.reverse||b.interval.reverse||gap<0||gap>2.4)continue;
+  const from=at(a,1-crest(a)),to=at(b,crest(b));
+  const h=a.heightMm/1000,k=b.heightMm/1000;
+  flights.push({from,to,height:t=>h+(k-h)*smooth(t)+.085*16*t*t*(1-t)*(1-t)});
+ }
+ for(const jump of (options.previewPairs?elevated:[])){
+  if(jump.arc===undefined||jump.landingProfile!=='linear-down')continue;
+  const {takeoff,landing}=jump,from=takeoff.to,to=landing.from+.52*(landing.to-landing.from);
+  const h=jump.takeoffHeightMm/1000,k=jump.landingHeightMm/1000;
+  // Match the kicker tangent at launch, then ease onto the slope at touchdown.
+  const rise=Math.min(.52,h*Math.PI/2/(takeoff.to-takeoff.from)/routeLengthMetres);
+  const span=(to-from)*routeLengthMetres,fall=k/(landing.to-landing.from)/routeLengthMetres;
+  const height=t=>h+(.48*k-h)*smooth(t)+span*t*(1-t)*(rise*(1-t)+fall*t);
+  flights.push({from,to,height,takeoff,landing,h,k});
+ }
  const heightAt=(fraction,speedMps=8)=>{
   const f=((fraction%1)+1)%1;
+  for(const flight of flights){
+   const {from,to,height,takeoff,landing,h,k}=flight;
+   const pos=to>1&&f<takeoff?.from?f+1:f;
+   if(pos>=from&&pos<=to)return height((pos-from)/(to-from))*pixelsPerMetre;
+   if(takeoff&&pos>=takeoff.from&&pos<from)return h*(1-Math.cos(Math.PI/2*(pos-takeoff.from)/(from-takeoff.from)))*pixelsPerMetre;
+   if(landing&&pos>to&&pos<=landing.to)return k*(landing.to-pos)/(landing.to-landing.from)*pixelsPerMetre;
+  }
   for(const feature of elevated){
    const {takeoff,landing}=feature,position=landing.to>1&&f<takeoff.from?f+1:f;
    if(position<takeoff.from||position>landing.to)continue;
@@ -172,6 +201,6 @@ export function jumpProfile(samples,polygons=[],height=6,features=[],options={})
   const u=(f-interval[0])/(interval[1]-interval[0]);
   return height*Math.sin(Math.PI*u)**2;
  };
- heightAt.kickerFlights=elevated.filter(feature=>feature.arc!==undefined).map(feature=>({lip:feature.takeoff.to,end:feature.landing.to}));
+ heightAt.kickerFlights=options.previewPairs && flights.length ? flights.map(({from,to})=>({lip:from,end:to})) : elevated.filter(feature=>feature.arc!==undefined).map(feature=>({lip:feature.takeoff.to,end:feature.landing.to}));
  return heightAt;
 }

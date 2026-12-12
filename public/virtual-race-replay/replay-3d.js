@@ -3,7 +3,7 @@ import {switchReplay,resumeReplay} from './view-switch.js';
 import {passingOffsets} from './passing-lanes.js?v=20261102';
 import {prepare,ordered,positionAt,visualFraction,finishFraction,timeAtProgress,raceTimingAtPosition,lapPerformanceAtPosition} from './engine.js?v=20261102-grid-order';
 import {paceMap,gpwRacePace} from './pace.js?v=gpw-shared-clock';
-import {jumpProfile} from './jumps.js?v=20261123-lander';
+import {jumpProfile} from './jumps.js?v=20261212-paired-landings';
 import {trackPlanFromDesign,designFromTrackPlan} from './track-designs.js?v=20261123-edge-flight';
 import {avatarThumbnailPath,loadAvatarColours,avatarColourOverride} from './avatar-colours.js?v=gpw-shells';
 import {sharedRaceVideo} from '../assets/shared-race-video.js?v=20260929-shared-races';
@@ -65,7 +65,7 @@ async function configurePhysics(){
   // boards rather than on the separately rounded 2D SVG approximation.
   const features=plan.jumpFeatures.map(feature=>({...feature,minimumClearanceMetres:Number(feature.minimumClearanceMetres)||(String(feature.name).startsWith('jump_trestle_')?.7:0),takeoff:feature.takeoff.map(toScene),landing:feature.landing.map(toScene)}));
   const surfaces=plan.jumpSurfaces.map(surface=>({...surface,polygon:surface.polygon.map(toScene),direction:surface.direction?.map(toScene)}));
-  const liftOptions={surfaces,routeLengthMetres:viewer.scene.routeLength||plan.routeLengthMetres,referenceHeightMm:323,gravity:9.81,kickerFlightTimeScale:1.55,tabletopFlightTimeScale:1.8,tabletopMinimumClearanceMetres:.65};
+  const liftOptions={previewPairs:trackOnlyMode,surfaces,routeLengthMetres:viewer.scene.routeLength||plan.routeLengthMetres,referenceHeightMm:323,gravity:9.81,kickerFlightTimeScale:1.55,tabletopFlightTimeScale:1.8,tabletopMinimumClearanceMetres:.65};
   lifts={
     1:jumpProfile(samples,[],.323,features,{...liftOptions,flightTimeScale:1}),
     2:jumpProfile(samples,[],.323,features,{...liftOptions,flightTimeScale:1.08}),
@@ -386,7 +386,7 @@ async function start(){
     const measured=!design.flatReplay;$('physicsStatus').textContent=measured?'Measured ramps · gravity 9.81 m/s²':'Flat replay · no inferred jumps';
     $('replayMethod').innerHTML=measured?'Choose a driver above, then press <strong>Follow selected car</strong> in the 3D viewer. Cars use their recorded lap times. Their position between timing-loop crossings is estimated along the confirmed Track Designer centre line. Ramp heights are measured; airborne motion uses gravity at 9.81 m/s².':'Choose a driver above, then press <strong>Follow selected car</strong> in the 3D viewer. Cars use their recorded lap times and follow the confirmed event route. This plan does not contain measured ramp positions, so the replay deliberately keeps the cars on the flat circuit.';
     if(gpw){$('physicsStatus').textContent='Racestar ramps · photo-estimated profiles';$('replayMethod').textContent='Each lap follows the recorded Worksop time. Position, speed and ramp flight between loop crossings are estimated.';}
-    viewer=window.CobraTrack3D.mount($('viewer'),{design,heightScale:1,view:'3d',zoom:1.35,carLabels:!trackOnlyMode,flyover:trackFlyoverMode,trackOnly:trackOnlyMode});if(!gpw&&!galleryFlyoverMode&&!trackOnlyMode)document.body.classList.add('mobile-replay-minimal');addViewerReplayControls();if(!trackOnlyMode){addLiveTiming();placeYouTubeLink();}await configurePhysics();
+    viewer=window.CobraTrack3D.mount($('viewer'),{design,heightScale:1,view:'3d',zoom:trackFlyoverMode?1:1.35,carLabels:!trackOnlyMode,autoRotate:trackFlyoverMode,flyover:false,trackOnly:trackOnlyMode});if(!gpw&&!galleryFlyoverMode&&!trackOnlyMode)document.body.classList.add('mobile-replay-minimal');addViewerReplayControls();if(!trackOnlyMode){addLiveTiming();placeYouTubeLink();}await configurePhysics();
     if(trackOnlyMode){
       const panel=viewer.container;
       panel.classList.add('c3-fallback-fullscreen');
@@ -411,7 +411,7 @@ async function start(){
     }
     if(trackOnlyMode){$('back2d').href='../track-gallery/?event='+eventId;$('back2d').textContent='Track gallery';document.body.classList.add('track-only-mode');viewer.container.classList.add('c3-track-only');$('raceSelect').closest('label').hidden=true;$('focus').closest('label').hidden=true;$('official').hidden=true;$('youtube').hidden=true;document.querySelector('.replay-controls').hidden=true;document.querySelector('.race-order').hidden=true;$('replayMethod').hidden=true;viewer.container.querySelector('[data-replay-controls]').hidden=true;const mobileReplayBar=viewer.container.querySelector('.c3-mobile-replay-bar');{mobileReplayBar.classList.add('c3-flyover-menu-only');mobileReplayBar.querySelector('[data-mobile-replay-play]').hidden=true;}viewer.container.querySelector('[data-action="car-labels"]').hidden=true;const flyoverButton=viewer.container.querySelector('[data-action="flyover"]');if(trackExploreMode)flyoverButton.hidden=true;else flyoverButton.textContent='Track flyover';}
     if(trackOnlyMode)addLapPreview();
-    $('raceSelect').disabled=false;if(!trackOnlyMode)await loadRace(initial);if(trackFlyoverMode){resetFlyoverViewport();requestAnimationFrame(()=>requestAnimationFrame(resetFlyoverViewport));}if(raceFlyoverMode&&!trackOnlyMode){viewer.startFlyover(true);resetFlyoverViewport();requestAnimationFrame(()=>requestAnimationFrame(resetFlyoverViewport));}if(autoPlay&&!trackOnlyMode)setPlaying(true);if(trackOnlyMode){$('raceTitle').textContent=trackFlyoverMode?'Automatic flyover of the measured track · no cars shown':'Drag to rotate · right-drag to pan · scroll to zoom · no cars shown';$('status').textContent=trackFlyoverMode?'Track flyover running':'Explore the track from any angle';}
+    $('raceSelect').disabled=false;if(!trackOnlyMode)await loadRace(initial);if(trackFlyoverMode){resetFlyoverViewport();requestAnimationFrame(()=>requestAnimationFrame(resetFlyoverViewport));}if(raceFlyoverMode&&!trackOnlyMode){viewer.startFlyover(true);resetFlyoverViewport();requestAnimationFrame(()=>requestAnimationFrame(resetFlyoverViewport));}if(autoPlay&&!trackOnlyMode)setPlaying(true);if(trackOnlyMode){$('raceTitle').textContent=trackFlyoverMode?'Automatic orbit · drag to stop or choose flyover':'Drag to rotate · right-drag to pan · scroll to zoom · no cars shown';$('status').textContent=trackFlyoverMode?'Track orbit running':'Explore the track from any angle';}
   }catch(error){$('status').textContent=error.message;$('status').className='error';console.error(error);}
 }
 
