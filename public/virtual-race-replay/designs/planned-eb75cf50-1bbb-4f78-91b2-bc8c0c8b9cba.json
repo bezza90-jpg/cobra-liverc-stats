@@ -1540,16 +1540,16 @@
     {
       "id": "b7c1a10e-1ae1-4c79-8110-26bb3ea92dbd",
       "key": "cnc_wedge",
-      "x": 7.542465370782225,
-      "y": 2.806333594391161,
-      "angle": 19.8638514463687
+      "x": 6.959606653677975,
+      "y": 2.5766904949726137,
+      "angle": -159.8062637867224
     },
     {
       "id": "c37ebdb5-1019-4a9f-a0d9-f19afeeeaf2f",
       "key": "cnc_egg",
-      "x": 6.59786100915601,
-      "y": 2.4380088924897128,
-      "angle": -160.09040342814518,
+      "x": 7.829624199431185,
+      "y": 2.913284457743202,
+      "angle": 19.677521824708265,
       "racestar": {
         "width": 2.44,
         "sections": [
@@ -2280,8 +2280,8 @@
   "planId": "e0b1032a-f305-4186-9c52-01d64f201be7",
   "replayApproval": {
     "status": "approved",
-    "approvedAt": "2026-12-12T02:31:25.315Z",
-    "revision": 1
+    "approvedAt": "2026-12-12T02:50:52.592Z",
+    "revision": 2
   },
   "presentationAppearance": {
     "palette": "dark",
