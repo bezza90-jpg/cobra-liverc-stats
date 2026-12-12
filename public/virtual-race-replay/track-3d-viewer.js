@@ -586,11 +586,11 @@ class Viewer{
       const turn=delta*.18;
       this.yaw-=turn;
       if(this.options.trackOnly){
-        // One gentle rise and fall over two full revolutions.
+        // Dip first, completing a height cycle every one and a half revolutions.
         if(this.orbitAngle==null){this.orbitAngle=0;this.orbitBase=this.elevation;}
-        this.orbitAngle=(this.orbitAngle+turn)%(4*Math.PI);
+        this.orbitAngle=(this.orbitAngle+turn)%(3*Math.PI);
         const amplitude=Math.max(0,Math.min(.21,this.orbitBase-.2,1.45-this.orbitBase));
-        this.elevation=this.orbitBase+amplitude*Math.sin(this.orbitAngle/2);
+        this.elevation=this.orbitBase-amplitude*Math.sin(this.orbitAngle*2/3);
       }
     }if(this.flyover&&!this.flyoverPaused&&!this.followCarId)this.flyoverProgress=(this.flyoverProgress+delta*this.flyoverSpeed/Math.max(1,this.scene.routeLength))%1;this.draw();this.frame=requestAnimationFrame(next=>this.animate(next));}
   adjustZoom(factor){if(this.flyover)this.flyoverZoom=clamp(this.flyoverZoom*factor,.6,2.2);else{this.stopMotion();this.zoom=clamp(this.zoom*factor,.45,4);}this.draw();}
