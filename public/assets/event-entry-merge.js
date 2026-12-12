@@ -6,7 +6,8 @@ const key = row => `${identity(row)}|${String(row.className || '').trim().toUppe
 function bookingDetails(row, booking) {
   const chassis = String(booking.chassis || '').trim();
   const {transponder:_transponder,transponderSource:_source,...publicRow}=row;
-  return {...publicRow, ...(chassis ? {chassis, chassisSource:'wix'} : {})};
+  const avatarRef = /^[0-9a-f]{20}$/.test(booking.avatarRef || '') ? booking.avatarRef : '';
+  return {...publicRow, ...(avatarRef ? {avatarRef} : {}), ...(chassis ? {chassis, chassisSource:'wix'} : {})};
 }
 
 export function applyConfirmedChassis(data, confirmed = {}) {

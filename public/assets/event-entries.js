@@ -1,6 +1,6 @@
 import './car-image-zoom.js';
 import {addReserveActions} from './event-reserves.js';
-import {entriesForMeeting,applyConfirmedChassis} from './event-entry-merge.js?v=20261019-capacity-live';
+import {entriesForMeeting,applyConfirmedChassis} from './event-entry-merge.js?v=20261212-avatar-ref';
 import {eventSpaces} from './event-capacity.js?v=20261029-filled-reserves';
 import {getPublicMeetingEntries} from './public-meeting-entries.js';
 import {nextMeeting} from './event-calendar.js?v=20261122-shared-calendar';
@@ -12,6 +12,29 @@ const avatarClassName = className => ({
   '4WD': '4-Wheel Drive Buggy',
   'Stadium Trucks': 'Trucks'
 }[className] || className);
+async function attachJuniorCars(entries, liveIndex, publicAvatars) {
+  if (!liveIndex?.cars || !globalThis.crypto?.subtle) return;
+  const digest = async value => {
+    const bytes = new TextEncoder().encode(value.trim().toUpperCase());
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(hash, 0, 10), n => n.toString(16).padStart(2,'0')).join('');
+  };
+  const juniors = entries.filter(row => row.className === 'Junior Racers');
+  const label = row => row.driverName.trim().replace(/\.$/, '').toUpperCase();
+  await Promise.all(juniors.map(async row => {
+    let ref = row.avatarRef;
+    if (!/^[a-f0-9]{20}$/.test(ref || '')) {
+      if (row.driverKey) ref = await digest(String(row.driverKey));
+      if (!liveIndex.cars[ref] && juniors.filter(other => label(other) === label(row)).length === 1) {
+        ref = liveIndex.short?.[await digest('short:' + label(row))];
+      }
+    }
+    if (ref && liveIndex.cars[ref]) {
+      row.avatarRef = ref;
+      publicAvatars[ref] = liveIndex.cars[ref];
+    }
+  }));
+}
 function entryAvatar(avatars, revisions, entry, publicAvatars = {}) {
   const requestedClass = avatarClassName(entry.className);
   if (/^[0-9a-f]{20}$/.test(entry.avatarRef || '')) {
@@ -22,13 +45,9 @@ function entryAvatar(avatars, revisions, entry, publicAvatars = {}) {
     const publicPath = publicRecord[publicClass];
     if (/^assets\/event-avatar-refs\/[a-z0-9-]+\.webp$/.test(publicPath || '')) return {src:'../' + publicPath, fallback:''};
   }
+  if (entry.className === 'Junior Racers') return null;
   const record = avatars?.[entry.driverKey];
   let className = typeof record === 'string' ? 'default' : (typeof record?.[requestedClass] === 'string' ? requestedClass : 'default');
-  if (entry.className === 'Junior Racers' && typeof record === 'object' && typeof record?.[className] !== 'string') {
-    className = typeof record['2-Wheel Drive Buggy'] === 'string' ? '2-Wheel Drive Buggy'
-      : typeof record['4-Wheel Drive Buggy'] === 'string' ? '4-Wheel Drive Buggy'
-        : 'default';
-  }
   const path = typeof record === 'string' ? record : record?.[className];
   if (typeof path !== 'string' || !allowedAvatar.test(path)) return null;
   const revision = revisions?.[entry.driverKey + '|' + className];
@@ -428,11 +447,12 @@ if (roots.length) {
     optionalData('../data/car-avatars.json'),
     optionalData('../data/car-avatar-source-revisions.json'),
     optionalData('../data/confirmed-event-chassis.json'),
-    optionalData('../data/event-avatar-refs.json')
+    optionalData('../data/event-avatar-refs.json'),
+    optionalData('../data/live-event-avatars.json')
   ]);
   roots.forEach(root => {
-    Promise.all([getPublicMeetingEntries(expectedType(root)), assetsReady]).then(([
-      {calendar, meeting, live}, [aliases, capacity, avatars, revisions, confirmed, publicAvatars]
+    Promise.all([getPublicMeetingEntries(expectedType(root)), assetsReady]).then(async ([
+      {calendar, meeting, live}, [aliases, capacity, avatars, revisions, confirmed, publicAvatars, liveIndex]
     ]) => {
       const {activeChampionshipSeason, currentChampionshipSeason} = document.body.dataset;
       if (activeChampionshipSeason && currentChampionshipSeason && activeChampionshipSeason !== currentChampionshipSeason) {
@@ -445,11 +465,17 @@ if (roots.length) {
         return;
       }
       const entries = live.entries.map(row => {
-        const entry = entryIdentity(row, aliases);
+        const entry = /^(junior|juniors|junior racers)$/i.test(String(row.className).trim()) ? row : entryIdentity(row, aliases);
         const label = String(entry.className || '').trim();
         const className = /^(junior|juniors|junior racers)$/i.test(label) ? 'Junior Racers' : avatarClassName(label);
+        if (className === 'Junior Racers') {
+          const words = String(entry.driverName || '').trim().split(/\s+/);
+          const driverName = words.length > 1 ? words[0] + ' ' + words.at(-1)[0].toUpperCase() + '.' : words[0];
+          return {...entry, className, driverName, bookingName:''};
+        }
         return {...entry, className};
       });
+      await attachJuniorCars(entries, liveIndex, publicAvatars).catch(() => {});
       const bookings = {...live, entries, eventDate:live.date, updatedAt:live.updatedAt || new Date().toISOString()};
       const combined = applyConfirmedChassis(entriesForMeeting({}, bookings, meeting), confirmed);
       render(root, combined, capacity, calendar, avatars, revisions, publicAvatars);

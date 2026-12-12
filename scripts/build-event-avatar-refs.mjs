@@ -62,7 +62,19 @@ export async function buildEventAvatarReferences({publicRoot: fixtureRoot} = {})
     await writeJson(file, publicEntryFeed(feed));
   }
 
-  for (const avatarRef of [...usedRefs].sort()) {
+  // Live bookings need to resolve avatars even when both snapshot feeds are empty.
+  // Include all known drivers in ambiguity checks, even those without cars.
+  const names = new Map((directory.drivers || []).map(driver => [driver.k, driver.n]));
+  for (const key of Object.keys(avatars)) if (!names.has(key)) names.set(key, key.replaceAll('-', ' '));
+  const labels = new Map();
+  for (const [key, name] of names) {
+    const ref = publicAvatarReference(key);
+    if (avatars[key]) driverKeyByRef.set(ref, key);
+    const label = publicAvatarReference('short:' + juniorPublicName(name).replace(/\.$/, ''));
+    labels.set(label, labels.has(label) ? null : ref);
+  }
+  const live = {cars:{}, short:{}};
+  for (const avatarRef of [...driverKeyByRef.keys()].sort()) {
     const driverKey = driverKeyByRef.get(avatarRef);
     if (!driverKey) continue;
     const record = typeof avatars[driverKey] === 'string' ? {default:avatars[driverKey]} : avatars[driverKey] || {};
@@ -70,15 +82,23 @@ export async function buildEventAvatarReferences({publicRoot: fixtureRoot} = {})
       const sourcePath = record[className];
       if (typeof sourcePath !== 'string' || !/^assets\/car-avatars\/[A-Z0-9_-]+\.png$/.test(sourcePath)) continue;
       const source = path.join(publicRoot, 'assets', 'car-avatar-thumbnails', path.basename(sourcePath, '.png') + '.webp');
-      const bytes = await readFile(source);
+      const bytes = await readFile(source).catch(error => {
+        if (error.code === 'ENOENT' && !usedRefs.has(avatarRef)) return null;
+        throw error;
+      });
+      if (!bytes) continue;
       const digest = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
       const filename = `${avatarRef}-${classSlug(className)}-${digest}.webp`;
       await copyFile(source, path.join(targetDirectory, filename));
       retained.add(filename);
-      manifest[avatarRef] ||= {};
-      manifest[avatarRef][className] = `assets/event-avatar-refs/${filename}`;
+      live.cars[avatarRef] ||= {};
+      live.cars[avatarRef][className] = `assets/event-avatar-refs/${filename}`;
     }
   }
+
+  for (const ref of usedRefs) if (live.cars[ref]) manifest[ref] = live.cars[ref];
+  for (const [label, ref] of labels) if (ref && live.cars[ref]) live.short[label] = ref;
+  await writeJson(data('live-event-avatars.json'), live);
 
   for (const filename of await readdir(targetDirectory)) {
     if (/^[0-9a-f]{20}-[a-z0-9-]+-[0-9a-f]{12}\.webp$/.test(filename) && !retained.has(filename)) await unlink(path.join(targetDirectory, filename));
