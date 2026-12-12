@@ -185,6 +185,10 @@ function heightProfile(label,t,height){
   return height;
 }
 
+// Shared finish for COBRA and RaceStar boards. Let the scene lighting shade
+// each face without drawing the mesh edges across the running surface.
+const rampRed='#cc4241',rampWood='#caa77c';
+
 function addRampPart(scene,item,spec,part,index,options={}){
   let [offset,length,label]=part,width=Number(spec.width||2.4),height=Number(spec.partHeights?.[index]??spec.height??.04);
   const ripple=/RIPPLE/i.test(label);
@@ -202,13 +206,12 @@ function addRampPart(scene,item,spec,part,index,options={}){
   }
   for(let i=0;i<segments;i++){
     let a=topRows[i],b=topRows[i+1];
-    const surface=ripple?colour('#c92731',1+(b[0].z-a[0].z)*segments/length*.35):'#c92731';
-    scene.polygons.push(polygon([a[0],b[0],b[1],a[1]],surface,ripple?null:'#4a0b10','ramp'));
-    if(!options.omitNegativeSide)scene.polygons.push(polygon([localPoint(item,offset+length*i/segments,-width/2,.03),a[0],b[0],localPoint(item,offset+length*(i+1)/segments,-width/2,.03)],'#761019',ripple?null:'#3c070b','ramp-side'));
-    if(!options.omitPositiveSide)scene.polygons.push(polygon([localPoint(item,offset+length*i/segments,width/2,.03),localPoint(item,offset+length*(i+1)/segments,width/2,.03),b[1],a[1]],'#8d121c',ripple?null:'#3c070b','ramp-side'));
+    scene.polygons.push(polygon([a[0],b[0],b[1],a[1]],rampRed,null,'ramp'));
+    if(!options.omitNegativeSide)scene.polygons.push(polygon([localPoint(item,offset+length*i/segments,-width/2,.03),a[0],b[0],localPoint(item,offset+length*(i+1)/segments,-width/2,.03)],rampWood,null,'ramp-side'));
+    if(!options.omitPositiveSide)scene.polygons.push(polygon([localPoint(item,offset+length*i/segments,width/2,.03),localPoint(item,offset+length*(i+1)/segments,width/2,.03),b[1],a[1]],rampWood,null,'ramp-side'));
   }
-  if(!options.omitStartCap)scene.polygons.push(polygon([localPoint(item,offset,-width/2,.03),localPoint(item,offset,width/2,.03),topRows[0][1],topRows[0][0]],'#701019','#3c070b','ramp-side'));
-  if(!options.omitEndCap)scene.polygons.push(polygon([localPoint(item,offset+length,-width/2,.03),topRows.at(-1)[0],topRows.at(-1)[1],localPoint(item,offset+length,width/2,.03)],'#701019','#3c070b','ramp-side'));
+  if(!options.omitStartCap)scene.polygons.push(polygon([localPoint(item,offset,-width/2,.03),localPoint(item,offset,width/2,.03),topRows[0][1],topRows[0][0]],rampWood,null,'ramp-side'));
+  if(!options.omitEndCap)scene.polygons.push(polygon([localPoint(item,offset+length,-width/2,.03),topRows.at(-1)[0],topRows.at(-1)[1],localPoint(item,offset+length,width/2,.03)],rampWood,null,'ramp-side'));
 }
 
 function cornerPart(item,part){
@@ -219,8 +222,8 @@ function cornerPart(item,part){
 function addFingerRamp(scene,item,spec){
   let l=spec.length,w=spec.width,z0=.038,z1=.058;
   let a=localPoint(item,0,-w/2,z0),b=localPoint(item,l,-w/2,z0),c=localPoint(item,l,w/2,z1),d=localPoint(item,0,w/2,z1);
-  scene.polygons.push(polygon([a,b,c,d],'#d5b47e','#4b3724','finger'));
-  scene.polygons.push(polygon([localPoint(item,0,w/2,.03),localPoint(item,l,w/2,.03),c,d],'#785d39','#372919','finger-side'));
+  scene.polygons.push(polygon([a,b,c,d],rampRed,null,'finger'));
+  scene.polygons.push(polygon([localPoint(item,0,w/2,.03),localPoint(item,l,w/2,.03),c,d],rampWood,null,'finger-side'));
 }
 
 function addBotDot(scene,item,spec){
@@ -289,10 +292,10 @@ function buildScene(design){
    const pt=(p,side,base=false)=>localPoint(item,p[0]+offset,side, .035+(base?0:p[1]));
    for(let j=1;j<samples.length;j++){
      const a=samples[j-1],b=samples[j];
-     scene.polygons.push(polygon([pt(a,-w),pt(b,-w),pt(b,w),pt(a,w)],name.includes('tabletop') && a[0]>=1.7 && b[0]<=4.06?'#424546':'#cc4241',null,'ramp'));
-     for(const side of [-w,w])scene.polygons.push(polygon([pt(a,side,true),pt(a,side),pt(b,side),pt(b,side,true)],'#caa77c',null,'ramp-side'));
+     scene.polygons.push(polygon([pt(a,-w),pt(b,-w),pt(b,w),pt(a,w)],name.includes('tabletop') && a[0]>=1.7 && b[0]<=4.06?'#424546':rampRed,null,'ramp'));
+     for(const side of [-w,w])scene.polygons.push(polygon([pt(a,side,true),pt(a,side),pt(b,side),pt(b,side,true)],rampWood,null,'ramp-side'));
    }
-   for(const p of [samples[0],samples.at(-1)])if(p[1]>0)scene.polygons.push(polygon([pt(p,-w,true),pt(p,-w),pt(p,w),pt(p,w,true)],'#caa77c',null,'ramp-side'));
+   for(const p of [samples[0],samples.at(-1)])if(p[1]>0)scene.polygons.push(polygon([pt(p,-w,true),pt(p,-w),pt(p,w),pt(p,w,true)],rampWood,null,'ramp-side'));
    scene.stats.ramps++;
    scene.labels.push({point:localPoint(item,offset+samples.at(-1)[0]/2,0,0.65),text:name});
  }
