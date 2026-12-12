@@ -66,6 +66,60 @@ function normalizeDesign(input){
   return {...input,name:String(input.name||'COBRA track'),points,items:Array.isArray(input.items)?input.items:[],carpet};
 }
 
+function splinePoint(a,b,c,d,t){
+  let t2=t*t,t3=t2*t;
+  const f=key=>((1-3*t+3*t2-t3)*a[key]+(4-6*t2+3*t3)*b[key]+(1+3*t+3*t2-3*t3)*c[key]+t3*d[key])/6;
+  const df=key=>((-3+6*t-3*t2)*a[key]+(-12*t+9*t2)*b[key]+(3+6*t-9*t2)*c[key]+3*t2*d[key])/6;
+  return {x:f('x'),y:f('y'),w:f('w'),tx:df('x'),ty:df('y')};
+}
+
+// Ribbon Studio stores fractional control-point indices, independent of
+// the replay route's sampling density, start line and travel direction.
+function ribbonHose(points,rope){
+  const n=points.length,indices=rope.indices;
+  if(!Array.isArray(indices)||!indices.length||!indices.every(Number.isFinite)||
+     !['left','right'].includes(rope.side))return [];
+  function edge(index){
+    const u=((index%n)+n)%n,i=Math.floor(u);
+    const p=splinePoint(points[(i+n-1)%n],points[i],points[(i+1)%n],points[(i+2)%n],u-i);
+    const offset=(rope.side==='left'?1:-1)*p.w/(Math.hypot(p.tx,p.ty)||1);
+    return [p.x-p.ty*offset,p.y+p.tx*offset];
+  }
+  if(rope.kind==='hoseTrace')return indices.map(edge);
+  let index=indices[0],remaining=Number(rope.length);
+  const path=[edge(index)],step=rope.direction===-1?-.05:.05;
+  for(let k=0;k<n*30&&remaining>0;k++){
+    index=(index+step+n)%n;
+    const next=edge(index),last=path.at(-1);
+    const distance=Math.hypot(next[0]-last[0],next[1]-last[1]);
+    if(distance>remaining){
+      path.push([mix(last[0],next[0],remaining/distance),mix(last[1],next[1],remaining/distance)]);
+      break;
+    }
+    if(distance>1e-9)path.push(next);
+    remaining-=distance;
+  }
+  return path;
+}
+
+// Reduce per-frame projection work while keeping bends within 3 mm.
+function simplifyHose(path){
+  const result=[path[0]];
+  function span(first,last){
+    const [x,y]=path[first],dx=path[last][0]-x,dy=path[last][1]-y;
+    let error=.003,split=0;
+    for(let i=first+1;i<last;i++){
+      const u=path[i][0]-x,v=path[i][1]-y,t=clamp((u*dx+v*dy)/(dx*dx+dy*dy||1),0,1);
+      const distance=Math.hypot(u-dx*t,v-dy*t);
+      if(distance>error){error=distance;split=i;}
+    }
+    if(split){span(first,split);span(split,last);}
+    else result.push(path[last]);
+  }
+  span(0,path.length-1);
+  return result;
+}
+
 function sampleRoute(points,step=.19,equalDistance=false){
   let output=[],count=points.length;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -73,10 +127,7 @@ function sampleRoute(points,step=.19,equalDistance=false){
     let a=points[(i+count-1)%count],b=points[i],c=points[(i+1)%count],d=points[(i+2)%count];
     let steps=Math.max(2,Math.ceil(distance(b,c)/step));
     for(let j=0;j<steps;j++){
-      let t=j/steps,t2=t*t,t3=t2*t;
-      const f=key=>((1-3*t+3*t2-t3)*a[key]+(4-6*t2+3*t3)*b[key]+(1+3*t+3*t2-3*t3)*c[key]+t3*d[key])/6;
-      const df=key=>((-3+6*t-3*t2)*a[key]+(-12*t+9*t2)*b[key]+(3+6*t-9*t2)*c[key]+3*t2*d[key])/6;
-      output.push({x:f('x'),y:f('y'),w:f('w'),tx:df('x'),ty:df('y')});
+      output.push(splinePoint(a,b,c,d,j/steps));
     }
   }
   if(equalDistance&&output.length>3){
@@ -194,6 +245,21 @@ function addTrunking(scene,item,spec){
   scene.polygons.push(polygon([b0,b1,B1,B0],'#e1e5e2','#758079','boundary'));
 }
 
+function addHose(scene,path,half,light,dark){
+  // Keep the hose flat against the carpet, with a raised seam along its centre.
+  const rows=path.map(([x,y],i)=>{
+    const previous=path[Math.max(0,i-1)],next=path[Math.min(path.length-1,i+1)];
+    const dx=next[0]-previous[0],dy=next[1]-previous[1];
+    const halfWidth=half/(Math.hypot(dx,dy)||1);
+    return [vec(x-dy*halfWidth,y+dx*halfWidth,.033),vec(x,y,.069),
+            vec(x+dy*halfWidth,y-dx*halfWidth,.033)];
+  });
+  // Draw each continuous side as one face to avoid seams between samples.
+  for(const [left,right,fill] of [[0,1,light],[1,2,dark]]){
+    scene.polygons.push(polygon([...rows.map(r=>r[left]),...rows.map(r=>r[right]).reverse()],fill,null,'boundary'));
+  }
+}
+
 function buildScene(design){
   design=normalizeDesign(design);
   let scene={design,route:[],routeLength:0,polygons:[],lines:[],labels:[],warnings:[],stats:{ramps:0,dots:0}};
@@ -252,24 +318,18 @@ function buildScene(design){
     if(spec.heightEstimated)scene.warnings.push(`${spec.name} height is provisional`);
   }
   if(design.boundaries){
-    for(const [[x,y],[endX,endY]] of design.boundaries.trunking){
+    for(const [[x,y],[endX,endY]] of design.boundaries.trunking||[]){
       const dx=endX-x,dy=endY-y;
       addTrunking(scene,{x,y,angle:Math.atan2(dy,dx)*180/Math.PI},
         {...CATALOG.trunk_2,length:Math.hypot(dx,dy)});
     }
-    for(const path of design.boundaries.hoses){
-      // Keep the hose flat against the carpet, with a raised seam along its centre.
-      const rows=path.map(([x,y],i)=>{
-        const previous=path[Math.max(0,i-1)],next=path[Math.min(path.length-1,i+1)];
-        const dx=next[0]-previous[0],dy=next[1]-previous[1];
-        const halfWidth=.05/(Math.hypot(dx,dy)||1);
-        return [vec(x-dy*halfWidth,y+dx*halfWidth,.033),vec(x,y,.069),
-                vec(x+dy*halfWidth,y-dx*halfWidth,.033)];
-      });
-      // Draw each continuous side as one face to avoid seams between samples.
-      for(const [left,right,fill] of [[0,1,'#af6451'],[1,2,'#97513f']]){
-        scene.polygons.push(polygon([...rows.map(r=>r[left]),...rows.map(r=>r[right]).reverse()],fill,null,'boundary'));
-      }
+    for(const path of design.boundaries.hoses||[])addHose(scene,path,.05,'#af6451','#97513f');
+  }
+  if(!design.boundaries?.hoses?.length && Array.isArray(design.ropes)){
+    for(const rope of design.ropes){
+      if(rope?.kind!=='hose'&&rope?.kind!=='hoseTrace')continue;
+      const path=ribbonHose(design.points,rope);
+      if(path.length>1)addHose(scene,simplifyHose(path),.06,'#c54d49','#993532');
     }
   }
   if(design.loop){
