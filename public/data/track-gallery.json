@@ -1071,7 +1071,34 @@
       "showInArchive": true,
       "designImage": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/presentation.png",
       "flyoverUrl": "../virtual-race-replay/track-planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba-flyover.html",
-      "exploreUrl": "../virtual-race-replay/track-planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba-explore.html"
+      "exploreUrl": "../virtual-race-replay/track-planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba-explore.html",
+      "photos": [
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-01.webp",
+          "caption": "Panorama of the SWORD Round 3 track",
+          "location": "House of Sport"
+        },
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-02.webp",
+          "caption": "Twin red jumps on the left of the circuit",
+          "location": "House of Sport"
+        },
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-03.webp",
+          "caption": "Central ramp and the straight behind it",
+          "location": "House of Sport"
+        },
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-04.webp",
+          "caption": "Low jumps and bends on the right of the circuit",
+          "location": "House of Sport"
+        },
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-05.webp",
+          "caption": "Stepped ramp in the foreground and the far-right corner",
+          "location": "House of Sport"
+        }
+      ]
     }
   },
   "plannedAliases": {
