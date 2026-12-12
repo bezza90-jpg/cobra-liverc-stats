@@ -2,8 +2,9 @@ import {installCalendarButton} from './calendar-download.js';
 import { nextMeeting, londonDate, getEventCalendar } from './event-calendar.js?v=20261122-shared-calendar';
 import {bookingEvent, bookingUrlForEvent} from './booking-events.js';
 async function installTrackPreview(event, booking) {
+  if (!event?.date || !booking) return;
   const id = bookingEvent(event)?.id;
-  if (!booking || !id) return;
+  if (!id) return;
   try {
     const response = await fetch('../data/approved-track-assignments.json', {cache:'no-cache'});
     if (!response.ok) return;
