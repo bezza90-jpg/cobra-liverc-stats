@@ -13,20 +13,12 @@
       "bookingOpenAt": "2026-11-16T18:00:00Z"
     },
     {
-      "title": "SWORD Round 2 EOS 2026/7",
-      "date": "2026-11-01",
-      "type": "sword",
-      "eventId": "518556",
-      "resultsUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518556",
-      "completed": true,
-      "bookingUrl": "https://www.cobracardiff.co.uk/event-details-1/cobra-sword-round-2"
-    },
-    {
       "title": "SWORD Round 3 EOS 2026/7",
       "date": "2026-12-13",
       "type": "sword",
       "eventId": "518558",
       "resultsUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518558",
+      "completed": false,
       "bookingUrl": "https://www.cobracardiff.co.uk/event-details-1/cobra-sword-round-3",
       "bookingEventId": "eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba",
       "bookingOpenAt": "2026-11-30T18:00:00Z"
