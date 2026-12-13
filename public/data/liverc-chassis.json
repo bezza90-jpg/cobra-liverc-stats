@@ -1,7 +1,7 @@
 {
   "MIKE-DRISCOLL": {
-    "name": "Schumacher",
-    "slug": "schumacher"
+    "name": "Tlr",
+    "slug": "tlr"
   },
   "HARRY-DAVIS": {
     "name": "Team Associated",
@@ -12,8 +12,8 @@
     "slug": "team-associated"
   },
   "MATT-WOODIWISS": {
-    "name": "Schumacher",
-    "slug": "schumacher"
+    "name": "Xray",
+    "slug": "xray"
   },
   "AINSLEY-EVANS": {
     "name": "Team Associated",
@@ -76,12 +76,12 @@
     "slug": "team-associated"
   },
   "JAMIE-DAVIES": {
-    "name": "Yokomo",
-    "slug": "yokomo"
+    "name": "Xray",
+    "slug": "xray"
   },
   "GARETH-MANNING": {
-    "name": "R1 Wurks",
-    "slug": "r1-wurks"
+    "name": "Pr",
+    "slug": "pr"
   },
   "DAVID-DAWSON": {
     "name": "Team Associated",
@@ -132,8 +132,8 @@
     "slug": "schumacher"
   },
   "ADAM-MCBRIDE": {
-    "name": "Losi",
-    "slug": "losi"
+    "name": "Willspeed",
+    "slug": "willspeed"
   },
   "NATHAN-NOTLEY": {
     "name": "Tlr",
@@ -164,8 +164,8 @@
     "slug": "team-associated"
   },
   "MARTIN-PITMAN": {
-    "name": "Schumacher",
-    "slug": "schumacher"
+    "name": "Xray",
+    "slug": "xray"
   },
   "IAN-TOWNSEND": {
     "name": "Team Associated",
@@ -292,16 +292,16 @@
     "slug": "xray"
   },
   "SCOTT-BOWKETT": {
-    "name": "Team Associated",
-    "slug": "team-associated"
+    "name": "Xray",
+    "slug": "xray"
   },
   "ANDREW-BARRASS": {
     "name": "Xray",
     "slug": "xray"
   },
   "CERI-YOUNG": {
-    "name": "Team Associated",
-    "slug": "team-associated"
+    "name": "Xray",
+    "slug": "xray"
   },
   "JOHN-MORDEN": {
     "name": "Schumacher",
@@ -344,8 +344,8 @@
     "slug": "team-associated"
   },
   "GARETH-CAPPER": {
-    "name": "Team Associated",
-    "slug": "team-associated"
+    "name": "Xray",
+    "slug": "xray"
   },
   "RICH-WHITEFOOT": {
     "name": "Tamiya",
@@ -396,8 +396,8 @@
     "slug": "schumacher"
   },
   "OLLY-FROST": {
-    "name": "Team Associated",
-    "slug": "team-associated"
+    "name": "Xray",
+    "slug": "xray"
   },
   "SIMON-WHITE": {
     "name": "Schumacher",
@@ -860,6 +860,10 @@
     "slug": "team-associated"
   },
   "JOSH-HADDOCK": {
+    "name": "Team Associated",
+    "slug": "team-associated"
+  },
+  "SCOTT-SMITH": {
     "name": "Team Associated",
     "slug": "team-associated"
   }
