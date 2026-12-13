@@ -6,13 +6,14 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { BASE_URL, driverKey, fetchText, parseArchive, parseEntryList, parseEventIndex, parseOverall } from './lib/liverc.mjs';
 import { londonDate } from '../public/assets/event-calendar.js';
-import { bookingEvent } from '../public/assets/booking-events.js';
+import { bookingEvent, bookingEvents } from '../public/assets/booking-events.js';
 import {publicEntryFeed} from './lib/public-entry-data.mjs';
 export function calendarMeetings(events) {
   return events.filter(event => /^\d{4}-\d{2}-\d{2}$/.test(event.date) &&
     !/\b(test|testing|cancelled|canceled)\b/i.test(event.name) &&
     /\b(sword|club)\b/i.test(event.name))
     .map(event => ({title:event.name, date:event.date, type:/sword/i.test(event.name) ? 'sword' : 'club', eventId:event.liveRcEventId, resultsUrl:event.sourceUrl}))
+    .filter(event => !bookingEvents[event.type + ":" + event.date]?.hidden)
     .sort((a,b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
 export function finalLineupUrls(html) {

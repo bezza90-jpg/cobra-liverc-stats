@@ -183,3 +183,14 @@ test('manual chassis remains until a changed LiveRC brand supersedes it',()=>{
  assert.equal(chassisChoice(choices.drivers.DRIVER,'Xray'),'Xray');
  assert.equal(chassisChoice({chassis:'Kyosho'},'Xray'),'Kyosho');
 });
+
+test('January Club Day on hold stays out of calendar rebuilds and booking links', async () => {
+  const {bookingUrlForEvent,bookingEvents} = await import('../public/assets/booking-events.js');
+  const held = bookingEvents['club:2027-01-10'];
+  const events = calendarMeetings([
+    {name:'Club Day', date:'2027-01-10', liveRcEventId:'518559'},
+    {name:'SWORD Round 4', date:'2027-01-24', liveRcEventId:'518560'}
+  ]);
+  assert.equal(events[0].date, held.hidden ? '2027-01-24' : '2027-01-10');
+  assert.equal(Boolean(bookingUrlForEvent({type:'club',date:'2027-01-10',bookingEventId:held.id})), !held.hidden);
+});
