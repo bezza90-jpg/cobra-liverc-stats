@@ -69,3 +69,8 @@ test('practice and qualifying include lap one, finals exclude the opening crossi
   assert.deepEqual(timedLapsFor(driver,{isFinal:false}).map(lap=>lap.lap),[1,2,3]);
   assert.deepEqual(timedLapsFor(driver,{isFinal:true}).map(lap=>lap.lap),[2,3]);
 });
+
+test('LiveRC publication order takes priority over IDs, retaining unlisted results', () => {
+  const races = [{id:'1'}, {id:'2'}, {id:'3'}];
+  assert.deepEqual(orderedPublishedRaces({races}, [2, '3']).map(r => r.id), ['2','3','1']);
+});

@@ -143,7 +143,10 @@ export async function updateEventCalendar(events) {
   for (const meeting of recent) {
     const eventHtml = await fetchText(meeting.resultsUrl);
     const lineups = finalLineupUrls(eventHtml);
-    const summaryUrl = parseEventIndex(eventHtml).overall;
+    const index = parseEventIndex(eventHtml);
+    // LiveRC lists the latest race first. IDs can be allocated in grid order.
+    meeting.publishedRaceIds = index.races.map(race => race.liveRcRaceId);
+    const summaryUrl = index.overall;
     const summary = summaryUrl ? parseOverall(await fetchText(summaryUrl)) : [];
     meeting.completed = lineups.length > 0 && summary.some(row => row.finalPosition > 0 && /(?:main|final)/i.test(row.raceTier));
     for (const url of lineups) {

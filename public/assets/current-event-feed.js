@@ -1,5 +1,5 @@
 import {fullRaceResult,bindFullRaceResult} from './race-result-view.js?v=20261102';
-import { nextMeeting, getEventCalendar } from './event-calendar.js?v=20261122-shared-calendar';
+import { londonDate, nextMeeting, getEventCalendar } from './event-calendar.js?v=20261122-shared-calendar';
 import { facebookShareLink, lapLineColour } from './lap-charts.js?v=20261026-native-share';
 
 const REFRESH_MS = 60_000;
@@ -17,8 +17,11 @@ async function fetchJson(url) {
   return response.json();
 }
 
-export function orderedPublishedRaces(eventData) {
-  return [...(eventData?.races || [])].filter(race => race?.id).reverse();
+export function orderedPublishedRaces(eventData, publishedRaceIds = []) {
+  const order = new Map(publishedRaceIds.map((id, i) => [String(id), i]));
+  const rank = race => order.get(String(race.id)) ?? order.size;
+  return [...(eventData?.races || [])].filter(race => race?.id).reverse()
+    .sort((a,b) => rank(a) - rank(b));
 }
 
 export function isFinalRace(race) {
@@ -126,7 +129,8 @@ async function raceDetail(raceId) {
 
 async function loadRace(details) {
   const host = details.querySelector('.current-event-race-body');
-  if (!host || host.dataset.loaded === 'true') return;
+  if (!host || host.dataset.loaded) return;
+  host.dataset.loaded = "pending";
   host.innerHTML = '<p class="info-muted">Loading published result…</p>';
   try {
     const race = await raceDetail(details.dataset.raceId);
@@ -135,6 +139,7 @@ async function loadRace(details) {
     bindFullRaceResult(host,race,driverDetail);
     host.dataset.race = JSON.stringify(race);
   } catch {
+    delete host.dataset.loaded;
     raceCache.delete(details.dataset.raceId);
     host.innerHTML = '<p class="info-muted">This result is still being prepared. Please try again shortly.</p>';
   }
@@ -144,12 +149,20 @@ function raceListMarkup(races) {
   return races.map((race, index) => `<details class="current-event-race" data-race-id="${escapeHtml(race.id)}"${index === 0 ? ' open' : ''}><summary><span><small>${escapeHtml(race.round || 'Published result')}</small><strong>${escapeHtml(race.name)}</strong></span><span>${(race.drivers || []).length} drivers</span></summary><div class="current-event-race-body"><p class="info-muted">Loading published result…</p></div></details>`).join('');
 }
 
-async function showFeed(eventData, races) {
+async function showFeed(eventData, races, meeting) {
   const section = document.getElementById('currentEventResultsFeed');
   const host = document.getElementById('currentEventRaceFeed');
   if (!section || !host) return;
+  const complete = meeting.completed === true;
+  const badge = section.querySelector('.current-event-feed-live');
+  badge.textContent = complete ? 'COMPLETE' : 'RESULTS';
+  badge.style.backgroundColor = complete ? '#36574b' : '';
+  document.getElementById('currentEventResultsTitle').textContent = complete ? 'Final event results' : 'Current event results';
+  const status = document.getElementById('currentEventResultsStatus');
+  status.textContent = (eventData.name || 'Current event') + ' · ' + races.length + ' published races · latest first';
   const raceIds = races.map(race => race.id).join(',');
   if (raceIds === renderedRaceIds) {
+    for (const details of host.querySelectorAll('.current-event-race[open]')) loadRace(details);
     section.hidden = false;
     return;
   }
@@ -160,7 +173,6 @@ async function showFeed(eventData, races) {
     details.addEventListener('toggle', () => { if (details.open) loadRace(details); });
     if (details.open) loadRace(details);
   });
-  document.getElementById('currentEventResultsStatus').textContent = `${eventData.name || 'Current event'} · newest published race first`;
   renderedRaceIds = raceIds;
   section.hidden = false;
 }
@@ -170,14 +182,17 @@ async function refreshFeed() {
   try {
     const calendar = await getEventCalendar();
     const meeting = nextMeeting(calendar.events || []);
-    if (!meeting?.eventId) return;
+    if (!meeting?.eventId || meeting.date > londonDate()) {
+      document.getElementById('currentEventResultsFeed').hidden = true;
+      return;
+    }
     const eventData = await fetchJson(`../virtual-race-replay/events/${encodeURIComponent(meeting.eventId)}.json`);
-    const races = orderedPublishedRaces(eventData);
+    const races = orderedPublishedRaces(eventData, meeting.publishedRaceIds);
     if (!races.length) return;
-    await raceDetail(races[0].id);
-    await showFeed(eventData, races);
+    await showFeed(eventData, races, meeting);
   } catch {
-    // The feed stays hidden until the first complete result has been published.
+    const status = document.getElementById('currentEventResultsStatus');
+    if (status) status.textContent = 'Showing saved results · retrying shortly';
   }
 }
 

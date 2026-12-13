@@ -1,7 +1,7 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { addSiteShell } from './site-shell.mjs';
-const shellOnlyPages = ['home/', 'events/', 'media/', 'grand-prix-wales/', 'grand-prix-wales/event-guide/', 'grand-prix-wales/announcements/', 'grand-prix-wales/venue/', 'grand-prix-wales/race-centre/', 'grand-prix-wales/driver-finder/', 'grand-prix-wales/mkgpw-series/'];
+const shellOnlyPages = ['home/', 'events/', 'media/', 'grand-prix-wales/', 'grand-prix-wales/event-guide/', 'grand-prix-wales/announcements/', 'grand-prix-wales/venue/', 'grand-prix-wales/gallery/', 'grand-prix-wales/race-centre/', 'grand-prix-wales/driver-finder/', 'grand-prix-wales/mkgpw-series/'];
 const pages = ['', 'book-in/', 'sword/', 'club/', 'podiums/', 'track-gallery/', 'setups/', 'event/', 'about/', 'briefing/', 'schedule/', 'avatar-upload/', 'car-avatars/', 'club-news/', 'lap-charts/', 'virtual-race-replay/', 'website-guides/', 'privacy/', ...shellOnlyPages];
 const links = [
   ['', 'Race Stats'], ['sword/', 'SWORD Championship'], ['club/', 'Club Series'],
@@ -27,12 +27,14 @@ for (const page of pages) {
     updated = updated.replace('</footer>', '<a class="website-guides-link" href="' + base + 'website-guides/" target="_top">Website guides &amp; videos</a></footer>');
   }
   updated = addSiteShell(updated, base);
-  if (shellOnlyPages.includes(page)) updated = updated.replace('class="cobra-gpw-logo" href="https://www.cobracardiff.co.uk/grand-prix-wales"', 'class="cobra-gpw-logo" href="/grand-prix-wales/"');
   if (updated === html) continue;
   if (check) throw new Error('Navigation is out of date in ' + page + 'index.html; run npm run build:navigation.');
   await writeFile(file, updated);
 }
-for (const relative of ['virtual-race-replay/3d.html']) {
+// Track pages are generated from a template and can appear between builds.
+const replayPages = await readdir(new URL('../public/virtual-race-replay/', import.meta.url));
+for (const name of replayPages.filter(name => name.endsWith('.html') && name !== 'index.html')) {
+  const relative = 'virtual-race-replay/' + name;
   const file = fileURLToPath(new URL('../public/' + relative, import.meta.url));
   const html = await readFile(file, 'utf8');
   const updated = addSiteShell(html, '../');

@@ -6,7 +6,7 @@ test('shared navigation supports repository and domain roots, preserving Events 
   for(const base of ['./','../','../../../','../../../../']) {
     const html=addSiteShell('<html><head></head><body><main>Race</main></body></html>',base);
     assert.equal(addSiteShell(html,base),html);
-    assert.match(html,/https:\/\/www.cobracardiff.co.uk\/grand-prix-wales/);
+    assert.match(html,/https:\/\/racehub.cobracardiff.co.uk\/grand-prix-wales/);
     assert.match(html,/https:\/\/racehub.cobracardiff.co.uk\/events/);
     assert.match(html,/https:\/\/racehub.cobracardiff.co.uk\/privacy\//);
     for(const route of ['?tracker=1','schedule/?type=sword','virtual-race-replay/','virtual-race-replay/3d.html','track-gallery/','website-guides/','privacy/']) assert.ok(html.includes('href="'+base+route+'"'));
@@ -46,6 +46,11 @@ test('every published page has exactly the same single shared footer',()=>{
   assert.ok(pages.length>20);
   for(const page of pages){
     const html=readFileSync(page,'utf8');
+    if (html.includes('class="cobra-site-header"')) {
+      const base='../'.repeat(page.pathname.slice(root.pathname.length).split('/').length-1)||'./';
+      const header=source=>source.match(/<!-- cobra-shell:start -->[\s\S]*?<!-- cobra-shell:end -->/g);
+      assert.deepEqual(header(html),header(addSiteShell('<body></body>',base)),page.pathname);
+    }
     assert.equal((html.match(/<footer\b/g)||[]).length,1,`${page.pathname} must contain one footer`);
     assert.equal((html.match(/data-cobra-shared-footer="1"/g)||[]).length,1,`${page.pathname} must use the shared footer`);
     for(const phrase of ['South Wales TQ HQ','BRCA.org Affiliated Club','Privacy &amp; cookies','Beryl Media Productions']) {
@@ -113,12 +118,10 @@ test('the Events menu ends with the track gallery',()=>{
   assert.match(events,/Track gallery<\/a>$/);
 });
 
-test('mobile menu promotes both virtual replay views without removing grouped links',()=>{
+test('COBRA mobile menu keeps grouped replays without duplicate shortcuts',()=>{
   const html=addSiteShell('<html><head></head><body><main>Race</main></body></html>','../');
   const css=readFileSync(new URL('../public/assets/site-shell.css',import.meta.url),'utf8');
-  assert.match(html,/class="cobra-mobile-replay-links"/);
-  assert.match(html,/href="\.\.\/virtual-race-replay\/">▶ 2D Replay<\/a>/);
-  assert.match(html,/href="\.\.\/virtual-race-replay\/3d\.html">◆ 3D Replay<\/a>/);
+  assert.doesNotMatch(html,/cobra-mobile-replay-links|cobra-book-in/);
   assert.equal((html.match(/2D Virtual Replay<\/a>/g)||[]).length,2);
   assert.equal((html.match(/3D Virtual Replay<\/a>/g)||[]).length,2);
   assert.match(css,/\.cobra-mobile-replay-links\{display:grid/);
