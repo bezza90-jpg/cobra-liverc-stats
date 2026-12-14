@@ -1,52 +1,24 @@
 {
-  "liveRcEventId": "518558",
-  "wixEventId": "eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba",
-  "eventTitle": "SWORD Round 3 EOS 2026/7",
-  "eventDate": "2026-12-13",
-  "updatedAt": "2026-12-10T20:02:38.732Z",
+  "liveRcEventId": "518560",
+  "wixEventId": "0ef50ba9-4bbe-4806-8785-a76d030a5780",
+  "eventTitle": "SWORD Round 4 EOS 2026/7",
+  "eventDate": "2027-01-24",
+  "updatedAt": "2026-12-14T07:30:01.226Z",
   "ticketLimits": {
-    "Junior Racers": 10,
-    "2-Wheel Drive Buggy": 66,
-    "4-Wheel Drive Buggy": 27
+    "2-Wheel Drive Buggy": 80,
+    "4-Wheel Drive Buggy": 30,
+    "Junior Racers": 12
   },
   "reserveTicketDefinitionIds": {
-    "Junior Racers": [
-      "a6ecd327-fc1e-4766-bb23-fb1e175540ba"
-    ],
     "2-Wheel Drive Buggy": [
-      "c0ce78cc-15a2-4340-9dce-570762e736cf"
+      "2cec8a22-c811-4d1c-a5a4-9c9bed4aabe3"
     ],
     "4-Wheel Drive Buggy": [
-      "f6023158-3bdc-4b71-8ad9-1bbefc5d0ecd"
+      "7902de83-b454-4052-bb43-3b9b24e582fb"
+    ],
+    "Junior Racers": [
+      "aaa64470-c089-488a-9202-4279c4e637ea"
     ]
   },
-  "entries": [
-    {
-      "driverName": "MATTHEW HODGES",
-      "className": "2-Wheel Drive Buggy"
-    },
-    {
-      "driverName": "MIKE DRISCOLL",
-      "className": "2-Wheel Drive Buggy",
-      "chassis": "TLR"
-    },
-    {
-      "driverName": "PAUL CURTIS",
-      "className": "2-Wheel Drive Buggy"
-    },
-    {
-      "driverName": "STEVE CURTIS-RICH",
-      "className": "2-Wheel Drive Buggy",
-      "chassis": "Schumacher"
-    },
-    {
-      "driverName": "MATTHEW HODGES",
-      "className": "4-Wheel Drive Buggy"
-    },
-    {
-      "driverName": "MIKE DRISCOLL",
-      "className": "4-Wheel Drive Buggy",
-      "chassis": "TLR"
-    }
-  ]
+  "entries": []
 }
