@@ -23,32 +23,40 @@ if (hero) {
   let generation = 0;
   let visible = !window.IntersectionObserver;
 
-  // Keep the original selection from the numbered JPG archive. New files
-  // in those same albums are eligible too, even when added to an old event.
-  const legacyLastJpg = {
-    398125:4, 398715:5, 401187:2, 417466:5, 419952:5, 421652:8, 450717:4,
-    453434:4, 454056:6, 455408:4, 456967:4, 459593:4, 480412:2, 481748:15,
-    483018:5, 484380:6, 485726:4, 487182:5, 488357:5, 490436:5, 491637:4,
-    494442:5, 518554:5, 518555:4, 518556:5,
-  };
+  // The first fire-hose layout is already represented in the starting set.
+  const cutoff = '2026-12-13';
+  const capacity = 29;
 
   async function includeGalleryPhotos() {
     const response = await fetch('/data/track-gallery.json', {cache: 'no-cache'});
     if (!response.ok) return;
     const gallery = await response.json();
     const albums = Object.entries(gallery.events || {})
-      .filter(([, album]) => Array.isArray(album?.photos) && album.showInArchive !== false)
-      .sort(([a, x], [b, y]) => String(y.date || '').localeCompare(String(x.date || '')) ||
-        b.localeCompare(a, 'en', {numeric: true}));
+      .filter(([, album]) => Array.isArray(album?.photos) && album.photos.length && album.showInArchive !== false);
+    // Some LiveRC albums only have a date in the track gallery's event catalogue.
+    const dates = new Map();
+    if (albums.some(([, album]) => !album.date)) {
+      try {
+        const catalog = await fetch('/virtual-race-replay/catalog.json', {cache: 'no-cache'});
+        if (catalog.ok) {
+          for (const event of (await catalog.json()).events) dates.set(String(event.id), event.date);
+        }
+      } catch { /* Undated albums stay out until their event dates can be confirmed. */ }
+    }
+    const recent = albums.map(([id, album]) => ({
+      date: album.date || dates.get(gallery.plannedAliases?.[id] || id),
+      photos: album.photos,
+    })).filter(album => /^\d{4}-\d{2}-\d{2}$/.test(album.date) && album.date > cutoff)
+      .sort((a, b) => b.date.localeCompare(a.date));
     const seen = new Set(photos.map(photo => photo.mobile));
     const additions = [];
-    for (const [, album] of albums) {
+    for (const album of recent) {
       for (const photo of album.photos) {
+        if (additions.length === capacity) break;
         if (!photo?.image || photo.hidden || photo.showOnHome === false) continue;
         const match = /^(?:\.\.\/|\/)?track-photos\/([\w-]+)\/([\w -]+)\.(jpe?g|png|webp)$/i.exec(photo.image);
         if (!match) continue;
         const [, folder, file, ext] = match;
-        if (ext === 'jpg' && /^\d{2}$/.test(file) && Number(file) <= legacyLastJpg[folder]) continue;
         const path = folder + '/' + file;
         const thumbnail = '/track-photo-thumbnails/' + path + '.webp';
         if (seen.has(thumbnail)) continue;
@@ -57,15 +65,25 @@ if (hero) {
       }
     }
     if (!additions.length) return;
-    // Insert after the current slide without interrupting a pending transition.
+
+    // Retire the oldest layouts first, preserving the order of the surviving slides.
+    const priority = ['481748','485726','487182','490436','494442','cobra-club','518556','gpw-2026',roundThree.split('/')[0]];
+    const age = item => priority.indexOf(item.mobile.split('/')[2]);
+    const keep = new Set([...photos].sort((a,b) => age(b) - age(a)).slice(0, capacity - additions.length));
+    const rotation = photos.filter(item => keep.has(item));
     const current = photos[index];
-    additions.forEach((item, i) => photos.splice(1 + i * 3, 0, item));
+    const offset = rotation.length ? 1 : 0;
+    additions.forEach((item, i) => {
+      const position = offset + Math.floor(i * (capacity - offset) / additions.length);
+      rotation.splice(position, 0, item);
+    });
+    photos.splice(0, photos.length, ...rotation);
     index = photos.indexOf(current);
+
     schedule();
   }
 
-  includeGalleryPhotos().catch(() => { /* The original rotation works offline. */ });
-
+  includeGalleryPhotos().catch(() => { /* Keep the starting rotation if the gallery is unavailable. */ });
 
   function schedule() {
     clearTimeout(timer);
