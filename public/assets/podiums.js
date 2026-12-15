@@ -87,8 +87,9 @@ function finalCard([raceId, race], index) {
   const photoName = `${race.e}-${raceId}-podium.jpg`;
   const approvedPhoto = podiumPhotoByRaceId.get(String(raceId));
   const override = podiumPhotoOverrides.get(String(raceId));
-  const group = isGpw && /\bA-Main\b/i.test(race.n) && presentationPhoto(override, "groupPortrait");
-  const hidePhoto = group || !podiumOverridesReady || override?.hidden === true;
+  const roundThreeJuniors = String(raceId)==='7296182' && !override?.hidden && /^podium-photos\/manager-7296182-[a-f0-9-]+\.jpg$/i.test(override?.juniorGroup) ? '../'+override.juniorGroup : '';
+  const group = roundThreeJuniors || isGpw && /\bA-Main\b/i.test(race.n) && presentationPhoto(override, "groupPortrait");
+  const hidePhoto = (group && !roundThreeJuniors) || !podiumOverridesReady || override?.hidden === true;
   const replacement = typeof override?.image === 'string' && /^podium-photos\/[a-zA-Z0-9-]+\.(?:jpg|jpeg|png|webp)$/.test(override.image)
     ? new URL(`../${override.image}`, import.meta.url).href : '';
   const originalPhotoUrl = replacement || approvedPhoto?.imageUrl || `../podium-photos/${encodeURIComponent(photoName)}`;
@@ -129,7 +130,7 @@ function finalCard([raceId, race], index) {
 function displayPodium(card, advance = false) {
   const photo = card.querySelector('.podium-photo');
   const views = card.dataset.views.split(',');
-  if (photo.classList.contains('has-photo')) views.splice(views.length - 1, 0, 'rostrum');
+  if (photo.classList.contains('has-photo')) views.splice(card.dataset.race === '7296182' ? 0 : views.length - 1, 0, 'rostrum');
   let index = Math.max(0, views.indexOf(podiumViews.get(card.dataset.race)));
   if (advance) {
     index = (index + 1) % views.length;
@@ -138,7 +139,9 @@ function displayPodium(card, advance = false) {
   let current = views[index];
   const button = card.querySelector('.podium-cycle');
   button.hidden = views.length < 2;
-  button.textContent = 'Show ' + viewNames[views[(index + 1) % views.length]];
+  const nextView = views[(index + 1) % views.length];
+  const names = card.dataset.race === '7296182' ? {...viewNames, group:'all Juniors', rostrum:'Junior top three'} : viewNames;
+  button.textContent = 'Show ' + names[nextView];
   const group = card.querySelector('.group-presentation img');
   if (current === 'group' && !group.dataset.ready) {
     // Keep the existing podium painted until the group image can be drawn.
