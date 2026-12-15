@@ -53,8 +53,8 @@ function presentationPhoto(portraits, key) {
   return typeof file === 'string' && /^podium-portraits\/[a-zA-Z0-9_-]+\.webp$/.test(file) ? '../' + file : '';
 }
 
-function podiumIllustration(rows, portraits, className, isGpw, firstCard) {
-  const places = [2, 1, 3].map(place => {
+function podiumIllustration(rows, portraits, className, isGpw, firstCard, placeOrder) {
+  const places = placeOrder.map(place => {
     const row = rows.find(result => Number(result[2]) === place);
     const key = String(row?.[1] || '');
     const name = driverByKey.get(key) || key || 'Awaiting result';
@@ -101,6 +101,9 @@ function finalCard([raceId, race], index) {
   const originalUrl = replacement || approvedPhoto?.viewUrl || photoUrl;
   const photoTitle = `${race.c} ${race.n} podium`;
   const caption = approvedPhoto?.caption || '';
+  // Match the boards only for this photo. Replacements return to the usual order.
+  const placeOrder = !hidePhoto && replacement && override.thirdOnLeftImage === override.image
+    ? [3, 1, 2] : [2, 1, 3];
   const rows = raceTopThree(raceId);
   const results = rows.length
     ? rows.map(result => podiumRow(result, race.c, isGpw)).join('')
@@ -111,7 +114,7 @@ function finalCard([raceId, race], index) {
     <div class="podium-photo" data-full-image="${escapeHtml(fullPhotoUrl)}" data-original-image="${escapeHtml(originalUrl)}" data-photo-title="${escapeHtml(photoTitle)}" data-photo-caption="${escapeHtml(caption)}">
       ${hidePhoto ? '' : `<img src="${escapeHtml(photoUrl)}"${replacement ? ` data-display-fallback="${escapeHtml(originalPhotoUrl)}"` : ''}${photoSrcset ? ` srcset="${escapeHtml(photoSrcset)}" sizes="(max-width: 650px) calc(100vw - 32px), (max-width: 1100px) 50vw, 520px"` : ''} alt="${escapeHtml(photoTitle)}" loading="lazy" decoding="async"><button class="podium-photo-expand" type="button">Enlarge photo</button>`}
       ${group ? `<div class="group-presentation"><img src="${escapeHtml(group.replace("/podium-portraits/", "/podium-portrait-thumbnails/"))}" data-original="${escapeHtml(group)}" alt="${escapeHtml(photoTitle)} group photograph" loading="eager" fetchpriority="low" decoding="async"></div>` : ''}
-      ${podiumIllustration(rows, override?.portraits, race.c, isGpw, index === 0)}
+      ${podiumIllustration(rows, override?.portraits, race.c, isGpw, index === 0, placeOrder)}
     </div>
     <div class="podium-card-copy">
       <p class="podium-class">${escapeHtml(race.c)}</p>

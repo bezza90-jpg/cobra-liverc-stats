@@ -221,11 +221,13 @@
   },
   "7296182": {
     "image": "podium-photos/manager-7296182-9eb777c9-081c-44e6-b510-6ced0b08e6be.jpg",
+    "thirdOnLeftImage": "podium-photos/manager-7296182-9eb777c9-081c-44e6-b510-6ced0b08e6be.jpg",
     "hidden": false,
     "juniorGroup": "podium-photos/manager-7296182-ecb746e0-bf5d-48b4-a256-9975557e2374.jpg"
   },
   "7296183": {
     "image": "podium-photos/manager-7296183-cc20e37f-c979-4451-9f27-b84ef3d65933.jpg",
+    "thirdOnLeftImage": "podium-photos/manager-7296183-cc20e37f-c979-4451-9f27-b84ef3d65933.jpg",
     "hidden": false
   },
   "7296184": {
@@ -242,10 +244,12 @@
   },
   "7296187": {
     "image": "podium-photos/manager-7296187-5a3a6cdd-f806-4a3d-aace-aaeca9c81731.jpg",
+    "thirdOnLeftImage": "podium-photos/manager-7296187-5a3a6cdd-f806-4a3d-aace-aaeca9c81731.jpg",
     "hidden": false
   },
   "7296188": {
     "image": "podium-photos/manager-7296188-db447a1f-c053-4a1b-b933-8ba129ff95f4.jpg",
+    "thirdOnLeftImage": "podium-photos/manager-7296188-db447a1f-c053-4a1b-b933-8ba129ff95f4.jpg",
     "hidden": false
   }
 }
