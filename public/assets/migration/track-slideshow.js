@@ -23,6 +23,50 @@ if (hero) {
   let generation = 0;
   let visible = !window.IntersectionObserver;
 
+  // Keep the original selection from the numbered JPG archive. New files
+  // in those same albums are eligible too, even when added to an old event.
+  const legacyLastJpg = {
+    398125:4, 398715:5, 401187:2, 417466:5, 419952:5, 421652:8, 450717:4,
+    453434:4, 454056:6, 455408:4, 456967:4, 459593:4, 480412:2, 481748:15,
+    483018:5, 484380:6, 485726:4, 487182:5, 488357:5, 490436:5, 491637:4,
+    494442:5, 518554:5, 518555:4, 518556:5,
+  };
+
+  async function includeGalleryPhotos() {
+    const response = await fetch('/data/track-gallery.json', {cache: 'no-cache'});
+    if (!response.ok) return;
+    const gallery = await response.json();
+    const albums = Object.entries(gallery.events || {})
+      .filter(([, album]) => Array.isArray(album?.photos) && album.showInArchive !== false)
+      .sort(([a, x], [b, y]) => String(y.date || '').localeCompare(String(x.date || '')) ||
+        b.localeCompare(a, 'en', {numeric: true}));
+    const seen = new Set(photos.map(photo => photo.mobile));
+    const additions = [];
+    for (const [, album] of albums) {
+      for (const photo of album.photos) {
+        if (!photo?.image || photo.hidden || photo.showOnHome === false) continue;
+        const match = /^(?:\.\.\/|\/)?track-photos\/([\w-]+)\/([\w -]+)\.(jpe?g|png|webp)$/i.exec(photo.image);
+        if (!match) continue;
+        const [, folder, file, ext] = match;
+        if (ext === 'jpg' && /^\d{2}$/.test(file) && Number(file) <= legacyLastJpg[folder]) continue;
+        const path = folder + '/' + file;
+        const thumbnail = '/track-photo-thumbnails/' + path + '.webp';
+        if (seen.has(thumbnail)) continue;
+        seen.add(thumbnail);
+        additions.push({mobile: thumbnail, desktop: '/track-photos/' + path + '.' + ext});
+      }
+    }
+    if (!additions.length) return;
+    // Insert after the current slide without interrupting a pending transition.
+    const current = photos[index];
+    additions.forEach((item, i) => photos.splice(1 + i * 3, 0, item));
+    index = photos.indexOf(current);
+    schedule();
+  }
+
+  includeGalleryPhotos().catch(() => { /* The original rotation works offline. */ });
+
+
   function schedule() {
     clearTimeout(timer);
     const current = ++generation;
@@ -40,6 +84,12 @@ if (hero) {
       };
       image.onerror = () => {
         if (generation !== current) return;
+        const photo = photos[next];
+        if (mobile.matches && photo.mobile !== photo.desktop && photo.desktop.startsWith('/track-photos/')) {
+          photo.mobile = photo.desktop;
+          image.src = photo.desktop;
+          return;
+        }
         index = next;
         schedule();
       };

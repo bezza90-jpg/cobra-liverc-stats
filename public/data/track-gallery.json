@@ -967,7 +967,34 @@
       "showInArchive": true,
       "designImage": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/presentation.png",
       "flyoverUrl": "../virtual-race-replay/track-518558-flyover.html",
-      "exploreUrl": "../virtual-race-replay/track-518558-explore.html"
+      "exploreUrl": "../virtual-race-replay/track-518558-explore.html",
+      "photos": [
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-01.webp",
+          "caption": "SWORD Round 3, 13 December 2026 – Panoramic view",
+          "location": "House of Sport"
+        },
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-02.webp",
+          "caption": "SWORD Round 3, 13 December 2026 – Left-side double jump",
+          "location": "House of Sport"
+        },
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-03.webp",
+          "caption": "SWORD Round 3, 13 December 2026 – Centre jump",
+          "location": "House of Sport"
+        },
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-04.webp",
+          "caption": "SWORD Round 3, 13 December 2026 – Infield bends",
+          "location": "House of Sport"
+        },
+        {
+          "image": "../track-photos/planned-eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba/round3-05.webp",
+          "caption": "SWORD Round 3, 13 December 2026 – Right-side ramp",
+          "location": "House of Sport"
+        }
+      ]
     },
     "gpw-2026": {
       "name": "Grand Prix of Wales - Race Star Edition",
