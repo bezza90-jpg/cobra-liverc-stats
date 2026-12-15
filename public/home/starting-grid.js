@@ -32,6 +32,14 @@ function card(event, now) {
   link.href = gpw2026 ? '/grand-prix-wales/event-guide/' : open ? url : '/events/';
   link.textContent = gpw2026 ? 'Event guide' : open ? 'Book this event' : 'Event details';
   if (allMeetings && !gpw2026 && !open) row.querySelector('.event-cta').remove();
+  if (open) {
+    const logo = row.querySelector('img');
+    const action = document.createElement('a');
+    action.href = url;
+    action.setAttribute('aria-label', 'Booking is open – book ' + event.title);
+    logo.replaceWith(action);
+    action.append(logo);
+  }
   return row;
 }
 

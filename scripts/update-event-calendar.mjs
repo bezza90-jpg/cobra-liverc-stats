@@ -161,6 +161,7 @@ export async function updateEventCalendar(events) {
     if (mapped) {
       meeting.bookingEventId = mapped.id;
       meeting.bookingOpenAt = mapped.opensAt;
+      if (mapped.closesAt) meeting.bookingCloseAt = mapped.closesAt;
     }
   }
   const file = new URL('../public/data/event-calendar.json', import.meta.url);

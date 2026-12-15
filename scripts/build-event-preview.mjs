@@ -33,6 +33,14 @@ function wrapped(value,x,y,size,width,lineHeight,maxLines){
 }
 text('COBRA  /  RACEHUB',60,77,27,'#a3f329');
 text('CURRENT EVENT',60,140,43,'#ffffff');
+const now = Date.now();
+const bookingOpen = meeting?.bookingEventId && !meeting.bookingClosed &&
+  now >= Date.parse(meeting.bookingOpenAt) && now < Date.parse(meeting.bookingCloseAt);
+if (bookingOpen) {
+  ctx.fillStyle='#a3f329';
+  ctx.fillRect(706,76,434,70);
+  text('BOOKING IS OPEN',758,122,33,'#06150c');
+}
 ctx.fillStyle='#ffffff';ctx.fillRect(40,180,1120,330);
 text(kind,70,225,21,'#087b1a');
 ctx.fillStyle='#101b14';wrapped(title,70,280,44,1050,53,2);
@@ -45,8 +53,8 @@ const hash=crypto.createHash('sha256').update(png).digest('hex').slice(0,12);
 const image=`preview-${hash}.png`,url='https://racehub.cobracardiff.co.uk/event/';
 fs.writeFileSync(path.join(root,'event',image),png);
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const description=`${date}. ${venue}. Booking, drivers briefing and race-day information.`;
-const tags=`<!-- event-preview:start -->\n<title>${esc(title)} | COBRA RaceHub</title>\n<link rel="canonical" href="${url}">\n<meta name="description" content="${esc(title+'. '+description)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${url}">\n<meta property="og:site_name" content="COBRA RaceHub">\n<meta property="og:title" content="${esc(title)} | COBRA RaceHub">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:image" content="${url+image}">\n<meta property="og:image:type" content="image/png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${esc(title+' — '+date+' — '+venue)}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${esc(title)} | COBRA RaceHub">\n<meta name="twitter:description" content="${esc(description)}">\n<meta name="twitter:image" content="${url+image}">\n<!-- event-preview:end -->`;
+const description=(bookingOpen ? "Booking is open. " : "") + `${date}. ${venue}. Booking, drivers briefing and race-day information.`;
+const tags=`<!-- event-preview:start -->\n<title>${esc(title)} | COBRA RaceHub</title>\n<link rel="canonical" href="${url}">\n<meta name="description" content="${esc(title+'. '+description)}">\n<meta property="og:type" content="website">\n<meta property="og:url" content="${url}">\n<meta property="og:site_name" content="COBRA RaceHub">\n<meta property="og:title" content="${esc(title)} | COBRA RaceHub">\n<meta property="og:description" content="${esc(description)}">\n<meta property="og:image" content="${url+image}">\n<meta property="og:image:type" content="image/png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="${esc(title+' — '+date+' — '+venue+(bookingOpen?' — Booking is open':''))}">\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="${esc(title)} | COBRA RaceHub">\n<meta name="twitter:description" content="${esc(description)}">\n<meta name="twitter:image" content="${url+image}">\n<!-- event-preview:end -->`;
 const page=path.join(root,'event/index.html');let html=fs.readFileSync(page,'utf8');
 // Remove the static fallback title outside the generated block, if present.
 html=html.replace('<title>Current Event | COBRA</title>','');

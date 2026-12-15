@@ -6,7 +6,7 @@ export const bookingEvents = Object.freeze({
   'sword:2026-12-13': Object.freeze({id:'eb75cf50-1bbb-4f78-91b2-bc8c0c8b9cba',opensAt:'2026-11-30T18:00:00Z'}),
   // Temporary booking hold. Remove hidden to restore the listing on the next calendar rebuild.
   'club:2027-01-10': Object.freeze({hidden:true,id:'d4dd18f3-508f-4198-b28e-e1bb6845dc0d',opensAt:'2026-12-28T18:00:00Z'}),
-  'sword:2027-01-24': Object.freeze({id:'0ef50ba9-4bbe-4806-8785-a76d030a5780',opensAt:'2027-01-11T18:00:00Z'}),
+  'sword:2027-01-24': Object.freeze({id:'0ef50ba9-4bbe-4806-8785-a76d030a5780',opensAt:'2026-12-15T15:01:00Z',closesAt:'2027-01-23T16:00:00Z'}),
   'club:2027-02-07': Object.freeze({id:'68a0095d-a96d-4899-9fa7-4fa3a1f4ca61',opensAt:'2027-01-25T18:00:00Z'}),
   'sword:2027-02-21': Object.freeze({id:'1116a143-b077-4677-b407-6d33f8edcfb7',opensAt:'2027-02-08T18:00:00Z'}),
   'sword:2027-03-21': Object.freeze({id:'3fda4dd6-7aff-45af-a4b8-883f81fe8a16',opensAt:'2027-03-08T18:00:00Z'}),

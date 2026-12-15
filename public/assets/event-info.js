@@ -68,6 +68,12 @@ async function installTrackPreview(event, booking) {
       if (booking && bookingUrl) {
         booking.href = bookingUrl;
         booking.hidden = false;
+        if (event.bookingCloseAt) {
+          const closed = event.bookingClosed || Date.now() >= Date.parse(event.bookingCloseAt);
+          booking.hidden = Boolean(closed);
+          if (!closed && Date.now() >= Date.parse(event.bookingOpenAt)) booking.textContent = 'Booking is open · Book now';
+          if (closed) element('eventDate').textContent += ' · Booking closed';
+        }
       }
       if (meeting) installCalendarButton(event, element('eventCalendarActions'));
       if (element('quickSchedule')) element('quickSchedule').href = '../schedule/?type=' + (event.type === 'sword' ? 'sword' : 'club');
