@@ -48,5 +48,20 @@
     "driverKey": "CAERON-JENKINS",
     "displayName": "Caeron Jenkins",
     "profileName": "Caeron Jenkins"
+  },
+  "JON-PUZEY": {
+    "driverKey": "JONATHAN-PUZEY",
+    "displayName": "Jonathan Puzey",
+    "profileName": "Jonathan Puzey"
+  },
+  "ED-SCOTT": {
+    "driverKey": "EDWARD-SCOTT",
+    "displayName": "Edward Scott",
+    "profileName": "Edward Scott"
+  },
+  "ROB-WEST": {
+    "driverKey": "ROBERT-WEST",
+    "displayName": "Robert West",
+    "profileName": "Robert West"
   }
 }
