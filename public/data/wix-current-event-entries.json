@@ -3,7 +3,7 @@
   "wixEventId": "0ef50ba9-4bbe-4806-8785-a76d030a5780",
   "eventTitle": "SWORD Round 4 EOS 2026/7",
   "eventDate": "2027-01-24",
-  "updatedAt": "2026-12-14T07:30:01.226Z",
+  "updatedAt": "2026-12-16T00:12:02.018Z",
   "ticketLimits": {
     "2-Wheel Drive Buggy": 80,
     "4-Wheel Drive Buggy": 30,
@@ -20,5 +20,24 @@
       "aaa64470-c089-488a-9202-4279c4e637ea"
     ]
   },
-  "entries": []
+  "entries": [
+    {
+      "driverName": "BOB GELSTHARP",
+      "className": "2-Wheel Drive Buggy",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverName": "MATTHEW HODGES",
+      "className": "2-Wheel Drive Buggy"
+    },
+    {
+      "driverName": "BOB GELSTHARP",
+      "className": "4-Wheel Drive Buggy",
+      "chassis": "Schumacher"
+    },
+    {
+      "driverName": "MATTHEW HODGES",
+      "className": "4-Wheel Drive Buggy"
+    }
+  ]
 }
