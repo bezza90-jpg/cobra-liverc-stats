@@ -34,3 +34,7 @@ Review the mobile presentation at the same time: compact two-column summary card
 Separately investigate setup notes attached to races, video synchronisation and optional AI reports. Treat a car racing-line view as a hardware/data project: LiveRC loop crossings provide lap times, not the car's path around the track, so a genuine racing line would require GPS, camera tracking or another position source.
 
 Before implementation, compare the proposed metrics with RaceHub's existing Top 3/5/10/15 averages, consistency, pace, cRating, comparison charts and replay tools so new features add value rather than duplicate the current site.
+
+## Driver profile navigation
+
+Add a left-hand menu to every driver profile page so visitors can jump directly to any section of that driver’s profile.
