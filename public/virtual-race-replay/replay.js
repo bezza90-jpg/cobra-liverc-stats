@@ -11,7 +11,7 @@ import {legacyJumpProfile} from './jumps.js?v=20261020-original-2d-jumps-1';
 import {renderPlan,planPoint,routePath,straightFor,gridPositions,routePoint} from './track-layouts.js?v=20261017-finals-grid';
 import {trackPlanFromDesign,hasMeasuredJumpMotion} from './track-designs.js?v=20261102-loop-start';
 if(window.self!==window.top)document.documentElement.classList.add('embedded');
-import {prepare,ordered,timeAtProgress,visualFraction,raceTimingAtPosition,lapPerformanceAtPosition} from './engine.js?v=20261102-grid-order';
+import {replayDrivers,prepare,ordered,timeAtProgress,visualFraction,raceTimingAtPosition,lapPerformanceAtPosition} from './engine.js?v=opening-retirement-1';
 const $=id=>document.getElementById(id),svgNS='http://www.w3.org/2000/svg';
 const palette=['#85ed40','#56d7ff','#ffca53','#ff7eb1','#c0a2ff','#ff9868','#58e3bb','#e6ebed','#ddea62','#5a92ff','#ff5656','#cda47b'];
 const clock=s=>`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`;
@@ -89,7 +89,7 @@ async function loadRace(){
  renderLapCharts($('replayLapCharts'),race,comparisonKeys);
  $('comparisonStatus').hidden=!comparisonKeys.length;
  $('comparisonNames').textContent='Comparing: '+race.drivers.filter(d=>comparisonKeys.includes(d.key)).map(d=>d.name).join(' · ')+'. Positions and gaps remain relative to the full race.';
- const drivers=race.drivers.sort((a,b)=>a.number-b.number).map((d,i)=>{
+ const drivers=replayDrivers(race).slice().sort((a,b)=>a.number-b.number).map((d,i)=>{
    const livery=gpw?gpwLivery(d.key||key(d.name)):null;
    return {...prepare(d),livery,color:livery?.color||palette[i%palette.length]};
  });const fitted=layout(race);$('play').disabled=false;$('downloadReplay').disabled=!recordingFormat();
@@ -161,7 +161,7 @@ async function loadRace(){
  const num=document.createElementNS(svgNS,'text');num.textContent=d.number;num.classList.add('car-number');const title=document.createElementNS(svgNS,'title');title.textContent=`Car ${d.number}: ${d.name}${avatar?'':' · coloured fallback car'}`;const artwork=document.createElementNS(svgNS,'g');artwork.classList.add('car-artwork');artwork.append(paintedShape,num);const nameplate=document.createElementNS(svgNS,'g');nameplate.classList.add('car-nameplate');const nameBackground=document.createElementNS(svgNS,'rect');const surname=(d.name||'').trim().split(/\s+/).at(-1)||d.name;const nameText=document.createElementNS(svgNS,'text');nameText.textContent=surname;const labelWidth=Math.max(42,Math.min(118,surname.length*9+18));nameBackground.setAttribute('x',String(-labelWidth/2));nameBackground.setAttribute('y','-12');nameBackground.setAttribute('width',String(labelWidth));nameBackground.setAttribute('height','24');nameBackground.setAttribute('rx','7');nameplate.append(nameBackground,nameText);group.append(artwork,fire,nameplate,title);(avatar?avatarLayer:$('cars')).append(group);cars.set(d.id,group);}
  $('cars').append(avatarLayer);
  function render(force=false){const standings=ordered(drivers,time,pace),leader=standings[0];$('clock').textContent=clock(time);$('timeline').value=time;$('timeline').setAttribute('aria-valuetext',clock(time));$('raceStatus').textContent=time>=duration?'Race complete':playing?'Playing':time?'Paused':'Ready to replay';
- for(const s of standings){const d=s.driver,fraction=visualFraction(d,time,pace),dist=fraction*length,p=projectCar?projectCar(fraction):path.getPointAtLength(dist),p2=projectCar?projectCar(fraction+1/length):path.getPointAtLength((dist+1)%length);const angle=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;const group=cars.get(d.id);const gridBlend=Number.isFinite(d.startFraction)?Math.max(0,1-time/Math.min(2,d.laps[0].seconds)):0;const gridLane=(d.gridLane||0)*gridBlend;const lane=gridLane+(drivers.indexOf(d)%3-1)*4*(1-gridBlend);const x=p.x-Math.sin(angle*Math.PI/180)*lane,y=p.y+Math.cos(angle*Math.PI/180)*lane;// Official finishing order fills bays from the front right; seeking restores racing positions.
+ for(const s of standings){const d=s.driver,fraction=visualFraction(d,time,pace),dist=fraction*length,p=projectCar?projectCar(fraction):path.getPointAtLength(dist),p2=projectCar?projectCar(fraction+1/length):path.getPointAtLength((dist+1)%length);const angle=Math.atan2(p2.y-p.y,p2.x-p.x)*180/Math.PI;const group=cars.get(d.id);const gridBlend=Number.isFinite(d.startFraction)?Math.max(0,1-time/Math.min(2,(d.estimatedRetirement||d.laps[0].seconds))):0;const gridLane=(d.gridLane||0)*gridBlend;const lane=gridLane+(drivers.indexOf(d)%3-1)*4*(1-gridBlend);const x=p.x-Math.sin(angle*Math.PI/180)*lane,y=p.y+Math.cos(angle*Math.PI/180)*lane;// Official finishing order fills bays from the front right; seeking restores racing positions.
  const slot=finishSlots.get(d.id),label=document.querySelector('.loop-label');
  let parkedX=Math.min(Number(label.getAttribute('x'))+55,1160)+(3-slot%4)*110;
  const parkingBase=Math.min(Number(label.getAttribute('y'))+52,935-(Math.ceil(drivers.length/4)-1)*72);
@@ -179,7 +179,7 @@ async function loadRace(){
  group.classList.toggle('dim',!!focus&&focus!==d.id);group.classList.toggle('selected',focus===d.id);
  group.querySelector('title').textContent=`Car ${d.number}: ${d.name}${s.finished?(endedEarly?' · lap records ended early':' · finished'):''}`;}
  if(!force&&Math.abs(time-lastTable)<.15)return;lastTable=time;$('rows').replaceChildren();
- standings.forEach((s,i)=>{const d=s.driver;if(comparisonKeys.length&&!comparisonKeys.includes(d.key))return;const tr=document.createElement('tr');if(focus===d.id)tr.className='chosen';let gap='Leader';if(i){if(time>=duration){const lapGap=leader.driver.laps.length-d.laps.length;gap=lapGap?`+${lapGap} lap${lapGap===1?'':'s'}`:`+${(d.officialTime-leader.driver.officialTime).toFixed(2)}s`;}else{const behind=leader.progress-s.progress;if(behind>=1)gap=`+${Math.floor(behind)} lap${Math.floor(behind)===1?'':'s'}`;else{const at=timeAtProgress(d,leader.progress);gap=at===null?'Finished':`~+${Math.max(0,at-time).toFixed(1)}s`;}}}
+ standings.forEach((s,i)=>{const d=s.driver;if(comparisonKeys.length&&!comparisonKeys.includes(d.key))return;const tr=document.createElement('tr');if(focus===d.id)tr.className='chosen';let gap='Leader';if(d.estimatedRetirement)gap="—";else if(i){if(time>=duration){const lapGap=leader.driver.laps.length-d.laps.length;gap=lapGap?`+${lapGap} lap${lapGap===1?'':'s'}`:`+${(d.officialTime-leader.driver.officialTime).toFixed(2)}s`;}else{const behind=leader.progress-s.progress;if(behind>=1)gap=`+${Math.floor(behind)} lap${Math.floor(behind)===1?'':'s'}`;else{const at=timeAtProgress(d,leader.progress);gap=at===null?'Finished':`~+${Math.max(0,at-time).toFixed(1)}s`;}}}
  const performance=lapPerformanceAtPosition(s);
  for(const val of [i+1,d.name,raceTimingAtPosition(s),gap,performance.lapTime,performance.comparison]){const td=document.createElement('td');td.textContent=val;tr.append(td)}
  const chip=document.createElement('span');chip.className='chip';chip.style.background=d.color;chip.textContent=d.number;tr.children[1].prepend(chip);if(performance.slow)tr.children[5].className='slow';if(s.finished)tr.children[2].className='finished';$('rows').append(tr);});}

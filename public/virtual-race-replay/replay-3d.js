@@ -1,7 +1,7 @@
 import {renderLapCharts} from '../assets/lap-charts.js?v=20261026-native-share';
 import {switchReplay,resumeReplay} from './view-switch.js';
 import {passingOffsets} from './passing-lanes.js?v=20261102';
-import {prepare,ordered,positionAt,visualFraction,finishFraction,timeAtProgress,raceTimingAtPosition,lapPerformanceAtPosition} from './engine.js?v=20261102-grid-order';
+import {replayDrivers,prepare,ordered,positionAt,visualFraction,finishFraction,timeAtProgress,raceTimingAtPosition,lapPerformanceAtPosition} from './engine.js?v=opening-retirement-1';
 import {paceMap,gpwRacePace} from './pace.js?v=gpw-shared-clock';
 import {jumpProfile} from './jumps.js?v=20261212-paired-landings';
 import {trackPlanFromDesign,designFromTrackPlan} from './track-designs.js?v=20261212-trestle';
@@ -166,7 +166,7 @@ function configureGrid(){
   drivers.forEach(driver=>{let slot=Math.max(0,Number(driver.startPosition||driver.number||1)-1),target={x:right.point.x-forward.x*slot*2,y:right.point.y-forward.y*slot*2};driver.startFraction=routeFractionNear(target);driver.gridLane=(slot%2?-insideSign:insideSign)*.42;driver.openingSurfaceOnly=Math.abs(lifts[1](driver.startFraction,8)-surfaceLifts[1](driver.startFraction,8))>.035;});
 }
 function carState(driver,index){
-  const scale=viewer?.heightScale||1,airborneLift=lifts[scale]||lift,surfaceLift=surfaceLifts[scale]||airborneLift,activeLift=driver.openingSurfaceOnly&&time<driver.laps[0].seconds?surfaceLift:airborneLift;
+  const scale=viewer?.heightScale||1,airborneLift=lifts[scale]||lift,surfaceLift=surfaceLifts[scale]||airborneLift,activeLift=driver.openingSurfaceOnly&&time<(driver.estimatedRetirement||driver.laps[0].seconds)?surfaceLift:airborneLift;
   const trackSurface=.035;
   let routeLength=Number(design.routeLengthMetres)||153.9,fraction=visualFraction(driver,time,pace),point=viewer.routeAt(fraction),ahead=viewer.routeAt(fraction+.001),position=positionAt(driver,time),speed=Math.max(2,Math.min(25,routeLength/Math.max(1,position.lapTime||driver.typical)*(pace.speedAtDistance?.(fraction)||1))),heightAt=value=>Math.max(0,activeLift(value,speed),surfaceLift(value,speed)),z=heightAt(fraction)+trackSurface;
   // Read the ramp over roughly a buggy wheelbase rather than at a single
@@ -185,7 +185,7 @@ function carState(driver,index){
     z=trackSurface+(front+rear)/2+clearance;
     pitch=Math.atan2(front-rear,.60);
   }
-  let yaw=Math.atan2(ahead.y-point.y,ahead.x-point.x),gridBlend=Number.isFinite(driver.startFraction)?Math.max(0,1-time/Math.min(2,driver.laps[0].seconds)):0,lane=(driver.gridLane||0)*gridBlend+(index%3-1)*.11*(1-gridBlend),normal={x:-Math.sin(yaw),y:Math.cos(yaw)},retired=position.finished&&retiredSlots.has(driver.id),roll=0;
+  let yaw=Math.atan2(ahead.y-point.y,ahead.x-point.x),gridBlend=Number.isFinite(driver.startFraction)?Math.max(0,1-time/Math.min(2,(driver.estimatedRetirement||driver.laps[0].seconds))):0,lane=(driver.gridLane||0)*gridBlend+(index%3-1)*.11*(1-gridBlend),normal={x:-Math.sin(yaw),y:Math.cos(yaw)},retired=position.finished&&retiredSlots.has(driver.id),roll=0;
   if(retired){
     const slot=retiredSlots.get(driver.id),carpet=carpetSize(),loop=design.loop||viewer.scene.route[0],parkingFraction=routeFractionNear(loop),anchor=viewer.routeAt(parkingFraction),next=viewer.routeAt(parkingFraction+.002),heading=Math.atan2(next.y-anchor.y,next.x-anchor.x),forward={x:Math.cos(heading),y:Math.sin(heading)},side={x:-forward.y,y:forward.x},edgeDistance=candidate=>Math.min(candidate.x,candidate.y,carpet.width-candidate.x,carpet.height-candidate.y),plus={x:anchor.x+side.x*2.25,y:anchor.y+side.y*2.25},minus={x:anchor.x-side.x*2.25,y:anchor.y-side.y*2.25},parkingSide=edgeDistance(plus)>edgeDistance(minus)?side:{x:-side.x,y:-side.y};
     fraction=parkingFraction;point={x:Math.max(.65,Math.min(carpet.width-.65,anchor.x+parkingSide.x*2.25-forward.x*slot*1.25)),y:Math.max(.65,Math.min(carpet.height-.65,anchor.y+parkingSide.y*2.25-forward.y*slot*1.25))};yaw=heading;lane=0;z=.38;pitch=0;roll=Math.PI;normal={x:0,y:0};
@@ -215,9 +215,9 @@ function advanceFollowDriver(){
   const order=ordered(drivers,time,pace),index=order.findIndex(entry=>String(entry.driver.id)===focus),below=index>=0?order.slice(index+1):[],above=index>0?order.slice(0,index):[],next=[...below,...above].find(entry=>!entry.finished);if(!next)return;
   const id=String(next.driver.id);$('focus').value=id;viewer.container.querySelector('[data-replay-focus]').value=id;viewer.setFollowCar(id);
 }
-function timingFor(entry){return raceTimingAtPosition(entry)+(entry.driver.dnf&&entry.finished?' · DNF':'');}
+function timingFor(entry){return raceTimingAtPosition(entry)+(entry.driver.dnf&&!entry.driver.estimatedRetirement&&entry.finished?' · DNF':'');}
 function timeToLeader(entry,leader,index){
-  if(index===0)return'LEADER';
+  if(entry.driver.estimatedRetirement)return "—";if(index===0)return'LEADER';
   const leaderAtProgress=timeAtProgress(leader.driver,entry.progress),reference=entry.finished?entry.driver.total:time;
   return`+${Math.max(0,reference-(leaderAtProgress??reference)).toFixed(2)} s`;
 }
@@ -356,7 +356,7 @@ async function loadRace(id){
   if(chartPanel)chartPanel.hidden=true;
   cancelAnimationFrame(frame);playing=false;$('play').textContent='▶ Play';$('status').textContent='Loading race…';const loadedRace=await json(gpw?`gpw/races/${id}.json`:`races/${id}.json`);
   if(request!==raceRequest)return;
-  race=loadedRace;drivers=race.drivers.slice().sort((a,b)=>a.number-b.number).map((driver,index)=>({...prepare(driver),color:palette[index%palette.length],...(avatarColourOverride(driver.key)||{})}));
+  race=loadedRace;drivers=replayDrivers(race).slice().sort((a,b)=>a.number-b.number).map((driver,index)=>({...prepare(driver),color:palette[index%palette.length],...(avatarColourOverride(driver.key)||{})}));
   if(chartPanel){
     renderLapCharts(chartPanel,race,params.getAll('compare'));
     chartPanel.hidden=false;
