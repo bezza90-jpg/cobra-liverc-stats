@@ -1,26 +1,26 @@
 {
   "liverc": {
-    "lastAttempt": "2026-12-24T22:10:17.112Z",
+    "lastAttempt": "2026-12-24T22:24:14.434Z",
     "status": "success",
-    "lastSuccess": "2026-12-24T22:10:17.112Z",
+    "lastSuccess": "2026-12-24T22:24:14.434Z",
     "queued": "Source backlog retained; count not measured"
   },
   "youtube": {
-    "lastAttempt": "2026-12-24T22:10:20.646Z",
+    "lastAttempt": "2026-12-24T22:24:18.527Z",
     "status": "success",
-    "lastSuccess": "2026-12-24T22:10:20.646Z",
+    "lastSuccess": "2026-12-24T22:24:18.527Z",
     "queued": "Source backlog retained; count not measured"
   },
   "avatars": {
     "status": "needs-attention",
-    "lastAttempt": "2026-12-24T22:10:29.008240+00:00",
+    "lastAttempt": "2026-12-24T22:24:25.643781+00:00",
     "queued": 2,
     "lastSuccess": "2026-10-26T18:06:08.946218+00:00"
   },
   "podiums": {
-    "lastAttempt": "2026-12-24T22:11:07.249Z",
+    "lastAttempt": "2026-12-24T22:25:09.404Z",
     "status": "success",
-    "lastSuccess": "2026-12-24T22:11:07.249Z",
+    "lastSuccess": "2026-12-24T22:25:09.404Z",
     "queued": "Source backlog retained; count not measured"
   }
 }
