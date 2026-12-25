@@ -1,43 +1,10 @@
 {
-  "liveRcEventId": "518560",
-  "wixEventId": "0ef50ba9-4bbe-4806-8785-a76d030a5780",
-  "eventTitle": "SWORD Round 4 EOS 2026/7",
-  "eventDate": "2027-01-24",
-  "updatedAt": "2026-12-16T00:12:02.018Z",
-  "ticketLimits": {
-    "2-Wheel Drive Buggy": 80,
-    "4-Wheel Drive Buggy": 30,
-    "Junior Racers": 12
-  },
-  "reserveTicketDefinitionIds": {
-    "2-Wheel Drive Buggy": [
-      "2cec8a22-c811-4d1c-a5a4-9c9bed4aabe3"
-    ],
-    "4-Wheel Drive Buggy": [
-      "7902de83-b454-4052-bb43-3b9b24e582fb"
-    ],
-    "Junior Racers": [
-      "aaa64470-c089-488a-9202-4279c4e637ea"
-    ]
-  },
-  "entries": [
-    {
-      "driverName": "BOB GELSTHARP",
-      "className": "2-Wheel Drive Buggy",
-      "chassis": "Schumacher"
-    },
-    {
-      "driverName": "MATTHEW HODGES",
-      "className": "2-Wheel Drive Buggy"
-    },
-    {
-      "driverName": "BOB GELSTHARP",
-      "className": "4-Wheel Drive Buggy",
-      "chassis": "Schumacher"
-    },
-    {
-      "driverName": "MATTHEW HODGES",
-      "className": "4-Wheel Drive Buggy"
-    }
-  ]
+  "liveRcEventId": "518559",
+  "wixEventId": "d4dd18f3-508f-4198-b28e-e1bb6845dc0d",
+  "eventTitle": "Club Day 10th Janurary 2027",
+  "eventDate": "2027-01-10",
+  "updatedAt": "2026-12-25T00:16:40.564Z",
+  "ticketLimits": {},
+  "reserveTicketDefinitionIds": {},
+  "entries": []
 }
