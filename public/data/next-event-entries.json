@@ -4,6 +4,14 @@
   "date": "2027-01-10",
   "type": "club",
   "sourceUrl": "https://cobracardiff.liverc.com/results/?p=view_event&id=518559",
-  "updatedAt": "2026-12-31T06:07:21.299Z",
-  "entries": []
+  "updatedAt": "2026-12-31T23:01:48.012Z",
+  "entries": [
+    {
+      "driverName": "GARETH M.",
+      "className": "Junior Racers",
+      "countryCode": "GB",
+      "chassis": "",
+      "avatarRef": "e01fa81c77d46be5fe5f"
+    }
+  ]
 }
