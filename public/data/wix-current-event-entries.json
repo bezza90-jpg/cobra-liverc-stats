@@ -3,14 +3,13 @@
   "wixEventId": "d4dd18f3-508f-4198-b28e-e1bb6845dc0d",
   "eventTitle": "Club Day 10th Janurary 2027",
   "eventDate": "2027-01-10",
-  "updatedAt": "2027-01-01T10:08:12.192Z",
+  "updatedAt": "2027-01-01T23:43:28.003Z",
   "ticketLimits": {},
   "reserveTicketDefinitionIds": {},
   "entries": [
     {
       "driverName": "GARETH M.",
-      "className": "Junior Racers",
-      "avatarRef": "e01fa81c77d46be5fe5f"
+      "className": "Junior Racers"
     }
   ]
 }
